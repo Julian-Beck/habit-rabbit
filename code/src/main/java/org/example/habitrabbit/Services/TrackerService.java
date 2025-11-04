@@ -1,4 +1,4 @@
 package org.example.habitrabbit.Services;
 
-public class TrackerServices {
+public class TrackerService {
 }
