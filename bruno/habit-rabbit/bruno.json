@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "habit-rabbit",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}
