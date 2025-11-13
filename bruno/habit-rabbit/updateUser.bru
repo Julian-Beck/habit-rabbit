@@ -1,0 +1,23 @@
+meta {
+  name: updateUser
+  type: http
+  seq: 8
+}
+
+post {
+  url: http://localhost:8080/api/user/update
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "cookie": "88e46260-e44a-4790-874b-a567dc2a7180",
+    "description": "newer description"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
