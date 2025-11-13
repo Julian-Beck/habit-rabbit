@@ -1,0 +1,15 @@
+meta {
+  name: test-hello
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://localhost:8080/hello
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+}

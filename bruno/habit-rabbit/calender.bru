@@ -1,0 +1,16 @@
+meta {
+  name: calender
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://georgi-calendar.onrender.com./api/events/all
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
