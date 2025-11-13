@@ -1,30 +1,44 @@
 package org.example.habitrabbit.Services;
 
-import org.example.habitrabbit.Entities.UserEntity;
+import org.example.habitrabbit.DTOs.HabitDTO;
+import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Repositories.HabitRepository;
 import org.example.habitrabbit.Repositories.UserRepository;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Service;
 
 import java.util.Optional;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
-@Repository
+@Service
 public class UserService {
+
     private final UserRepository userRepository;
     private final HabitRepository habitRepository;
 
-    public UserService(UserRepository userRepository, HabitRepository habitRepository){
+    public UserService(UserRepository userRepository, HabitRepository habitRepository) {
         this.userRepository = userRepository;
         this.habitRepository = habitRepository;
     }
 
-    public List<HabitDTO> getAllHabits(Long userId){
+    public List<HabitDTO> getAllHabits(Long userId) {
         List<HabitEntity> habits = habitRepository.findByUser_Id(userId);
 
         return habits.stream()
-                .map(this::mapToHabitsDTO)
+                .map(this::mapToHabitDTO)
                 .filter(Objects::nonNUll)
-                .collect(Collectors.toSet)
+                .collect(Collectors.toList());
+    }
+
+    public Set<String> getAllCategories(Long userId) {
+        List<HabitEntity> habits = habitRepository.findByUser_Id(userId);
+
+        return habits.stream()
+                .map(HabitEntity::getCategory)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
     }
 
     private HabitDTO mapToHabitDTO(HabitEntity entity){
