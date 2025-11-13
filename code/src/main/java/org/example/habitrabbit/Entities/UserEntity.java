@@ -1,29 +1,44 @@
 package org.example.habitrabbit.Entities;
 
-import jakarta.persistence.*;
 
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "user")
+@Table(name = "users")
 public class UserEntity {
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
+    @Getter
+    @Setter
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-
-    private String name;
+    @Getter
+    @Setter
+    private String username;
+    @Getter
+    @Setter
     private String passwordHash;
+    @Getter
+    @Setter
     private String description;
 
-    @OneToMany(fetch = FetchType.LAZY)
-    private Set<HabitEntity> habits;
+    @OneToMany(mappedBy = "user", cascade =  CascadeType.ALL, orphanRemoval = true)
+    private Set<HabitEntity> habits = new HashSet<>();
 
+    public UserEntity() {
+    }
+
+    public UserEntity(String username, String passwordHash, String description) {
+        this.username = username;
+        this.passwordHash = passwordHash;
+        this.description = description;
+    }
+
+    public boolean addHabit(HabitEntity habit) {
+        return habits.add(habit);
+    }
 }

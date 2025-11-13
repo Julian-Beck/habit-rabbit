@@ -13,12 +13,16 @@ public class HabitCreateDTO {
     @Getter
     @Setter
     private String description;
+    @Getter
+    @Setter
+    private String user;
 
     public HabitCreateDTO() {}
 
-    public HabitCreateDTO(String name, String description) {
+    public HabitCreateDTO(String name, String description, String user) {
         this.name = name;
         this.description = description;
+        this.user = user;
     }
 
 }
