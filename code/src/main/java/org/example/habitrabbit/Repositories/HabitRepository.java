@@ -8,4 +8,6 @@ import java.util.Optional;
 public interface HabitRepository extends JpaRepository<HabitEntity, Long> {
     Optional<HabitEntity> findByHabitId(long habitId);
     HabitEntity save(HabitEntity habitEntity);
+
+    List<HabitEntity> findByUser_Id(Long userId);
 }

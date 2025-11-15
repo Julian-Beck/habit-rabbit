@@ -23,7 +23,7 @@ public class UserEntity {
     private String passwordHash;
     private String description;
 
-    @OneToMany(fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<HabitEntity> habits;
 
 }

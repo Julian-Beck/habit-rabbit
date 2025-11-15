@@ -21,7 +21,11 @@ public class HabitEntity {
     @Setter
     private String description;
 
-    // private Category category
+    private String Category; // eventuell später eigene category entity
+
+    @ManyToOne(fetch =FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
 
     public HabitEntity() { }
 
