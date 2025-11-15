@@ -22,11 +22,15 @@ public class HabitEntity {
 
      //später private Category category
 
+    @Getter
+    @Setter
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
 
-    private CategoryEntity category;
+    @Getter
+    @Setter
+    private CategoryEntity category //später private Category category
 
     public HabitEntity() { }
 
