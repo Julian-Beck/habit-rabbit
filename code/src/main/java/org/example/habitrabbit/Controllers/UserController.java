@@ -84,7 +84,6 @@ public class UserController {
         return ResponseEntity.badRequest().body("Invalid username/cookie or password!");
     }
 
-
     // GET /api/users/{userId}/habits
     @GetMapping("/{userId}/habits")
     public ResponseEntity<List<HabitDTO>> getAllHabitsForUser(@PathVariable Long userId) {

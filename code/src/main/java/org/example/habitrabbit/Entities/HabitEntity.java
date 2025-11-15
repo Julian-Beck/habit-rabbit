@@ -10,7 +10,6 @@ public class HabitEntity {
     @Getter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
     private Long id;
 
     @Getter
@@ -21,10 +20,10 @@ public class HabitEntity {
     @Setter
     private String description;
 
-    @Getter
-    @Setter
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+     //später private Category category
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
     private UserEntity user;
 
     private CategoryEntity category;
