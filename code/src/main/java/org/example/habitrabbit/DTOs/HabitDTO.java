@@ -1,4 +1,6 @@
 package org.example.habitrabbit.DTOs;
+import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 @Setter
