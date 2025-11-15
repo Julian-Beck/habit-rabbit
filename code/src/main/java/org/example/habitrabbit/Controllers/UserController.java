@@ -12,9 +12,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 
-
-@RestController
-@RequestMapping("/api/users")
 // End-points
 
 @RestController
@@ -87,11 +84,6 @@ public class UserController {
         return ResponseEntity.badRequest().body("Invalid username/cookie or password!");
     }
 
-    private final UserService userService;
-
-    public UserController(UserService userService) {
-        this.userService = userService;
-    }
 
     // GET /api/users/{userId}/habits
     @GetMapping("/{userId}/habits")

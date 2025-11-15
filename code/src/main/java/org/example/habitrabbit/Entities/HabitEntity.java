@@ -6,22 +6,24 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "habit")
+@Getter
+@Setter
 public class HabitEntity {
-    @Getter
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long habitId;
 
-    @Getter
-    @Setter
     private String name;
 
-    @Getter
-    @Setter
     private String description;
 
-    // private Category category
+    private String category //später private Category category
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
 
     public HabitEntity() { }
 

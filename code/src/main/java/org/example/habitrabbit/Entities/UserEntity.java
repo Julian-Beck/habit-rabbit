@@ -6,14 +6,9 @@ import java.util.Set;
 
 @Entity
 @Table(name = "user")
+@Getter
+@Setter
 public class UserEntity {
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
 
     @Id
     private Long id;
@@ -23,7 +18,7 @@ public class UserEntity {
     private String passwordHash;
     private String description;
 
-    @OneToMany(fetch = FetchType.LAZY)
-    private Set<HabitEntity> habits;
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private Set<HabitEntity> habits = new HashSet<>();
 
 }
