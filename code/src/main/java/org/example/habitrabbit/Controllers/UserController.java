@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 
+
+@RestController
+@RequestMapping("/api/users")
 // End-points
 
 @RestController
@@ -84,5 +87,23 @@ public class UserController {
         return ResponseEntity.badRequest().body("Invalid username/cookie or password!");
     }
 
+    private final UserService userService;
 
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
+
+    // GET /api/users/{userId}/habits
+    @GetMapping("/{userId}/habits")
+    public ResponseEntity<List<HabitDTO>> getAllHabitsForUser(@PathVariable Long userId) {
+        List<HabitDTO> habits = userService.getAllHabitsForUser(userId);
+        return ResponseEntity.ok(habits);
+    }
+
+    // GET /api/users/{userId}/categories
+    @GetMapping("/{userId}/categories")
+    public ResponseEntity<Set<String>> getAllCategoriesForUser(@PathVariable Long userId) {
+        Set<String> categories = userService.getAllCategoriesForUser(userId);
+        return ResponseEntity.ok(categories);
+    }
 }

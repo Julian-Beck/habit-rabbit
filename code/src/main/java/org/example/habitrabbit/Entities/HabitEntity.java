@@ -5,12 +5,13 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "habits")
+@Table(name = "habit")
 public class HabitEntity {
     @Getter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "id")
+    private Long habitId;
 
     @Getter
     @Setter
@@ -20,19 +21,12 @@ public class HabitEntity {
     @Setter
     private String description;
 
-    @Getter
-    @Setter
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
-    private UserEntity user;
-
     // private Category category
 
     public HabitEntity() { }
 
-    public HabitEntity(String name, String description, UserEntity user) {
+    public HabitEntity(String name, String description) {
         this.name = name;
         this.description = description;
-        this.user = user;
     }
 }
