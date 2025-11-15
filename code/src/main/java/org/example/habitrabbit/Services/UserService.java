@@ -63,15 +63,6 @@ public class UserService {
         userRepository.save(userEntity);
     }
 
-    public List<HabitDTO> getAllHabits(Long userId) {
-        List<HabitEntity> habits = habitRepository.findByUser_Id(userId);
-
-        return habits.stream()
-                .map(this::mapToHabitDTO)
-                .filter(Objects::nonNUll)
-                .collect(Collectors.toList());
-    }
-
     public Set<String> getAllCategories(Long userId) {
         List<HabitEntity> habits = habitRepository.findByUser_Id(userId);
 
@@ -83,6 +74,33 @@ public class UserService {
 
     private HabitDTO mapToHabitDTO(HabitEntity entity) {
         HabitDTO dto = new HabitDTO();
+        dto.setId(entity.getHabitId());
+        dto.setName(entity.getName());
+        dto.setDescription(entity.getDescription());
+        dto.setCategory(entity.getCategory());
+        return dto;
+    }
+
+    public List<HabitDTO> getAllHabits(Long userId){
+        List<HabitEntity> habits = habitRepository.findByUser_Id(userId);
+
+        return habits.stream()
+                .map(this::mapToHabitsDTO)
+                .filter(Objects::nonNUll)
+                .collect(Collectors.toSet);
+    }
+
+    public Set<String> getAllCategories(Long userId) {
+        List<HabitEntity> habits = habitRepository.findByUser_Id(userId);
+
+        return habits.stream()
+                .map(HabitEntity::getCategory)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+    }
+
+    private HabitDTO mapToHabitDTO(HabitEntity entity){
+        HabitDTO dto =new HabitDTO();
         dto.setId(entity.getHabitId());
         dto.setName(entity.getName());
         dto.setDescription(entity.getDescription());
