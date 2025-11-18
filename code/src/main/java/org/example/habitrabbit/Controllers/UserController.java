@@ -1,22 +1,17 @@
 package org.example.habitrabbit.Controllers;
 
-import org.example.habitrabbit.DTOs.LoginDTO;
-import org.example.habitrabbit.DTOs.RegisterDTO;
-import org.example.habitrabbit.DTOs.UpdatePasswordDTO;
-import org.example.habitrabbit.DTOs.UpdateUserDTO;
+import org.example.habitrabbit.DTOs.*;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Services.CookieService;
 import org.example.habitrabbit.Services.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
-
-@RestController
-@RequestMapping("/api/users")
 // End-points
-
 @RestController
 @RequestMapping("/api/user")
 public class UserController {

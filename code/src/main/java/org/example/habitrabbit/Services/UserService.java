@@ -1,11 +1,15 @@
 package org.example.habitrabbit.Services;
 
+import org.example.habitrabbit.DTOs.HabitDTO;
+import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.HabitRepository;
 import org.example.habitrabbit.Repositories.UserRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -59,7 +63,7 @@ public class UserService {
         userRepository.save(userEntity);
     }
 
-    public Set<String> getAllCategories(Long userId) {
+    public Set<CategoryEntity> getAllCategories(Long userId) {
         List<HabitEntity> habits = habitRepository.findByUser_Id(userId);
 
         return habits.stream()
@@ -87,10 +91,10 @@ public class UserService {
 
     private HabitDTO mapToHabitDTO(HabitEntity entity){
         HabitDTO dto =new HabitDTO();
-        dto.setId(entity.getHabitId());
+        dto.setId(entity.getId());
         dto.setName(entity.getName());
         dto.setDescription(entity.getDescription());
-        dto.setCategory(entity.getCategory());
+        dto.setCategory(entity.getCategory().getId());
         return dto;
     }
 }

@@ -30,7 +30,7 @@ public class HabitEntity {
 
     @Getter
     @Setter
-    private CategoryEntity category //später private Category category
+    private CategoryEntity category; //später private Category category
 
     public HabitEntity() { }
 
