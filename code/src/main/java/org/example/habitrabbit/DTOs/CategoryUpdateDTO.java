@@ -3,7 +3,7 @@ package org.example.habitrabbit.DTOs;
 import lombok.Getter;
 import lombok.Setter;
 
-public class UpdateCategoryDTO {
+public class CategoryUpdateDTO {
     @Getter
     @Setter
     private String oldName;
@@ -11,9 +11,9 @@ public class UpdateCategoryDTO {
     @Setter
     private String newName;
 
-    public UpdateCategoryDTO() {}
+    public CategoryUpdateDTO() {}
 
-    public UpdateCategoryDTO(String oldName, String newName) {
+    public CategoryUpdateDTO(String oldName, String newName) {
         this.oldName = oldName;
         this.newName = newName;
     }

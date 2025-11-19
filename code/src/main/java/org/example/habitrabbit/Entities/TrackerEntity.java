@@ -7,9 +7,8 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "tracker")
+@Table(name = "trackers")
 public class TrackerEntity {
-
     @Id //primary key
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "tracking_id")

@@ -7,16 +7,16 @@ import lombok.Setter;
 @Entity
 @Table(name="categories")
 public class CategoryEntity {
-
     @Getter
     @Setter
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id", nullable = false)
     private UserEntity user;
 
     @Getter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "category_id")
     private Long id;
 
     @Getter

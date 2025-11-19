@@ -1,11 +1,17 @@
 package org.example.habitrabbit.Services;
 
-import org.example.habitrabbit.DTOs.UpdateCategoryDTO;
+import org.example.habitrabbit.DTOs.CategoryUpdateDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
 import org.example.habitrabbit.Repositories.CategoryRepository;
+import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
+@Service
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
@@ -22,7 +28,7 @@ public class CategoryService {
         return categoryRepository.findByName(name);
     }
 
-    public CategoryEntity update(Long id, UpdateCategoryDTO dto) {
+    public CategoryEntity update(Long id, CategoryUpdateDTO dto) {
         CategoryEntity entity = categoryRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(id)));
 
@@ -30,4 +36,13 @@ public class CategoryService {
 
         return categoryRepository.save(entity);
     }
+
+    public Set<CategoryEntity> getAllCategoriesForUser(Long userId) {
+        List<CategoryEntity> category = categoryRepository.findAllByUser_id(userId).get();
+
+        return category.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+    }
+
 }
