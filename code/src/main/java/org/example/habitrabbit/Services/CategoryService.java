@@ -1,7 +1,9 @@
 package org.example.habitrabbit.Services;
 
+import org.example.habitrabbit.DTOs.CategoryCreateDTO;
 import org.example.habitrabbit.DTOs.CategoryUpdateDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
+import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.CategoryRepository;
 import org.springframework.stereotype.Service;
 
@@ -43,6 +45,28 @@ public class CategoryService {
         return category.stream()
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
+    }
+
+    //ab hier von Ronaldo
+    public CategoryEntity create(CategoryCreateDTO dto, UserEntity user) {
+
+        categoryRepository.findByName(dto.getName()).ifPresent(existing -> {
+            throw new RuntimeException("Category name already exists");
+        });
+
+        CategoryEntity category = new CategoryEntity();
+        category.setName(dto.getName());
+        category.setUser(user);
+
+        return categoryRepository.save(category);
+    }
+
+    public void delete(Long id) {
+
+        CategoryEntity entity = categoryRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(id)));
+
+        categoryRepository.delete(entity);
     }
 
 }

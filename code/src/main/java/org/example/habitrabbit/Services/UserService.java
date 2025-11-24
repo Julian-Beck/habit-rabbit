@@ -18,8 +18,8 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public Optional<UserEntity> findUserByUsername(String username) {
-        return this.userRepository.findByName(username);
+    public Optional<UserEntity> findUserById(Long userId) {
+        return this.userRepository.findById(userId);
     }
     public UserEntity createUserIfUnique(UserRegisterDTO dto) {
         if (userRepository.findByName(dto.getName()).isEmpty()) {
