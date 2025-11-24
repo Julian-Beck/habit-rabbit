@@ -2,7 +2,10 @@ package org.example.habitrabbit.Controllers;
 
 import org.example.habitrabbit.DTOs.HabitCreateDTO;
 import org.example.habitrabbit.Entities.HabitEntity;
+import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Services.HabitService;
+import org.example.habitrabbit.Services.UserService;
+import org.hibernate.validator.constraints.ParameterScriptAssert;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
