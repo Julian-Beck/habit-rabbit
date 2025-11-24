@@ -10,8 +10,6 @@ import java.util.Optional;
 
 @Repository
 public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
-    Optional<TrackerEntity> findById(Long id);
-    TrackerEntity save(TrackerEntity trackerEntity);
-
+    Optional<TrackerEntity> findById(Long trackerId);
     Optional<TrackerEntity> findByHabitAndCompletingDate(HabitEntity habit, LocalDate completingDate);
 }

@@ -3,7 +3,8 @@ package org.example.habitrabbit.Entities;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import org.example.habitrabbit.DTOs.HabitDTO;
+
+import java.util.List;
 
 @Entity
 @Table(name = "habits")
@@ -20,17 +21,16 @@ public class HabitEntity {
 
     private String description;
 
-    @Getter
-    @Setter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
     private CategoryEntity category;
 
-    @Getter
-    @Setter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private UserEntity user;
+
+    @OneToMany(mappedBy = "habit")
+    private List<TrackerEntity> trackers;
 
     public HabitEntity() { }
 
@@ -56,13 +56,4 @@ public class HabitEntity {
 //                this.user != null ? getId() : "-",
 //                this.category != null ? getId() : "-");
 //    }
-
-    private HabitDTO mapToHabitDTO(HabitEntity entity) {
-        HabitDTO dto = new HabitDTO();
-        dto.setId(entity.getId());
-        dto.setName(entity.getName());
-        dto.setDescription(entity.getDescription());
-        //dto.setCategory(entity.getCategory().getId());
-        return dto;
-    }
 }

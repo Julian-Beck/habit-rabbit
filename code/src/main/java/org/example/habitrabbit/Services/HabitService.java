@@ -1,7 +1,6 @@
 package org.example.habitrabbit.Services;
 
 import org.example.habitrabbit.DTOs.HabitCreateDTO;
-import org.example.habitrabbit.DTOs.HabitDTO;
 import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.HabitRepository;

@@ -7,37 +7,25 @@ import lombok.Setter;
 import java.util.HashSet;
 import java.util.Set;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "users")
 public class UserEntity {
     @Id
     @Column(name = "user_id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Getter
-    @Setter
     private Long id;
 
-    @Getter
-    @Setter
     private String name;
 
-    @Getter
-    @Setter
     private String passwordHash;
 
-    @Getter
-    @Setter
     private String description;
 
-
-    @Getter
-    @Setter
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<HabitEntity> habits = new HashSet<>();
 
-
-    @Getter
-    @Setter
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<CategoryEntity> categories = new HashSet<>();
 
