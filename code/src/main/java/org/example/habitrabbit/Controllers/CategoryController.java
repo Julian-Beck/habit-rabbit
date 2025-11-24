@@ -33,4 +33,24 @@ public class CategoryController {
         return ResponseEntity.ok(updated);
     }
 
+    //von Ronaldo
+    @PostMapping("/create")
+    public ResponseEntity<CategoryEntity> createCategory(@Valid @RequestBody CreateCategoryDTO dto) {
+
+        UserEntity user = userService.findById(dto.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        CategoryEntity created = categoryService.create(dto, user);
+
+        return ResponseEntity.ok(created);
+    }
+
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<?> deleteCategory(@PathVariable long id) {
+
+        categoryService.delete(id);
+
+        return ResponseEntity.ok("Category deleted successfully");
+    }
+
 }

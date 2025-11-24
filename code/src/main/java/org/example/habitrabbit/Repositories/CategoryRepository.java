@@ -1,6 +1,7 @@
 package org.example.habitrabbit.Repositories;
 
 import org.example.habitrabbit.Entities.CategoryEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 

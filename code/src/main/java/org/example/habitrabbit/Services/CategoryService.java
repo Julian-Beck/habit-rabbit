@@ -30,4 +30,25 @@ public class CategoryService {
 
         return categoryRepository.save(entity);
     }
+        //ab hier von Ronaldo
+    public CategoryEntity create(CreateCategoryDTO dto, UserEntity user) {
+
+        categoryRepository.findByName(dto.getName()).ifPresent(existing -> {
+            throw new RuntimeException("Category name already exists");
+        });
+
+        CategoryEntity category = new CategoryEntity();
+        category.setName(dto.getName());
+        category.setUser(user);
+
+        return categoryRepository.save(category);
+    }
+
+    public void delete(Long id) {
+
+        CategoryEntity entity = categoryRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(id)));
+
+        categoryRepository.delete(entity);
+    }
 }
