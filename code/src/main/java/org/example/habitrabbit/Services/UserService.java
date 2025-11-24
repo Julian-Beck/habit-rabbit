@@ -1,53 +1,47 @@
 package org.example.habitrabbit.Services;
 
-import org.example.habitrabbit.DTOs.UserRegisterDTO;
 import org.example.habitrabbit.Entities.UserEntity;
+import org.example.habitrabbit.Repositories.HabitRepository;
 import org.example.habitrabbit.Repositories.UserRepository;
-import org.springframework.stereotype.Service;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-@Service
+@Repository
 public class UserService {
-
     private final UserRepository userRepository;
-
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
     public Optional<UserEntity> findUserByUsername(String username) {
-        return this.userRepository.findByName(username);
+        return this.userRepository.findByUsername(username);
     }
-    public UserEntity createUserIfUnique(UserRegisterDTO dto) {
-        if (userRepository.findByName(dto.getName()).isEmpty()) {
-            UserEntity user = new UserEntity();
-            user.setName(dto.getName());
-            user.setPasswordHash(dto.getPassword());
-            user.setDescription(dto.getDescription());
-
-            userRepository.save(user);
-            return user;
+    public boolean saveUserIfUnique(UserEntity userEntity) {
+        if (userRepository.findByUsername(userEntity.getUsername()).isEmpty()) {
+            userRepository.save(userEntity);
+            return true;
         }
-        return null;
+        return false;
     }
 
-    public UserEntity deleteUserIfExist(String username) {
-        Optional<UserEntity> user = userRepository.findByName(username);
+    public boolean deleteUserIfExist(String username) {
+        Optional<UserEntity> user = userRepository.findByUsername(username);
         if (user.isPresent()) {
             userRepository.delete(user.get());
-            return user.get();
+            return true;
         }
-        return null;
+        return false;
     }
 
     public boolean tryLogin(String username, String password) {
-        Optional<UserEntity> user = this.userRepository.findByName(username);
+        Optional<UserEntity> user = this.userRepository.findByUsername(username);
         return user.isPresent() && user.get().getPasswordHash().equals(password);
     }
 
     public boolean updatePassword(String username, String oldPassword, String newPassword) {
-        Optional<UserEntity> user = this.userRepository.findByName(username);
+        Optional<UserEntity> user = this.userRepository.findByUsername(username);
         if (user.isPresent() && user.get().getPasswordHash().equals(oldPassword)) {
             user.get().setPasswordHash(newPassword);
             userRepository.save(user.get());
