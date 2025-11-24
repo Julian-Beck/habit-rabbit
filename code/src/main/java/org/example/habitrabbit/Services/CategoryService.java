@@ -1,7 +1,9 @@
 package org.example.habitrabbit.Services;
 
+import org.example.habitrabbit.DTOs.CreateCategoryDTO;
 import org.example.habitrabbit.DTOs.UpdateCategoryDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
+import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.CategoryRepository;
 
 import java.util.Optional;

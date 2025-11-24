@@ -1,11 +1,13 @@
 package org.example.habitrabbit.Services;
 
+import jakarta.validation.constraints.NotNull;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.HabitRepository;
 import org.example.habitrabbit.Repositories.UserRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Repository;
 
+import java.lang.ScopedValue;
 import java.util.Optional;
 
 @Repository
@@ -18,6 +20,11 @@ public class UserService {
     public Optional<UserEntity> findUserByUsername(String username) {
         return this.userRepository.findByUsername(username);
     }
+
+    public Optional<UserEntity> findUserById(@NotNull Long userId) {
+        return this.userRepository.findById(userId);
+    }
+
     public boolean saveUserIfUnique(UserEntity userEntity) {
         if (userRepository.findByUsername(userEntity.getUsername()).isEmpty()) {
             userRepository.save(userEntity);
@@ -53,4 +60,6 @@ public class UserService {
     public void updateUser(UserEntity userEntity) {
         userRepository.save(userEntity);
     }
+
+
 }

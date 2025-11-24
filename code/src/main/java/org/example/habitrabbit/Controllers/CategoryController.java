@@ -1,8 +1,10 @@
 package org.example.habitrabbit.Controllers;
 
 import jakarta.validation.Valid;
+import org.example.habitrabbit.DTOs.CreateCategoryDTO;
 import org.example.habitrabbit.DTOs.UpdateCategoryDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
+import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Services.CategoryService;
 import org.example.habitrabbit.Services.UserService;
 import org.springframework.http.ResponseEntity;
@@ -37,7 +39,7 @@ public class CategoryController {
     @PostMapping("/create")
     public ResponseEntity<CategoryEntity> createCategory(@Valid @RequestBody CreateCategoryDTO dto) {
 
-        UserEntity user = userService.findById(dto.getUserId())
+        UserEntity user = userService.findUserById(dto.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         CategoryEntity created = categoryService.create(dto, user);
