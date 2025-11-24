@@ -8,6 +8,6 @@ import java.util.Optional;
 
 // connects and speaks with database
 @Repository
-public interface UserRepository extends JpaRepository<UserEntity, String> {
+public interface UserRepository extends JpaRepository<UserEntity, Long> {
     Optional<UserEntity> findByName(String username);
 }
