@@ -1,5 +1,7 @@
 package org.example.habitrabbit.Services;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.example.habitrabbit.DTOs.HabitDTO;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Entities.HabitEntity;
