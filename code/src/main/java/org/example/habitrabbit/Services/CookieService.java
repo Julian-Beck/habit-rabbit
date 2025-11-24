@@ -7,7 +7,7 @@ import java.util.UUID;
 
 public class CookieService {
     private static CookieService instance;
-    private static HashMap<String, String> activeCookies;
+    private static HashMap<String, Long> activeCookies;
     private CookieService() {
         activeCookies = new HashMap<>();
     }
@@ -16,21 +16,21 @@ public class CookieService {
         return instance;
     }
 
-    public String createCookie(String username) {
+    public String createCookie(Long userId) {
         String newCookie = UUID.randomUUID().toString();
-        activeCookies.put(newCookie, username);
+        activeCookies.put(newCookie, userId);
         return newCookie;
     }
 
     public boolean deleteCookie(String cookie) {
-        return !activeCookies.remove(cookie).isEmpty();
+        return activeCookies.remove(cookie)!=null;
     }
 
     public boolean isCookieActive(String newCookie) {
         return activeCookies.containsKey(newCookie);
     }
 
-    public String getUsernameFromCookie(String cookie) {
+    public Long getUserIdFromCookie(String cookie) {
         return activeCookies.get(cookie);
     }
 

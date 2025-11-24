@@ -1,8 +1,11 @@
 package org.example.habitrabbit.Controllers;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.habitrabbit.DTOs.HabitCreateDTO;
 import org.example.habitrabbit.Entities.HabitEntity;
+import org.example.habitrabbit.Services.CookieService;
 import org.example.habitrabbit.Services.HabitService;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,44 +16,57 @@ import java.util.List;
 public class HabitController {
 
     private final HabitService habitService;
+    private final ObjectMapper objectMapper;
 
     public HabitController(HabitService habitService) {
         this.habitService = habitService;
+        this.objectMapper = new ObjectMapper();
     }
 
     @PostMapping("/create")
-    public ResponseEntity<String> createHabit(@RequestBody HabitCreateDTO dto) {
+    public ResponseEntity<HabitEntity> createHabit(@RequestBody HabitCreateDTO dto) {
+        ResponseEntity<HabitEntity> fail = ResponseEntity.badRequest().build();
         if (dto.getName() == null || dto.getDescription() == null) {
-            return ResponseEntity.badRequest().body("All input fields are required.");
+            return fail;
         }
+        Long userId = 1L; //CookieService.getInstance().getUserIdFromCookie(cookie);
+        if (userId==null) { return fail; }
 
-        HabitEntity createdHabit = habitService.createHabitIfUnique(dto);
+        HabitEntity createdHabit = habitService.createHabitIfUnique(userId, dto);
         if (createdHabit != null) {
-            return ResponseEntity.ok("Habit created successfully!" +  createdHabit.getId());
+            return ResponseEntity.ok(createdHabit);
         }
-        return ResponseEntity.notFound().build();
+        return fail;
     }
 
     @PostMapping("/delete/{habitId}")
-    public ResponseEntity<String> deleteHabit(@PathVariable Long habitId) {
-        HabitEntity deletedHabit = habitService.deleteHabitIfExists(habitId);
-        if (deletedHabit != null) {
-            return ResponseEntity.ok("Habit deleted successfully!" + deletedHabit.getId());
+    public ResponseEntity<String> deleteHabit(@RequestHeader(HttpHeaders.COOKIE) String cookie, @PathVariable Long habitId) {
+        Long userId = CookieService.getInstance().getUserIdFromCookie(cookie);
+        if (userId != null) {
+            HabitEntity deletedHabit = habitService.deleteHabitIfExists(habitId);
+            if (deletedHabit != null) {
+                return ResponseEntity.ok("Habit deleted successfully!" + deletedHabit.getId());
+            }
         }
+
         return ResponseEntity.notFound().build();
     }
 
     @GetMapping("/{habitId}")
-    public ResponseEntity<HabitEntity> getHabitById(@PathVariable("habitId") Long habitId) {
-        return habitService.findHabitById(habitId)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<HabitEntity> getHabitById(@RequestHeader(HttpHeaders.COOKIE) String cookie, @PathVariable("habitId") Long habitId) {
+        Long userId = CookieService.getInstance().getUserIdFromCookie(cookie);
+        if (userId != null) {
+            HabitEntity habitEntity = habitService.getHabitIfOwner(habitId, userId);
+            if (habitEntity!=null) return ResponseEntity.ok(habitEntity);
+        }
+        return ResponseEntity.notFound().build();
     }
 
     // GET /api/users/{userId}/habits
-    @GetMapping("/habits/{userId}")
-    public ResponseEntity<List<HabitEntity>> getAllHabitsForUser(@PathVariable("userId") Long userId) {
+    @GetMapping("/all/")
+    public ResponseEntity<List<HabitEntity>> getAllHabitsForUser(@RequestHeader(HttpHeaders.COOKIE) String cookie, @PathVariable("userId") Long userId) {
         List<HabitEntity> habits = habitService.getAllHabitsForUser(userId);
+        if  (habits == null || habits.isEmpty()) { return ResponseEntity.notFound().build(); }
         return ResponseEntity.ok(habits);
     }
 

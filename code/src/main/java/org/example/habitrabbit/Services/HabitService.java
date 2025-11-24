@@ -5,6 +5,7 @@ import org.example.habitrabbit.DTOs.HabitDTO;
 import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.HabitRepository;
+import org.example.habitrabbit.Repositories.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -12,17 +13,22 @@ import java.util.*;
 @Service
 public class HabitService {
     private final HabitRepository habitRepository;
-    public HabitService(HabitRepository habitRepository) {
+    private final UserRepository userRepository;
+
+    public HabitService(HabitRepository habitRepository, UserRepository userRepository) {
         this.habitRepository = habitRepository;
+        this.userRepository = userRepository;
     }
 
-    public HabitEntity createHabitIfUnique(HabitCreateDTO dto) {
+    public HabitEntity createHabitIfUnique(Long userId, HabitCreateDTO dto) {
         HabitEntity habit = new HabitEntity();
-        habit.setName(dto.getName());
-        habit.setDescription(dto.getDescription());
-        UserEntity user =  new UserEntity();
-        user.setId(dto.getUserId());
-        habit.setUser(user);
+        Optional<UserEntity> user =  userRepository.findById(userId);
+        if (user.isPresent() && dto.getName()!=null) {
+            habit.setUser(new UserEntity(user.get().getId()));
+            habit.setName(dto.getName());
+            habit.setDescription(dto.getDescription());
+        }
+
 
         habitRepository.save(habit);
         return habit;
@@ -38,22 +44,16 @@ public class HabitService {
         return null;
     }
 
-    public Optional<HabitEntity> findHabitById(Long id) {
-        return habitRepository.findById(id);
+    public HabitEntity getHabitIfOwner(Long habitId, Long userId) {
+        Optional<HabitEntity> habit = habitRepository.findById(habitId);
+        if (habit.isPresent() && habit.get().getUser().getId().equals(userId)) {
+            return habit.get();
+        }
+        return null;
     }
 
     public List<HabitEntity> getAllHabitsForUser(Long userId) {
         Optional<List<HabitEntity>> habits = habitRepository.findAllByUserId(userId);
         return habits.orElse(null);
-    }
-
-
-    private HabitDTO mapToHabitDTO(HabitEntity entity) {
-        HabitDTO dto = new HabitDTO();
-        dto.setId(entity.getId());
-        dto.setName(entity.getName());
-        dto.setDescription(entity.getDescription());
-        //dto.setCategory(entity.getCategory().getId());
-        return dto;
     }
 }

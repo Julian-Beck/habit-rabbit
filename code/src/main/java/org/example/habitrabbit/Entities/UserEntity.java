@@ -10,7 +10,6 @@ import java.util.Set;
 @Entity
 @Table(name = "users")
 public class UserEntity {
-
     @Id
     @Column(name = "user_id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,15 +41,21 @@ public class UserEntity {
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<CategoryEntity> categories = new HashSet<>();
 
-    @Override
-    public String toString() {
-        return String.format("{\n \"id\": %s,\n " +
-                "\"name\": \"%s\",\n " +
-                "\"password\": \"%s\",\n " +
-                "\"description\": \"%s\"\n}",
-                this.id,
-                this.name,
-                this.passwordHash,
-                this.description);
+    public UserEntity() {}
+
+    public UserEntity(Long id) {
+        this.id = id;
     }
+
+//    @Override
+//    public String toString() {
+//        return String.format("{\n \"id\": %s,\n " +
+//                "\"name\": \"%s\",\n " +
+//                "\"password\": \"%s\",\n " +
+//                "\"description\": \"%s\"\n}",
+//                this.id,
+//                this.name,
+//                this.passwordHash,
+//                this.description);
+//    }
 }

@@ -1,8 +1,10 @@
 package org.example.habitrabbit.Services;
 
 import org.example.habitrabbit.DTOs.UserRegisterDTO;
+import org.example.habitrabbit.DTOs.UserUpdateDTO;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.UserRepository;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -32,8 +34,8 @@ public class UserService {
         return null;
     }
 
-    public UserEntity deleteUserIfExist(String username) {
-        Optional<UserEntity> user = userRepository.findByName(username);
+    public UserEntity deleteUserIfExist(Long userId) {
+        Optional<UserEntity> user = userRepository.findById(userId);
         if (user.isPresent()) {
             userRepository.delete(user.get());
             return user.get();
@@ -41,13 +43,16 @@ public class UserService {
         return null;
     }
 
-    public boolean tryLogin(String username, String password) {
+    public Long tryLogin(String username, String password) {
         Optional<UserEntity> user = this.userRepository.findByName(username);
-        return user.isPresent() && user.get().getPasswordHash().equals(password);
+        if (user.isPresent() && user.get().getPasswordHash().equals(password)) {
+            return user.get().getId();
+        }
+        return null;
     }
 
-    public boolean updatePassword(String username, String oldPassword, String newPassword) {
-        Optional<UserEntity> user = this.userRepository.findByName(username);
+    public boolean updatePassword(Long userId, String oldPassword, String newPassword) {
+        Optional<UserEntity> user = this.userRepository.findById(userId);
         if (user.isPresent() && user.get().getPasswordHash().equals(oldPassword)) {
             user.get().setPasswordHash(newPassword);
             userRepository.save(user.get());
@@ -56,7 +61,13 @@ public class UserService {
         return false;
     }
 
-    public void updateUser(UserEntity userEntity) {
-        userRepository.save(userEntity);
+    public UserEntity updateUser(Long userId, UserUpdateDTO dto) {
+        Optional<UserEntity> user = userRepository.findById(userId);
+        if(user.isPresent()) {
+            user.get().setDescription(dto.getDescription());
+            userRepository.save(user.get());
+            return user.get();
+        }
+        return null;
     }
 }
