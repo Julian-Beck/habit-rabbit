@@ -1,15 +1,16 @@
 meta {
-  name: getAllUserHabits
+  name: getAllHabits
   type: http
-  seq: 9
+  seq: 2
 }
 
 get {
-  url: 
+  url: http://localhost:8080/api/habit/all
   body: none
   auth: inherit
 }
 
 settings {
   encodeUrl: true
+  timeout: 0
 }

@@ -1,5 +1,6 @@
 package org.example.habitrabbit.Entities;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,6 +21,7 @@ public class TrackerEntity {
     @Column(name = "timestamp",nullable = false)
     private LocalDate completingDate;
 
+    @JsonBackReference
     @ManyToOne //Foreign key
     @JoinColumn(name ="habit_id")
     private HabitEntity habit;

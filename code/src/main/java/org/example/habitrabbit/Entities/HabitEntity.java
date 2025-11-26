@@ -1,5 +1,7 @@
 package org.example.habitrabbit.Entities;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -25,12 +27,16 @@ public class HabitEntity {
     @JoinColumn(name = "category_id")
     private CategoryEntity category;
 
+    @JsonBackReference
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private UserEntity user;
 
+    @JsonManagedReference
     @OneToMany(mappedBy = "habit")
     private List<TrackerEntity> trackers;
+
+    boolean doneForToday;
 
     public HabitEntity() { }
 

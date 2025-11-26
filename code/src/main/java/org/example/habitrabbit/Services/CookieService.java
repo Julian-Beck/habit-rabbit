@@ -1,5 +1,7 @@
 package org.example.habitrabbit.Services;
 
+import org.apache.catalina.User;
+
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
@@ -26,12 +28,19 @@ public class CookieService {
         return activeCookies.remove(cookie)!=null;
     }
 
-    public boolean isCookieActive(String newCookie) {
-        return activeCookies.containsKey(newCookie);
+    public Long getUserIdIfActive(String cookieWithUsername) {
+        String cookie = cookieWithUsername.split("=")[1];
+
+        return activeCookies.getOrDefault(cookie, null);
     }
 
     public Long getUserIdFromCookie(String cookie) {
         return activeCookies.get(cookie);
+    }
+
+    public String getCookieConfiguration(String cookie, String path, boolean httpOnly) {
+        return String.format("habitrabbit=%s; Path=%s; %s",
+                cookie, path, httpOnly ? "HttpOnly; " : "");
     }
 
 }

@@ -1,6 +1,7 @@
 package org.example.habitrabbit.Services;
 
 import org.example.habitrabbit.DTOs.HabitCreateDTO;
+import org.example.habitrabbit.Entities.CategoryEntity;
 import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.HabitRepository;
@@ -26,6 +27,9 @@ public class HabitService {
             habit.setUser(new UserEntity(user.get().getId()));
             habit.setName(dto.getName());
             habit.setDescription(dto.getDescription());
+            if (dto.getCategoryId() != null) {
+                habit.setCategory(new CategoryEntity(dto.getCategoryId()));
+            }
         }
 
 

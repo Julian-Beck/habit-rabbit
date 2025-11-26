@@ -1,5 +1,6 @@
 package org.example.habitrabbit.Entities;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,14 +15,17 @@ public class CategoryEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String name;
+
+    @JsonBackReference
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
 
-    private String name;
-
     public CategoryEntity() {}
-
+    public CategoryEntity(Long id) {
+        this.id = id;
+    }
     public CategoryEntity(Long id, String name, UserEntity user) {
         this.id = id;
         this.name = name;

@@ -16,20 +16,18 @@ import java.util.List;
 public class HabitController {
 
     private final HabitService habitService;
-    private final ObjectMapper objectMapper;
 
     public HabitController(HabitService habitService) {
         this.habitService = habitService;
-        this.objectMapper = new ObjectMapper();
     }
 
     @PostMapping("/create")
-    public ResponseEntity<HabitEntity> createHabit(@RequestBody HabitCreateDTO dto) {
+    public ResponseEntity<HabitEntity> createHabit(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody HabitCreateDTO dto) {
         ResponseEntity<HabitEntity> fail = ResponseEntity.badRequest().build();
         if (dto.getName() == null || dto.getDescription() == null) {
             return fail;
         }
-        Long userId = 1L; //CookieService.getInstance().getUserIdFromCookie(cookie);
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
         if (userId==null) { return fail; }
 
         HabitEntity createdHabit = habitService.createHabitIfUnique(userId, dto);
@@ -41,7 +39,7 @@ public class HabitController {
 
     @PostMapping("/delete/{habitId}")
     public ResponseEntity<String> deleteHabit(@RequestHeader(HttpHeaders.COOKIE) String cookie, @PathVariable Long habitId) {
-        Long userId = CookieService.getInstance().getUserIdFromCookie(cookie);
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
         if (userId != null) {
             HabitEntity deletedHabit = habitService.deleteHabitIfExists(habitId);
             if (deletedHabit != null) {
@@ -54,7 +52,7 @@ public class HabitController {
 
     @GetMapping("/{habitId}")
     public ResponseEntity<HabitEntity> getHabitById(@RequestHeader(HttpHeaders.COOKIE) String cookie, @PathVariable("habitId") Long habitId) {
-        Long userId = CookieService.getInstance().getUserIdFromCookie(cookie);
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
         if (userId != null) {
             HabitEntity habitEntity = habitService.getHabitIfOwner(habitId, userId);
             if (habitEntity!=null) return ResponseEntity.ok(habitEntity);
@@ -63,8 +61,11 @@ public class HabitController {
     }
 
     // GET /api/users/{userId}/habits
-    @GetMapping("/all/")
-    public ResponseEntity<List<HabitEntity>> getAllHabitsForUser(@RequestHeader(HttpHeaders.COOKIE) String cookie, @PathVariable("userId") Long userId) {
+    @GetMapping("/all")
+    public ResponseEntity<List<HabitEntity>> getAllHabitsForUser(@RequestHeader(HttpHeaders.COOKIE) String cookie) {
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
+        if (userId==null) { return ResponseEntity.notFound().build(); }
+
         List<HabitEntity> habits = habitService.getAllHabitsForUser(userId);
         if  (habits == null || habits.isEmpty()) { return ResponseEntity.notFound().build(); }
         return ResponseEntity.ok(habits);

@@ -47,8 +47,8 @@ public class CategoryController {
     @PostMapping("/create")
     public ResponseEntity<CategoryEntity> createCategory(@Valid @RequestBody CategoryCreateDTO dto) {
 
-        UserEntity user = userService.findUserById(dto.getUserId())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        UserEntity user = userService.findUserById(dto.getUserId());
+        if  (user == null) return  ResponseEntity.notFound().build();
 
         CategoryEntity created = categoryService.create(dto, user);
 

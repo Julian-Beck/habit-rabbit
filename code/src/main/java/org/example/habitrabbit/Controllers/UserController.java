@@ -23,11 +23,9 @@ import java.util.Optional;
 @RequestMapping("/api/user")
 public class UserController {
     private final UserService userService;
-    private final ObjectMapper objectMapper;
 
     public UserController(UserService userService) {
         this.userService = userService;
-        this.objectMapper = new ObjectMapper();
     }
 
     @PostMapping("/register")
@@ -35,12 +33,13 @@ public class UserController {
 
         UserEntity user = userService.createUserIfUnique(dto);
         if (user != null) {
+            user.setPasswordHash("***");
             return ResponseEntity.ok(user);
         }
         return ResponseEntity.badRequest().build();
     }
 
-    @PostMapping("/delete")
+    @DeleteMapping("/")
     public ResponseEntity<UserEntity> deleteUser(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody UserLoginDTO dto) {
         Long userId = userService.tryLogin(dto.getName(), dto.getPassword());
         if (userId!=null) {
@@ -56,37 +55,52 @@ public class UserController {
         Long userId = userService.tryLogin(dto.getName(), dto.getPassword());
         if (userId != null) {
             String cookie = CookieService.getInstance().createCookie(userId);
-            return ResponseEntity.ok().header("Set-Cookie", cookie).body("Logged in successfully!");
+            String cookieConfig = CookieService.getInstance().getCookieConfiguration(cookie, "/api/", true);
+            return ResponseEntity.ok().header("Set-Cookie", cookieConfig).body("Logged in successfully!");
         }
         return ResponseEntity.badRequest().body("Invalid username or password!");
     }
 
     @PostMapping("/logout")
     public ResponseEntity<String> logout(@RequestHeader(HttpHeaders.COOKIE) String cookie) {
-        if (CookieService.getInstance().deleteCookie(cookie.replaceAll("=", ""))) {
+        if (CookieService.getInstance().deleteCookie(cookie)) {
             return ResponseEntity.ok("Logged out successfully!");
         }
         return ResponseEntity.badRequest().body("Cookie not found!");
     }
 
-    @PostMapping("/updatePassword")
+    @PutMapping("/updatePassword")
     public ResponseEntity<String> updatePassword(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody UpdatePasswordDTO dto) {
-        Long userId = CookieService.getInstance().getUserIdFromCookie(cookie.replaceAll("=", ""));
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
         if(userId!=null && userService.updatePassword(userId, dto.getOldPassword(), dto.getNewPassword())) {
             return ResponseEntity.ok("Password updated successfully!");
         }
         return ResponseEntity.badRequest().body("Invalid username/cookie or password!");
     }
 
-    @PostMapping("/update")
-    public ResponseEntity<String> update(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody UserUpdateDTO dto) {
-        Long userId = CookieService.getInstance().getUserIdFromCookie(cookie.replaceAll("=", ""));
+    @PutMapping("/update")
+    public ResponseEntity<UserEntity> update(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody UserUpdateDTO dto) {
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
         if(userId != null) {
             UserEntity updatedUser = userService.updateUser(userId, dto);
             if (updatedUser != null){
-                return ResponseEntity.ok("User updated successfully!" + updatedUser);
+                updatedUser.setPasswordHash("***");
+                return ResponseEntity.ok(updatedUser);
             }
         }
-        return ResponseEntity.badRequest().body("Invalid username/cookie or password!");
+        return ResponseEntity.badRequest().build();
+    }
+
+    @GetMapping("")
+    public ResponseEntity<UserEntity> getUser(@RequestHeader(HttpHeaders.COOKIE) String cookie) {
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
+        if(userId != null) {
+            UserEntity user = userService.findUserById(userId);
+            if (user != null){
+                user.setPasswordHash("***");
+                return ResponseEntity.ok(user);
+            }
+        }
+        return ResponseEntity.badRequest().build();
     }
 }

@@ -36,7 +36,7 @@ public class TrackerController {
 
     //TODO: schauen für habits die man an einem bestimmten tag abhaken muss
 
-    @DeleteMapping("/undo/{habitId}")
+    @PostMapping("/undo/{habitId}")
     public ResponseEntity<String> markHabitAsNotDoneForToday(@PathVariable long habitId) {
         LocalDate today = LocalDate.now();
 

@@ -1,11 +1,11 @@
 meta {
-  name: markHabitAsDone
+  name: getUser
   type: http
-  seq: 9
+  seq: 2
 }
 
-post {
-  url: http://localhost:8080/api/tracker/done
+get {
+  url: http://localhost:8080/api/user
   body: none
   auth: inherit
 }
