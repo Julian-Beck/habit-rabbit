@@ -8,10 +8,12 @@ import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Services.CategoryService;
 import org.example.habitrabbit.Services.UserService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/category")
+
 public class CategoryController {
 
     private final UserService userService;

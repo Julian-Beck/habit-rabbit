@@ -7,7 +7,8 @@ import org.example.habitrabbit.Repositories.UserRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Repository;
 
-import java.lang.ScopedValue;
+//import java.lang.ScopedValue;
+// nicht benutzt
 import java.util.Optional;
 
 @Repository

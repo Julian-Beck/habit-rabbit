@@ -5,9 +5,11 @@ import org.example.habitrabbit.DTOs.UpdateCategoryDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.CategoryRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
+@Service
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
