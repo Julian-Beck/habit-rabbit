@@ -13,12 +13,14 @@ import org.example.habitrabbit.Services.UserService;
 import org.springframework.http.HttpCookie;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 
 // End-points
 
+@Controller
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
@@ -41,7 +43,7 @@ public class UserController {
 
     @DeleteMapping("/")
     public ResponseEntity<UserEntity> deleteUser(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody UserLoginDTO dto) {
-        Long userId = userService.tryLogin(dto.getName(), dto.getPassword());
+        Long userId = userService.tryLogin(dto.getUsername(), dto.getPassword());
         if (userId!=null) {
             UserEntity deletedUser = userService.deleteUserIfExist(userId);
             CookieService.getInstance().deleteCookie(cookie);
@@ -52,13 +54,13 @@ public class UserController {
 
     @PostMapping("/login")
     public ResponseEntity<String> login(@RequestBody UserLoginDTO dto) {
-        Long userId = userService.tryLogin(dto.getName(), dto.getPassword());
+        Long userId = userService.tryLogin(dto.getUsername(), dto.getPassword());
         if (userId != null) {
             String cookie = CookieService.getInstance().createCookie(userId);
             String cookieConfig = CookieService.getInstance().getCookieConfiguration(cookie, "/api/", true);
-            return ResponseEntity.ok().header("Set-Cookie", cookieConfig).body("Logged in successfully!");
+            return ResponseEntity.ok().header("Set-Cookie", cookieConfig).body("{\"content\":\"Logged in successfully!\"}");
         }
-        return ResponseEntity.badRequest().body("Invalid username or password!");
+        return ResponseEntity.badRequest().body("{\"content\":\"Invalid username or password!\"}");
     }
 
     @PostMapping("/logout")

@@ -6,13 +6,13 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UserLoginDTO {
-    private String name;
+    private String username;
     private String password;
 
     public UserLoginDTO() {}
 
     public UserLoginDTO(String username, String password) {
-        this.name = username;
+        this.username = username;
         this.password = password;
     }
 }

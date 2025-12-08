@@ -4,6 +4,7 @@ import org.example.habitrabbit.DTOs.UserRegisterDTO;
 import org.example.habitrabbit.DTOs.UserUpdateDTO;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +15,7 @@ public class UserService {
 
     private final UserRepository userRepository;
 
+    @Autowired
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
@@ -22,9 +24,9 @@ public class UserService {
         return userRepository.findById(userId).orElse(null);
     }
     public UserEntity createUserIfUnique(UserRegisterDTO dto) {
-        if (userRepository.findByName(dto.getName()).isEmpty()) {
+        if (userRepository.findByName(dto.getUsername()).isEmpty()) {
             UserEntity user = new UserEntity();
-            user.setName(dto.getName());
+            user.setName(dto.getUsername());
             user.setPasswordHash(dto.getPassword());
             user.setDescription(dto.getDescription());
 
