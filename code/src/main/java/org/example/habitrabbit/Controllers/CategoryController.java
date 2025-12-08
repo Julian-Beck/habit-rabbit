@@ -24,7 +24,7 @@ public class CategoryController {
 
     @GetMapping("/{id}")
     public ResponseEntity<CategoryEntity> getCategoryById(@PathVariable long id) {
-        return CategoryService.findCategoryById(id)
+        return categoryService.findCategoryById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
