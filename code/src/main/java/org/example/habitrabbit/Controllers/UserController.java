@@ -58,7 +58,7 @@ public class UserController {
         if (userId != null) {
             String cookie = CookieService.getInstance().createCookie(userId);
             String cookieConfig = CookieService.getInstance().getCookieConfiguration(cookie, "/api/", true);
-            return ResponseEntity.ok().header("Set-Cookie", cookieConfig).body("{\"content\":\"Logged in successfully!\"}");
+            return ResponseEntity.ok().header("Set-Cookie", cookieConfig).body("{\"content\":\"Login successful!\"}");
         }
         return ResponseEntity.badRequest().body("{\"content\":\"Invalid username or password!\"}");
     }
@@ -94,8 +94,9 @@ public class UserController {
     }
 
     @GetMapping("")
-    public ResponseEntity<UserEntity> getUser(@RequestHeader(HttpHeaders.COOKIE) String cookie) {
-        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
+    public ResponseEntity<UserEntity> getUser(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
+        String cookieHabitRabbit = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookieHabitRabbit);
         if(userId != null) {
             UserEntity user = userService.findUserById(userId);
             if (user != null){
