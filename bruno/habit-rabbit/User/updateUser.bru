@@ -1,0 +1,22 @@
+meta {
+  name: updateUser
+  type: http
+  seq: 4
+}
+
+put {
+  url: http://localhost:8080/api/user/update
+  body: json
+  auth: bearer
+}
+
+body:json {
+  {
+    "description": "newer description"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
