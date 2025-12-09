@@ -7,14 +7,14 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UserRegisterDTO {
-    private String name;
+    private String username;
     private String password;
     private String description;
 
     public UserRegisterDTO() {}
 
     public UserRegisterDTO(String username, String password, String description) {
-        this.name = username;
+        this.username = username;
         this.password = password;
         this.description = description;
     }

@@ -28,9 +28,7 @@ public class CookieService {
         return activeCookies.remove(cookie)!=null;
     }
 
-    public Long getUserIdIfActive(String cookieWithUsername) {
-        String cookie = cookieWithUsername.split("=")[1];
-
+    public Long getUserIdIfActive(String cookie) {
         return activeCookies.getOrDefault(cookie, null);
     }
 
@@ -39,8 +37,20 @@ public class CookieService {
     }
 
     public String getCookieConfiguration(String cookie, String path, boolean httpOnly) {
-        return String.format("habitrabbit=%s; Path=%s; %s",
+        return String.format("habitrabbit=%s; Path=%s; %s; Max-Age=3600; SameSite=Strict",
                 cookie, path, httpOnly ? "HttpOnly; " : "");
     }
 
+    public String getCookieValue(String cookieHeader, String cookieName) {
+        if (cookieHeader != null) {
+            String[] cookies = cookieHeader.split("; ");
+            for (String cookie : cookies) {
+                String[] cookieParts = cookie.split("=");
+                if (cookieParts[0].equals(cookieName)) {
+                    return cookieParts.length > 1 ? cookieParts[1] : null;
+                }
+            }
+        }
+        return null;
+    }
 }
