@@ -1,11 +1,11 @@
 meta {
-  name: calender
+  name: markHabitAsDone
   type: http
-  seq: 6
+  seq: 2
 }
 
-get {
-  url: http://georgi-calendar.onrender.com./api/events/all
+post {
+  url: http://localhost:8080/api/tracker/done
   body: none
   auth: inherit
 }

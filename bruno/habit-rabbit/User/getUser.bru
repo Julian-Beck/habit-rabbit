@@ -1,15 +1,16 @@
 meta {
-  name: test-hello
+  name: getUser
   type: http
-  seq: 5
+  seq: 2
 }
 
 get {
-  url: http://localhost:8080/hello
+  url: http://localhost:8080/api/user
   body: none
   auth: inherit
 }
 
 settings {
   encodeUrl: true
+  timeout: 0
 }

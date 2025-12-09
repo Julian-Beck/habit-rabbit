@@ -1,19 +1,19 @@
 meta {
   name: DeleteUser
   type: http
-  seq: 10
+  seq: 7
 }
 
-post {
-  url: http://localhost:8080/api/user/delete
+delete {
+  url: http://localhost:8080/api/user
   body: json
   auth: inherit
 }
 
 body:json {
   {
-    "username": "julian",
-    "password": "julian123"
+    "name": "julian",
+    "password": "123julian"
   }
 }
 

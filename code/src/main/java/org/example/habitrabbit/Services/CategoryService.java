@@ -1,13 +1,17 @@
 package org.example.habitrabbit.Services;
 
-import org.example.habitrabbit.DTOs.CreateCategoryDTO;
-import org.example.habitrabbit.DTOs.UpdateCategoryDTO;
+import org.example.habitrabbit.DTOs.CategoryCreateDTO;
+import org.example.habitrabbit.DTOs.CategoryUpdateDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.CategoryRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class CategoryService {
@@ -26,7 +30,7 @@ public class CategoryService {
         return categoryRepository.findByName(name);
     }
 
-    public CategoryEntity update(Long id, UpdateCategoryDTO dto) {
+    public CategoryEntity update(Long id, CategoryUpdateDTO dto) {
         CategoryEntity entity = categoryRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(id)));
 
@@ -34,8 +38,17 @@ public class CategoryService {
 
         return categoryRepository.save(entity);
     }
+
+    public Set<CategoryEntity> getAllCategoriesForUser(Long userId) {
+        List<CategoryEntity> category = categoryRepository.findAllByUser_id(userId).get();
+
+        return category.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+    }
+
         //ab hier von Ronaldo
-    public CategoryEntity create(CreateCategoryDTO dto, UserEntity user) {
+    public CategoryEntity create(CategoryCreateDTO dto, UserEntity user) {
 
         categoryRepository.findByName(dto.getName()).ifPresent(existing -> {
             throw new RuntimeException("Category name already exists");

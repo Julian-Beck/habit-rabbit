@@ -4,20 +4,16 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Getter;
 import lombok.Setter;
 @JsonIgnoreProperties(ignoreUnknown = false)
-public class RegisterDTO {
-    @Getter
-    @Setter
+@Getter
+@Setter
+public class UserRegisterDTO {
     private String username;
-    @Getter
-    @Setter
     private String password;
-    @Getter
-    @Setter
     private String description;
 
-    public RegisterDTO() {}
+    public UserRegisterDTO() {}
 
-    public RegisterDTO(String username, String password, String description) {
+    public UserRegisterDTO(String username, String password, String description) {
         this.username = username;
         this.password = password;
         this.description = description;

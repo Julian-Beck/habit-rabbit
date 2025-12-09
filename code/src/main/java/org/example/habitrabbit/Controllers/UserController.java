@@ -1,19 +1,26 @@
 package org.example.habitrabbit.Controllers;
 
-import org.example.habitrabbit.DTOs.LoginDTO;
-import org.example.habitrabbit.DTOs.RegisterDTO;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import org.example.habitrabbit.DTOs.UserLoginDTO;
+import org.example.habitrabbit.DTOs.UserRegisterDTO;
 import org.example.habitrabbit.DTOs.UpdatePasswordDTO;
-import org.example.habitrabbit.DTOs.UpdateUserDTO;
+import org.example.habitrabbit.DTOs.UserUpdateDTO;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Services.CookieService;
 import org.example.habitrabbit.Services.UserService;
+import org.springframework.http.HttpCookie;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 
 // End-points
 
+@Controller
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
@@ -24,65 +31,79 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<String> registerUser(@RequestBody RegisterDTO dto) {
-        UserEntity user = new UserEntity();
-        user.setUsername(dto.getUsername());
-        user.setPasswordHash(dto.getPassword());
-        user.setDescription(dto.getDescription());
+    public ResponseEntity<UserEntity> registerUser(@RequestBody UserRegisterDTO dto) {
 
-        if (userService.saveUserIfUnique(user)) {
-            return ResponseEntity.ok("User registered successfully!" +  user.getUsername());
+        UserEntity user = userService.createUserIfUnique(dto);
+        if (user != null) {
+            user.setPasswordHash("***");
+            return ResponseEntity.ok(user);
         }
-        return ResponseEntity.badRequest().body("Username already exists!");
+        return ResponseEntity.badRequest().build();
     }
 
-    @PostMapping("/delete")
-    public ResponseEntity<String> deleteUser(@RequestBody LoginDTO dto) {
-        if (userService.tryLogin(dto.getUsername(), dto.getPassword())) {
-            userService.deleteUserIfExist(dto.getUsername());
-            return  ResponseEntity.ok("User deleted successfully!");
+    @DeleteMapping("/")
+    public ResponseEntity<UserEntity> deleteUser(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody UserLoginDTO dto) {
+        Long userId = userService.tryLogin(dto.getUsername(), dto.getPassword());
+        if (userId!=null) {
+            UserEntity deletedUser = userService.deleteUserIfExist(userId);
+            CookieService.getInstance().deleteCookie(cookie);
+            return  ResponseEntity.ok(deletedUser);
         }
-        return ResponseEntity.badRequest().body("Invalid username or password!");
+        return ResponseEntity.badRequest().build();
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody LoginDTO dto) {
-        if (userService.tryLogin(dto.getUsername(), dto.getPassword())) {
-            return ResponseEntity.ok("Logged in successfully! " + CookieService.getInstance().createCookie(dto.getUsername()));
+    public ResponseEntity<String> login(@RequestBody UserLoginDTO dto) {
+        Long userId = userService.tryLogin(dto.getUsername(), dto.getPassword());
+        if (userId != null) {
+            String cookie = CookieService.getInstance().createCookie(userId);
+            String cookieConfig = CookieService.getInstance().getCookieConfiguration(cookie, "/api/", true);
+            return ResponseEntity.ok().header("Set-Cookie", cookieConfig).body("{\"content\":\"Login successful!\"}");
         }
-        return ResponseEntity.badRequest().body("Invalid username or password!");
+        return ResponseEntity.badRequest().body("{\"content\":\"Invalid username or password!\"}");
     }
 
-    @PostMapping("/logout/{cookie}")
-    public ResponseEntity<String> logout(@PathVariable String cookie) {
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(@RequestHeader(HttpHeaders.COOKIE) String cookie) {
         if (CookieService.getInstance().deleteCookie(cookie)) {
             return ResponseEntity.ok("Logged out successfully!");
         }
         return ResponseEntity.badRequest().body("Cookie not found!");
     }
 
-    @PostMapping("/updatePassword")
-    public ResponseEntity<String> updatePassword(@RequestBody UpdatePasswordDTO dto) {
-        String username = CookieService.getInstance().getUsernameFromCookie(dto.getCookie());
-        if(!username.isEmpty() && userService.updatePassword(username, dto.getOldPassword(), dto.getNewPassword())) {
+    @PutMapping("/updatePassword")
+    public ResponseEntity<String> updatePassword(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody UpdatePasswordDTO dto) {
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
+        if(userId!=null && userService.updatePassword(userId, dto.getOldPassword(), dto.getNewPassword())) {
             return ResponseEntity.ok("Password updated successfully!");
         }
         return ResponseEntity.badRequest().body("Invalid username/cookie or password!");
     }
 
-    @PostMapping("/update")
-    public ResponseEntity<String> update(@RequestBody UpdateUserDTO dto) {
-        String username = CookieService.getInstance().getUsernameFromCookie(dto.getCookie());
-        if(!username.isEmpty()) {
-            Optional<UserEntity> user = userService.findUserByUsername(username);
-            if(user.isPresent()) {
-                user.get().setDescription(dto.getDescription());
-                userService.updateUser(user.get());
-                return ResponseEntity.ok("Password updated successfully!");
+    @PutMapping("/update")
+    public ResponseEntity<UserEntity> update(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody UserUpdateDTO dto) {
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
+        if(userId != null) {
+            UserEntity updatedUser = userService.updateUser(userId, dto);
+            if (updatedUser != null){
+                updatedUser.setPasswordHash("***");
+                return ResponseEntity.ok(updatedUser);
             }
         }
-        return ResponseEntity.badRequest().body("Invalid username/cookie or password!");
+        return ResponseEntity.badRequest().build();
     }
 
-
+    @GetMapping("")
+    public ResponseEntity<UserEntity> getUser(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
+        String cookieHabitRabbit = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookieHabitRabbit);
+        if(userId != null) {
+            UserEntity user = userService.findUserById(userId);
+            if (user != null){
+                user.setPasswordHash("***");
+                return ResponseEntity.ok(user);
+            }
+        }
+        return ResponseEntity.badRequest().build();
+    }
 }

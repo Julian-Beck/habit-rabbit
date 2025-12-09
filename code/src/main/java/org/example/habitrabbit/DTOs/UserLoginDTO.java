@@ -3,17 +3,15 @@ package org.example.habitrabbit.DTOs;
 import lombok.Getter;
 import lombok.Setter;
 
-public class LoginDTO {
-    @Getter
-    @Setter
+@Getter
+@Setter
+public class UserLoginDTO {
     private String username;
-    @Getter
-    @Setter
     private String password;
 
-    public LoginDTO() {}
+    public UserLoginDTO() {}
 
-    public LoginDTO(String username, String password) {
+    public UserLoginDTO(String username, String password) {
         this.username = username;
         this.password = password;
     }
