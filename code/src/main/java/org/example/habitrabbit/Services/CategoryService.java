@@ -30,11 +30,11 @@ public class CategoryService {
         return categoryRepository.findByName(name);
     }
 
-    public CategoryEntity update(Long id, CategoryUpdateDTO dto) {
-        CategoryEntity entity = categoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(id)));
+    public CategoryEntity update(Long categoryId, CategoryUpdateDTO dto, Long userId) {
+        CategoryEntity entity = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
 
-        if (dto.getName() != null) entity.setName(dto.getName());
+        if (entity.getUser().getId()==userId && dto.getName() != null) entity.setName(dto.getName());
 
         return categoryRepository.save(entity);
     }
@@ -48,24 +48,24 @@ public class CategoryService {
     }
 
         //ab hier von Ronaldo
-    public CategoryEntity create(CategoryCreateDTO dto, UserEntity user) {
+    public CategoryEntity create(String name, long userId) {
 
-        categoryRepository.findByName(dto.getName()).ifPresent(existing -> {
+        categoryRepository.findByName(name).ifPresent(existing -> {
             throw new RuntimeException("Category name already exists");
         });
 
-        CategoryEntity category = new CategoryEntity();
-        category.setName(dto.getName());
-        category.setUser(user);
+        CategoryEntity category = new CategoryEntity(name, userId);
 
         return categoryRepository.save(category);
     }
 
-    public void delete(Long id) {
+    public CategoryEntity delete(Long id) {
 
         CategoryEntity entity = categoryRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(id)));
 
         categoryRepository.delete(entity);
+
+        return entity;
     }
 }

@@ -10,7 +10,4 @@ import lombok.Setter;
 public class CategoryCreateDTO {
     @NotBlank
     private String name;
-
-    @NotNull
-    private Long userId;
 }
