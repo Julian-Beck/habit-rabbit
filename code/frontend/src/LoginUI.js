@@ -1,65 +1,73 @@
-/* import { useHistory } from 'react-router-dom';
+import React, { useState } from 'react';
+import './login.css';
+import loginService from './LoginService'
 
-function LoginUI() {
+const LoginUI = () => {    
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [stateMessage, setStateMessage] = useState('');
+    const [user, setUser] = useState(null);
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        setStateMessage(null); // Reset error state
+
+        try {
+            const result = await loginService.login(username, password);
+            // Handle success
+            console.log('Login Successful:', result);
+            setStateMessage('Login Successful: ' + JSON.stringify(result))
+            // history = useNavigate();
+            // history.push('/main'); // Redirect to the main page
+        } catch (error) {
+            setStateMessage('Login failed. Please check your credentials.');
+        }
+    };
+
+    const handleClickGetUser = async (event) => {
+        event.preventDefault();
+        setStateMessage(null); // Reset error state
+
+        try {
+            const user = await loginService.getUser();
+            setUser(user);
+            console.log(user);
+        } catch (error) {
+            setStateMessage('Data retrieval failed.');
+        }
+    };
+
     return (
         <div>
-            <div>
-                <label>username:</label>
-                <input id="username" name="username" />
-            </div>
-            <div>
-                <label>password:</label>
-                <input id="password" name="password"/>
-            </div>
-            <button onClick={handleSubmit}>Login</button>
+            <form onSubmit={handleSubmit}>
+                <div>
+                    <label>Username:</label>
+                    <input
+                        type="text"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        required
+                    />
+                </div>
+                <div>
+                    <label>Password:</label>
+                    <input
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                    />
+                </div>
+                <button type="submit">Login</button>
+                {stateMessage && <p>{stateMessage}</p>}
+            </form>
+            <button onClick={handleClickGetUser}>
+                getLoggedInUser
+            </button>
+            {user && <p>{JSON.stringify(user)}</p>}
         </div>
     );
 
-    const history = useHistory();
-
-    async function handleSubmit() {
-        const username = document.getElementById("username").textContent;
-        const password = document.getElementById("password").textContent;
-
-        try {
-            const result = await login(username, password);
-            // Handle success
-            console.log('Login Successful:', result);
-            history.push('/main'); // Redirect to the main page
-        } catch (error) {
-            setError('Login failed. Please check your credentials.');
-        }
-    }
-}
-
-
-const login = async (email, password) => {
-    try {
-        const response = await fetch('https://your-backend-api.com/login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ email, password }),
-        });
-
-        if (!response.ok) {
-            throw new Error(`Error: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-
-        // Check for token validity
-        if (data.token) {
-            // Save the token to localStorage or context
-            localStorage.setItem('token', data.token);
-            return data; // You can return the user data as needed
-        } else {
-            throw new Error('No token received');
-        }
-    } catch (error) {
-        console.error('Login failed:', error);
-        throw error; // Re-throw the error for further handling
-    }
 };
-export default LoginUI; */
+
+export default LoginUI;
