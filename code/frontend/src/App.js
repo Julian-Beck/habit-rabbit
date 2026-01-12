@@ -1,16 +1,21 @@
-import logo from './logo.svg';
 import './App.css';
-import LoginForm from "./LoginForm";
+import LoginUI from "./LoginUI";
+import RegisterUI from "./RegisterUI";
+import Home from './Home'
+import { Routes, Route } from 'react-router-dom';
 
 function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <LoginForm></LoginForm>
-      </header>
-    </div>
-  );
+    return (
+        <div className="App">
+            <header className="App-header">
+                <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/register" element={<RegisterUI />} />
+                    <Route path="/login" element={<LoginUI />} />
+                </Routes>
+            </header>
+        </div>
+    );
 }
 
 export default App;
