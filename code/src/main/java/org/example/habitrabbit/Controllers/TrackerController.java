@@ -1,7 +1,9 @@
 package org.example.habitrabbit.Controllers;
 
 import org.example.habitrabbit.Entities.TrackerEntity;
+import org.example.habitrabbit.Services.CookieService;
 import org.example.habitrabbit.Services.TrackerService;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -47,5 +49,19 @@ public class TrackerController {
         } else {
             return new ResponseEntity<>("Habit with ID " + habitId + " does not exist", HttpStatus.NOT_FOUND);
         }
+    }
+
+    @GetMapping("/done/count")
+    public ResponseEntity<Long> getTotalDoneCount(
+            @RequestHeader(value = HttpHeaders.COOKIE, required = false) String cookieHeader
+    ) {
+        if (cookieHeader == null) return ResponseEntity.badRequest().build();
+
+        String v = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
+        Long userId = CookieService.getInstance().getUserIdIfActive(v);
+        if (userId == null) return ResponseEntity.badRequest().build();
+
+        long total = trackerService.countAllDoneEntriesForUser(userId);
+        return ResponseEntity.ok(total);
     }
 }

@@ -12,4 +12,6 @@ import java.util.Optional;
 public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
     Optional<TrackerEntity> findById(Long trackerId);
     Optional<TrackerEntity> findByHabitAndCompletingDate(HabitEntity habit, LocalDate completingDate);
+
+    long countAllByUserId(Long userId);
 }

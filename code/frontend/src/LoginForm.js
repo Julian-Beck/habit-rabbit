@@ -7,6 +7,8 @@ const LoginForm = () => {
     const [stateMessage, setStateMessage] = useState('');
     const [user, setUser] = useState(null);
 
+    const navigate = useNavigate();
+
     const login = async (username, password) => {
         try {
             let tmp = JSON.stringify({ username, password });
@@ -64,6 +66,7 @@ const LoginForm = () => {
             setStateMessage('Login Successful: ' + JSON.stringify(result))
             // history = useNavigate();
             // history.push('/main'); // Redirect to the main page
+            navigate("/home");
         } catch (error) {
             setStateMessage('Login failed. Please check your credentials.');
         }
