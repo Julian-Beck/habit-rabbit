@@ -67,7 +67,7 @@ const ProfileForm = () => {
     const navigate = useNavigate();
 
     const getUser = async () => {
-        const res = await fetch("http://localhost:8080/api/user/get", {
+        const res = await fetch("http://localhost:8080/api/user", {
             method: "GET",
             credentials: "include",
             headers: { "Content-Type": "application/json" },
@@ -126,7 +126,7 @@ const ProfileForm = () => {
             setUser(null);
             setTotalDone(0);
             setStateMessage(msg || "Logged out successfully!");
-            navigate("/");
+            navigate("/login");
         } catch (error) {
             setStateMessage(error.message || "Logout failed.");
         }
