@@ -26,4 +26,8 @@ public class TrackerEntity {
     @JoinColumn(name ="habit_id")
     private HabitEntity habit;
 
+    @JsonBackReference
+    @ManyToOne
+    @JoinColumn(name ="user_id", nullable = false)
+    private UserEntity user;
 }

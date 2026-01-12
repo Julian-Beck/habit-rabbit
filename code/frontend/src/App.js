@@ -1,24 +1,21 @@
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import './App.css';
 import LoginUI from "./LoginUI";
-import RegisterUI from './RegisterUI';
-import Home from './Home';
+import RegisterUI from "./RegisterUI";
+import Home from './Home'
+import { Routes, Route } from 'react-router-dom';
 
 function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <BrowserRouter>
-          {/* Routes */}
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/login" element={<LoginUI />} />
-            <Route path="/register" element={<RegisterUI />} />
-          </Routes>
-        </BrowserRouter>
-        </header>
-    </div>
-  );
+    return (
+        <div className="App">
+            <header className="App-header">
+                <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/register" element={<RegisterUI />} />
+                    <Route path="/login" element={<LoginUI />} />
+                </Routes>
+            </header>
+        </div>
+    );
 }
 
 export default App;

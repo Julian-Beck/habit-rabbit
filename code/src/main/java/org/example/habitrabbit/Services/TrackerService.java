@@ -70,4 +70,7 @@ public class TrackerService {
         return trackerRepository.findByHabitAndCompletingDate(habit, date).isPresent();
     }
 
+    public long countAllDoneEntriesForUser(Long userId) {
+        return trackerRepository.countAllByUserId(userId);
+    }
 }

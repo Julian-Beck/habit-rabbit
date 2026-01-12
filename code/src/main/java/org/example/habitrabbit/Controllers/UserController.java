@@ -57,19 +57,21 @@ public class UserController {
         Long userId = userService.tryLogin(dto.getUsername(), dto.getPassword());
         if (userId != null) {
             String cookie = CookieService.getInstance().createCookie(userId);
-            String cookieConfig = CookieService.getInstance().getCookieConfiguration(cookie, "/api/", true);
+            String cookieConfig = CookieService.getInstance().getCookieConfiguration(cookie, "/api/", false);
             return ResponseEntity.ok().header("Set-Cookie", cookieConfig).body("{\"content\":\"Login successful!\"}");
         }
         return ResponseEntity.badRequest().body("{\"content\":\"Invalid username or password!\"}");
     }
 
-    @PostMapping("/logout")
-    public ResponseEntity<String> logout(@RequestHeader(HttpHeaders.COOKIE) String cookie) {
-        if (CookieService.getInstance().deleteCookie(cookie)) {
-            return ResponseEntity.ok("Logged out successfully!");
-        }
-        return ResponseEntity.badRequest().body("Cookie not found!");
-    }
+   @PostMapping("/logout")
+   public ResponseEntity<String> logout(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
+       String habitrabbitValue = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
+
+       if (habitrabbitValue != null && CookieService.getInstance().deleteCookie(habitrabbitValue)) {
+           return ResponseEntity.ok("Logged out successfully!");
+       }
+       return ResponseEntity.badRequest().body("Cookie not found!");
+   }
 
     @PutMapping("/updatePassword")
     public ResponseEntity<String> updatePassword(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody UpdatePasswordDTO dto) {
