@@ -6,7 +6,6 @@ const LoginUI = () => {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [stateMessage, setStateMessage] = useState('');
-    const [user, setUser] = useState(null);
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -37,9 +36,15 @@ const LoginUI = () => {
         }
     };
 
+    const handleClickRegister = async (event) => {
+        event.preventDefault();
+        // Route to register page
+        
+    }
+
     return (
         <div>
-            <form onSubmit={handleSubmit}>
+            <form class="bar" onSubmit={handleSubmit}>
                 <div>
                     <label>Username:</label>
                     <input
@@ -58,13 +63,12 @@ const LoginUI = () => {
                         required
                     />
                 </div>
-                <button type="submit">Login</button>
-                {stateMessage && <p>{stateMessage}</p>}
+                <div>
+                    <button onClick={handleClickRegister}>Register</button>
+                    {stateMessage && <p>{stateMessage}</p>}
+                    <button type="submit">Login</button>
+                </div>
             </form>
-            <button onClick={handleClickGetUser}>
-                getLoggedInUser
-            </button>
-            {user && <p>{JSON.stringify(user)}</p>}
         </div>
     );
 
