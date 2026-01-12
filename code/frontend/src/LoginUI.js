@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import './login.css';
 import loginService from './LoginService'
+import { useNavigate } from 'react-router-dom';
 
 const LoginUI = () => {    
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [stateMessage, setStateMessage] = useState('');
+
+    const navigate = useNavigate();
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -16,30 +19,29 @@ const LoginUI = () => {
             // Handle success
             console.log('Login Successful:', result);
             setStateMessage('Login Successful: ' + JSON.stringify(result))
-            // history = useNavigate();
-            // history.push('/main'); // Redirect to the main page
+            navigate('/');
         } catch (error) {
             setStateMessage('Login failed. Please check your credentials.');
         }
     };
 
-    const handleClickGetUser = async (event) => {
-        event.preventDefault();
-        setStateMessage(null); // Reset error state
+    // const handleClickGetUser = async (event) => {
+    //     event.preventDefault();
+    //     setStateMessage(null); // Reset error state
 
-        try {
-            const user = await loginService.getUser();
-            setUser(user);
-            console.log(user);
-        } catch (error) {
-            setStateMessage('Data retrieval failed.');
-        }
-    };
+    //     try {
+    //         const user = await loginService.getUser();
+    //         setUser(user);
+    //         console.log(user);
+    //     } catch (error) {
+    //         setStateMessage('Data retrieval failed.');
+    //     }
+    // };
 
     const handleClickRegister = async (event) => {
         event.preventDefault();
         // Route to register page
-        
+        navigate('/register');
     }
 
     return (

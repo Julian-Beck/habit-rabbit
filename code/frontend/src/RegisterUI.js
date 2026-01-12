@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import "./login.css"
 import registerService from './RegisterService'
+import { useNavigate } from 'react-router-dom';
 
 const RegisterUI = () => {    
     const [username, setUsername] = useState('');
@@ -8,9 +9,11 @@ const RegisterUI = () => {
     const [passwordDupliacte, setPasswordDuplicate] = useState('');
     const [stateMessage, setStateMessage] = useState('');
 
+    const navigate = useNavigate();
+
     const handleClickAlreadyRegistered = (event) => {
         // back to login page
-        console.log(event)
+        navigate('/login');
     }
 
     const handleSubmit = async (event) => {
@@ -26,8 +29,7 @@ const RegisterUI = () => {
             // Handle success
             console.log('Registration successful:', result);
             setStateMessage('Registration successful: ' + JSON.stringify(result))
-            // history = useNavigate();
-            // history.push('/login'); // Redirect to the login page
+            navigate('/login')
         } catch (error) {
             setStateMessage('Registration failed. Please check your credentials.');
         }
