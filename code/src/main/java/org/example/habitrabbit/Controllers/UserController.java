@@ -41,12 +41,15 @@ public class UserController {
         return ResponseEntity.badRequest().build();
     }
 
-    @DeleteMapping("")
-    public ResponseEntity<UserEntity> deleteUser(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody UserLoginDTO dto) {
+    @DeleteMapping("/delete")
+    public ResponseEntity<UserEntity> deleteUser(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader, @RequestBody UserLoginDTO dto) {
         Long userId = userService.tryLogin(dto.getUsername(), dto.getPassword());
         if (userId!=null) {
             UserEntity deletedUser = userService.deleteUserIfExist(userId);
-            CookieService.getInstance().deleteCookie(cookie);
+            String cookieValue = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
+            if (cookieValue != null) {
+                CookieService.getInstance().deleteCookie(cookieValue);
+            }
             return  ResponseEntity.ok(deletedUser);
         }
         return ResponseEntity.badRequest().build();
@@ -65,9 +68,9 @@ public class UserController {
 
    @PostMapping("/logout")
    public ResponseEntity<String> logout(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
-       String habitrabbitValue = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
+       String cookieValue = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
 
-       if (habitrabbitValue != null && CookieService.getInstance().deleteCookie(habitrabbitValue)) {
+       if (cookieValue != null && CookieService.getInstance().deleteCookie(cookieValue)) {
            return ResponseEntity.ok("Logged out successfully!");
        }
        return ResponseEntity.badRequest().body("Cookie not found!");
@@ -97,8 +100,8 @@ public class UserController {
 
     @GetMapping("")
     public ResponseEntity<UserEntity> getUser(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
-        // String cookieHabitRabbit = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
-        Long userId = CookieService.getInstance().getUserIdIfActive(cookieHeader);
+        String cookieValue = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookieValue);
         if(userId != null) {
             UserEntity user = userService.findUserById(userId);
             if (user != null){
