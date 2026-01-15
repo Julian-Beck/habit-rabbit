@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Entity
@@ -23,6 +24,13 @@ public class HabitEntity {
 
     private String description;
 
+    @Enumerated(EnumType.STRING)
+    //default wert = daily
+    private FrequencyOfHabit frequency = FrequencyOfHabit.DAILY;
+
+    //für habits bis bestimmten datum
+    private LocalDate dueTilDate;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
     private CategoryEntity category;
@@ -36,7 +44,9 @@ public class HabitEntity {
     @OneToMany(mappedBy = "habit")
     private List<TrackerEntity> trackers;
 
-    boolean doneForToday;
+    // trennung von db und frontend --> durch transient nicht in db gespeichert temporär
+    @Transient
+    private boolean doneForToday;
 
     public HabitEntity() { }
 
@@ -45,6 +55,7 @@ public class HabitEntity {
         this.description = description;
         this.category = category;
         this.user = user;
+        //freuquencyOfHabit hinzufügen falls wir später auswehlbar machen
     }
 
 //    @Override

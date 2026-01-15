@@ -11,7 +11,15 @@ import java.util.Optional;
 @Repository
 public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
     Optional<TrackerEntity> findById(Long trackerId);
+
+    // für daily habits --> sucht eintrag für genau das habit an genau dem tag
     Optional<TrackerEntity> findByHabitAndCompletingDate(HabitEntity habit, LocalDate completingDate);
+
+    //für weekly habits --> zählt wie oft der habit nach einem datum erledigt wurde
+    long countByHabitAndCompletingDateAfter(HabitEntity habit ,LocalDate completingDate);
+
+    //für deadline --> prüft ob eds überhaupt eintrag gibt
+    boolean existsByHabit(HabitEntity habit);
 
     long countAllByUserId(Long userId);
 }

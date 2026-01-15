@@ -101,14 +101,24 @@ public class UserController {
 
     @GetMapping("")
     public ResponseEntity<UserEntity> getUser(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
+
+        // authentication / session prüfen
         Long userId = CookieService.getInstance().getUserIdIfActive(cookieHeader);
-        if(userId != null) {
-            UserEntity user = userService.findUserById(userId);
-            if (user != null){
-                user.setPasswordHash("***");
-                return ResponseEntity.ok(user);
-            }
+        if (userId == null) {
+            return ResponseEntity.status(401).build(); //401 Unauthorized
         }
-        return ResponseEntity.badRequest().build();
+
+        //  Streak aktualisieren + User laden
+        UserEntity user = userService.updateStreakWhenAppOpen(userId);
+        if (user == null) {
+            return ResponseEntity.status(404).build(); //404 Not Found
+        }
+
+        //  passwort hash entfernen
+        user.setPasswordHash("***");
+
+        return ResponseEntity.ok(user);
     }
+
+
 }

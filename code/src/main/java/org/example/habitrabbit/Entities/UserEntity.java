@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -24,6 +25,14 @@ public class UserEntity {
 
     private String description;
 
+    // daily streak (ronaldo)
+    @Column(nullable = false)
+    private int loginStreak = 0;
+
+
+    //  last day app opened
+    private LocalDate lastLoginDate;
+
     @JsonManagedReference
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<HabitEntity> habits = new HashSet<>();
@@ -32,21 +41,10 @@ public class UserEntity {
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<CategoryEntity> categories = new HashSet<>();
 
-    public UserEntity() {}
+    public UserEntity() {
+    }
 
     public UserEntity(Long id) {
         this.id = id;
     }
-
-//    @Override
-//    public String toString() {
-//        return String.format("{\n \"id\": %s,\n " +
-//                "\"name\": \"%s\",\n " +
-//                "\"password\": \"%s\",\n " +
-//                "\"description\": \"%s\"\n}",
-//                this.id,
-//                this.name,
-//                this.passwordHash,
-//                this.description);
-//    }
 }
