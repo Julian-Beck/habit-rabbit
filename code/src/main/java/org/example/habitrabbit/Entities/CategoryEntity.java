@@ -23,12 +23,13 @@ public class CategoryEntity {
     private UserEntity user;
 
     public CategoryEntity() {}
+
     public CategoryEntity(Long id) {
         this.id = id;
     }
-    public CategoryEntity(Long id, String name, UserEntity user) {
-        this.id = id;
+
+    public CategoryEntity(String name, Long userId) {
         this.name = name;
-        this.user = user;
+        this.user = new UserEntity(userId);
     }
 }

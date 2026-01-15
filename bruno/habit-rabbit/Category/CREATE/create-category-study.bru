@@ -1,0 +1,26 @@
+meta {
+  name: create-category-study
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:8080/api/category/create
+  body: json
+  auth: inherit
+}
+
+params:query {
+  : 
+}
+
+body:json {
+  {
+    "name": "Gym"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

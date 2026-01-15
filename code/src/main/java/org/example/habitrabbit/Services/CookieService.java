@@ -29,11 +29,8 @@ public class CookieService {
     }
 
     public Long getUserIdIfActive(String cookie) {
-        return activeCookies.getOrDefault(cookie, null);
-    }
-
-    public Long getUserIdFromCookie(String cookie) {
-        return activeCookies.get(cookie);
+        String c = getCookieValue(cookie, "habitrabbit");
+        return activeCookies.getOrDefault(c, -1L);
     }
 
     public String getCookieConfiguration(String cookie, String path, boolean httpOnly) {

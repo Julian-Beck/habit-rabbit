@@ -1,0 +1,22 @@
+meta {
+  name: UpdateCategory
+  type: http
+  seq: 3
+}
+
+put {
+  url: http://localhost:8080/api/category/update/1
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "newName": "newCoding"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
