@@ -4,17 +4,9 @@ import lombok.Getter;
 import lombok.Setter;
 
 public class CategoryUpdateDTO {
-    @Getter
-    @Setter
-    private String newName;
+    @NotBlank
+    private String name;
 
-    public CategoryUpdateDTO() {}
-
-    public CategoryUpdateDTO(String newName) {
-        this.newName = newName;
-    }
-
-    public String getName() {
-        return newName;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 }
