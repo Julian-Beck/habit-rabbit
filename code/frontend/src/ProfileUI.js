@@ -150,7 +150,7 @@ const ProfileUI = () => {
     };
 
     const deleteUser = async (event) => {
-        const res = await fetch("http://localhost:8080/api/user/delete", {
+        const res = await fetch("http://localhost:8080/api/user", {
             method: "DELETE",
             credentials: "include",
             headers: {"Content-Type": "application/json" },
@@ -159,28 +159,33 @@ const ProfileUI = () => {
 
         const text = await res.text();
         if (!res.ok) throw new Error(text || res.statusText);
-        console.log("DELETE /api/user/delete status:", res.status);
-        return text ? JSON.parse(text) : null;
+        console.log("DELETE /api/user status:", res.status);
+        return text;
     }
 
     const handleClickDelete = async (event) => {
         event.preventDefault();
         setDeleteStateMessage(null);
+        console.log(confirmData)
 
         if (!confirmData.username || !confirmData.password) {
-            setDeleteStateMessage("Please enter your password to delete your account.");
+            setDeleteStateMessage("Wrong password.");
             return;
         }
 
         try {
             const msg = await deleteUser(confirmData);
-            setUser(null);
+
             setDeleteStateMessage(msg || "Account deleted successfully!");
             navigate("/register");
         } catch (error) {
             setDeleteStateMessage("Error: " + error.message);
         }
     }
+    useEffect(() => {
+        if (user) setConfirmData({ username: user.name, password: deletePassword });
+    }, [user, deletePassword]);
+
 
     return (
         <div>
@@ -188,7 +193,7 @@ const ProfileUI = () => {
 
             {user ? (
                 <p>
-                    Logged in as: <b>{user.name}</b>
+                    Username: <b>{user.name}</b>
                 </p>
             ) : (
                 <p>Not logged in</p>
@@ -212,10 +217,8 @@ const ProfileUI = () => {
                     <input
                         type="password"
                         placeholder="Password"
-                        onChange={(e) => {
-                            setDeletePassword(e.target.value)
-                            setConfirmData({...confirmData, password: deletePassword})
-                        }}
+                        onChange={(e) => setDeletePassword(e.target.value)}
+
                     /><br/>
                     <button onClick={handleClickDelete} style={{ backgroundColor: "red", color: "white" }}>
                         Delete Account
@@ -225,14 +228,6 @@ const ProfileUI = () => {
             )}
 
             {stateMessage && <p>{stateMessage}</p>}
-
-            {user && (
-                <div style={{ marginTop: "10px" }}>
-                    <p>
-                        <b>Username:</b> {user.name}
-                    </p>
-                </div>
-            )}
 
             <h3>Your Habit Rabbits</h3>
             <RewardStrip totalDone={totalDone} />

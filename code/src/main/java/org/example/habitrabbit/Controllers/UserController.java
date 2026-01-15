@@ -41,16 +41,17 @@ public class UserController {
         return ResponseEntity.badRequest().build();
     }
 
-    @DeleteMapping("/delete")
-    public ResponseEntity<UserEntity> deleteUser(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader, @RequestBody UserLoginDTO dto) {
+    @DeleteMapping("")
+    public ResponseEntity<String> deleteUser(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader, @RequestBody UserLoginDTO dto) {
         Long userId = userService.tryLogin(dto.getUsername(), dto.getPassword());
         if (userId!=null) {
             UserEntity deletedUser = userService.deleteUserIfExist(userId);
-            String cookieValue = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
-            if (cookieValue != null) {
-                CookieService.getInstance().deleteCookie(cookieValue);
+
+            CookieService.getInstance().deleteCookie(cookieHeader);
+            if (deletedUser == null) {
+                return ResponseEntity.badRequest().build();
             }
-            return  ResponseEntity.ok(deletedUser);
+            return  ResponseEntity.ok("Deleted successfully!");
         }
         return ResponseEntity.badRequest().build();
     }
