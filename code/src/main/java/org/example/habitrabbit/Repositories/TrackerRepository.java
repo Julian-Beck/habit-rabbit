@@ -20,4 +20,6 @@ public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
 
     //für deadline --> prüft ob eds überhaupt eintrag gibt
     boolean existsByHabit(HabitEntity habit);
+
+    long countAllByUserId(Long userId);
 }
