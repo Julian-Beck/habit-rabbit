@@ -42,12 +42,16 @@ public class UserController {
     }
 
     @DeleteMapping("")
-    public ResponseEntity<UserEntity> deleteUser(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody UserLoginDTO dto) {
+    public ResponseEntity<String> deleteUser(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader, @RequestBody UserLoginDTO dto) {
         Long userId = userService.tryLogin(dto.getUsername(), dto.getPassword());
         if (userId!=null) {
             UserEntity deletedUser = userService.deleteUserIfExist(userId);
-            CookieService.getInstance().deleteCookie(cookie);
-            return  ResponseEntity.ok(deletedUser);
+
+            CookieService.getInstance().deleteCookie(cookieHeader);
+            if (deletedUser == null) {
+                return ResponseEntity.badRequest().build();
+            }
+            return  ResponseEntity.ok("Deleted successfully!");
         }
         return ResponseEntity.badRequest().build();
     }
@@ -65,9 +69,9 @@ public class UserController {
 
    @PostMapping("/logout")
    public ResponseEntity<String> logout(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
-       String habitrabbitValue = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
+       String cookieValue = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
 
-       if (habitrabbitValue != null && CookieService.getInstance().deleteCookie(habitrabbitValue)) {
+       if (cookieValue != null && CookieService.getInstance().deleteCookie(cookieValue)) {
            return ResponseEntity.ok("Logged out successfully!");
        }
        return ResponseEntity.badRequest().body("Cookie not found!");

@@ -1,11 +1,11 @@
 import React from "react";
-import ProfileForm from "./ProfileForm";
+import ProfileUI from "./ProfileUI";
 
 function Home() {
     return (
         <div>
             <h1>Homepage</h1>
-            <ProfileForm />
+            <ProfileUI />
         </div>
     );
 }
