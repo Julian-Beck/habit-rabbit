@@ -3,7 +3,6 @@ package org.example.habitrabbit.Entities;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
-import jdk.jfr.Frequency;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -45,7 +44,7 @@ public class HabitEntity {
     @OneToMany(mappedBy = "habit")
     private List<TrackerEntity> trackers;
 
-    // trennung von db und frontend --> durch transient nicht in db gespeichert
+    // trennung von db und frontend --> durch transient nicht in db gespeichert temporär
     @Transient
     private boolean doneForToday;
 
