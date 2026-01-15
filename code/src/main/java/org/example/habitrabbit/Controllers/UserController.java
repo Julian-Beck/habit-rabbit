@@ -97,15 +97,18 @@ public class UserController {
 
     @GetMapping("")
     public ResponseEntity<UserEntity> getUser(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
-        // String cookieHabitRabbit = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
         Long userId = CookieService.getInstance().getUserIdIfActive(cookieHeader);
-        if(userId != null) {
-            UserEntity user = userService.findUserById(userId);
-            if (user != null){
+
+        if (userId != null) {
+            //  streak wird hier aktualisiert/erhöht
+            UserEntity user = userService.updateStreakWhenAppOpen(userId);
+
+            if (user != null) {
                 user.setPasswordHash("***");
                 return ResponseEntity.ok(user);
             }
         }
         return ResponseEntity.badRequest().build();
     }
+
 }
