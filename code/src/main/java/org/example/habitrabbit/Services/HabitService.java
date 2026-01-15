@@ -15,9 +15,12 @@ public class HabitService {
     private final HabitRepository habitRepository;
     private final UserRepository userRepository;
 
-    public HabitService(HabitRepository habitRepository, UserRepository userRepository) {
+    private final TrackerService trackerService;
+
+    public HabitService(HabitRepository habitRepository, UserRepository userRepository, TrackerService trackerService) {
         this.habitRepository = habitRepository;
         this.userRepository = userRepository;
+        this.trackerService = trackerService;
     }
 
     public HabitEntity createHabitIfUnique(Long userId, HabitCreateDTO dto) {
@@ -56,7 +59,11 @@ public class HabitService {
     }
 
     public List<HabitEntity> getAllHabitsForUser(Long userId) {
-        Optional<List<HabitEntity>> habits = habitRepository.findAllByUserId(userId);
-        return habits.orElse(null);
+        List<HabitEntity> habits = habitRepository.findAllByUserId(userId).orElse(new ArrayList<>());
+        for (int i = 0; i < habits.size(); i++) {
+            HabitEntity habit = habits.get(i);
+            boolean isDone = trackerService.isHabitDone(habit);
+        }
+        return habits;
     }
 }
