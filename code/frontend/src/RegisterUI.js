@@ -20,7 +20,6 @@ const RegisterUI = () => {
         if (password !== passwordDupliacte) {
             throw Error("Faulty password")
         }
-        registerService.register(username, password)
         event.preventDefault();
         setStateMessage(null); // Reset error state
 

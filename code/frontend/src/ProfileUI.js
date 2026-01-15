@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from "react";
+import React, {useEffect, useState} from "react";
 import { useNavigate } from "react-router-dom";
 
 const REWARDS = [
@@ -85,7 +85,7 @@ const ProfileUI = () => {
     useEffect(() => {
         getUser()
             .then((u) => {
-                console.log("user object:", u); // should show {id, name, ...}
+                console.log("user object:", u);
                 setUser(u);
             })
             .catch((e) => {
@@ -212,7 +212,10 @@ const ProfileUI = () => {
                     <input
                         type="password"
                         placeholder="Password"
-                        onChange={(e) => setConfirmData({...confirmData, password: e.target.value})}
+                        onChange={(e) => {
+                            setDeletePassword(e.target.value)
+                            setConfirmData({...confirmData, password: deletePassword})
+                        }}
                     /><br/>
                     <button onClick={handleClickDelete} style={{ backgroundColor: "red", color: "white" }}>
                         Delete Account

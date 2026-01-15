@@ -100,8 +100,7 @@ public class UserController {
 
     @GetMapping("")
     public ResponseEntity<UserEntity> getUser(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
-        String cookieValue = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
-        Long userId = CookieService.getInstance().getUserIdIfActive(cookieValue);
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookieHeader);
         if(userId != null) {
             UserEntity user = userService.findUserById(userId);
             if (user != null){
