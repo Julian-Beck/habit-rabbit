@@ -94,14 +94,14 @@ public boolean isHabitDone(HabitEntity habit) {
         return false;
 
     }
-//    public boolean isHabitDoneOnDate(Long habitId, LocalDate date) {
-//        //helpermethod for status
-//        Optional<HabitEntity> habitOptional = habitRepository.findById(habitId);
-//        if (habitOptional.isEmpty()) {
-//            return false;
-//        }
-//        HabitEntity habit = habitOptional.get();
-//        return trackerRepository.findByHabitAndCompletingDate(habit, date).isPresent();
-//    }
+    public boolean isHabitDoneOnDate(Long habitId, LocalDate date) {
+        //helpermethod for status
+        Optional<HabitEntity> habitOptional = habitRepository.findById(habitId);
+        if (habitOptional.isEmpty()) {
+            return false;
+        }
+        HabitEntity habit = habitOptional.get();
+        return trackerRepository.findByHabitAndCompletingDate(habit, date).isPresent();
+    }
 
 }
