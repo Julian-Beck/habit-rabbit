@@ -26,62 +26,78 @@ public class CategoryController {
 
     // GET /api/users/{userId}/categories
     @GetMapping("/all")
-    public ResponseEntity<Set<CategoryEntity>> getAllCategoriesForUser(@RequestHeader(HttpHeaders.COOKIE) String cookie) {
+    public ResponseEntity<Set<CategoryEntity>> getAllCategoriesForUser(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie
+    ) {
         long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId == -1L) {
-            throw new RuntimeException("Cookie not found");
-        }
+        if (userId == -1L) return ResponseEntity.status(401).build();
+
         Set<CategoryEntity> categories = categoryService.getAllCategoriesForUser(userId);
         return ResponseEntity.ok(categories);
     }
 
+
     @GetMapping("/{categoryId}")
-    public ResponseEntity<CategoryEntity> getCategoryById(@RequestHeader(HttpHeaders.COOKIE) String cookie, @PathVariable long categoryId) {
+    public ResponseEntity<CategoryEntity> getCategoryById(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @PathVariable long categoryId
+    ) {
         long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId == -1) {
-            throw new RuntimeException("User not found");
+        if (userId == -1L) return ResponseEntity.status(401).build();
+
+        CategoryEntity category = categoryService.findById(categoryId);
+        if (category == null) return ResponseEntity.status(404).build();
+
+        if (category.getUser() == null || category.getUser().getId() != userId) {
+            return ResponseEntity.status(403).build();
         }
-        return categoryService.findCategoryById(categoryId).filter(c -> c.getUser().getId().equals(userId))
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+
+        return ResponseEntity.ok(category);
     }
 
-    @PutMapping("/update/{categoryId}")
-    public ResponseEntity<CategoryEntity> updateCategory(@RequestHeader(HttpHeaders.COOKIE) String cookie, @PathVariable long categoryId, @Valid @RequestBody CategoryUpdateDTO dto) {
-        long userId = CookieService.getInstance().getUserIdIfActive(cookie);
 
-        if (userId==-1L) {
-            throw new RuntimeException("Cookie not found");
-        }
+    @PutMapping("/update/{categoryId}")
+    public ResponseEntity<CategoryEntity> updateCategory(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @PathVariable long categoryId,
+            @Valid @RequestBody CategoryUpdateDTO dto
+    ) {
+        long userId = CookieService.getInstance().getUserIdIfActive(cookie);
+        if (userId == -1L) return ResponseEntity.status(401).build();
 
         CategoryEntity updated = categoryService.update(categoryId, dto, userId);
+        if (updated == null) return ResponseEntity.status(404).build();
+
         return ResponseEntity.ok(updated);
     }
 
-    //von Ronaldo
     @PostMapping("/create")
-    public ResponseEntity<CategoryEntity> createCategory(@RequestHeader(HttpHeaders.COOKIE) String cookie, @Valid @RequestBody CategoryCreateDTO dto) {
-        if (dto.getName().isEmpty()) { throw new RuntimeException("no empty category allowed"); }
-
+    public ResponseEntity<CategoryEntity> createCategory(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @Valid @RequestBody CategoryCreateDTO dto
+    ) {
         long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId==-1L) {
-            throw new RuntimeException("Cookie not found");
-        }
+        if (userId == -1L) return ResponseEntity.status(401).build();
 
         CategoryEntity created = categoryService.create(dto.getName(), userId);
-
         return ResponseEntity.ok(created);
     }
 
-    @DeleteMapping("/{categoryId}")
-    public ResponseEntity<CategoryEntity> deleteCategory(@PathVariable long categoryId) {
-        CategoryEntity deleted = categoryService.delete(categoryId);
 
-        if (deleted == null) {
-            throw new RuntimeException("Deletion failed");
-        }
+    @DeleteMapping("/{categoryId}")
+    public ResponseEntity<CategoryEntity> deleteCategory(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @PathVariable long categoryId
+    ) {
+        long userId = CookieService.getInstance().getUserIdIfActive(cookie);
+        if (userId == -1L) return ResponseEntity.status(401).build();
+
+        CategoryEntity deleted = categoryService.delete(categoryId, userId);
+        if (deleted == null) return ResponseEntity.status(404).build();
 
         return ResponseEntity.ok(deleted);
     }
+
+
 
 }
