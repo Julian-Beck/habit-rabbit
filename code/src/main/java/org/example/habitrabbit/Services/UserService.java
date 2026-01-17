@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -25,6 +27,11 @@ public class UserService {
     public UserEntity findUserById(Long userId) {
         return userRepository.findById(userId).orElse(null);
     }
+
+    public List<UserEntity> findAllUser() {
+        return userRepository.findAll();
+    }
+
     public UserEntity createUserIfUnique(UserRegisterDTO dto) {
         if (userRepository.findByName(dto.getUsername()).isEmpty()) {
             UserEntity user = new UserEntity();

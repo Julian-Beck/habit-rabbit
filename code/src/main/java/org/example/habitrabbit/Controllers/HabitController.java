@@ -24,11 +24,13 @@ public class HabitController {
     @PostMapping("/create")
     public ResponseEntity<HabitEntity> createHabit(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody HabitCreateDTO dto) {
         ResponseEntity<HabitEntity> fail = ResponseEntity.badRequest().build();
+
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
+        if (userId==null) { return fail; }
+
         if (dto.getName() == null || dto.getDescription() == null) {
             return fail;
         }
-        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId==null) { return fail; }
 
         HabitEntity createdHabit = habitService.createHabitIfUnique(userId, dto);
         if (createdHabit != null) {
@@ -60,14 +62,13 @@ public class HabitController {
         return ResponseEntity.notFound().build();
     }
 
-    // GET /api/users/{userId}/habits
     @GetMapping("/all")
     public ResponseEntity<List<HabitEntity>> getAllHabitsForUser(@RequestHeader(HttpHeaders.COOKIE) String cookie) {
         Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
         if (userId==null) { return ResponseEntity.notFound().build(); }
 
         List<HabitEntity> habits = habitService.getAllHabitsForUser(userId);
-        if  (habits == null || habits.isEmpty()) { return ResponseEntity.notFound().build(); }
+        if  (habits == null) { return ResponseEntity.notFound().build(); }
         return ResponseEntity.ok(habits);
     }
 

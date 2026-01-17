@@ -29,19 +29,13 @@ function CreateHabitButton() {
   };
 
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
+    <div>
+      <button onClick={openModalAndLoadCategories} style={{ marginTop: 16 }}>
+        + Open Modal
+      </button>
 
-        <LoginForm />
-
-        <button onClick={openModalAndLoadCategories} style={{ marginTop: 16 }}>
-          + Open Modal
-        </button>
-
-        {catLoading && <p style={{ marginTop: 8 }}>Lade Kategorien…</p>}
-        {catError && <p style={{ marginTop: 8 }}>{catError}</p>}
-      </header>
+      {catLoading && <p style={{ marginTop: 8 }}>Lade Kategorien…</p>}
+      {catError && <p style={{ marginTop: 8 }}>{catError}</p>}
 
       <CreateHabitModal
         isOpen={open}
