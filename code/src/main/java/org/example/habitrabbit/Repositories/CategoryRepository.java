@@ -9,7 +9,11 @@ import java.util.Optional;
 
 @Repository
 public interface CategoryRepository extends JpaRepository<CategoryEntity, Long> {
-    Optional<CategoryEntity> findById(Long categoryId);
+
     Optional<CategoryEntity> findByName(String name);
-    Optional<List<CategoryEntity>> findAllByUser_id(Long userId);
+
+    List<CategoryEntity> findAllByUser_Id(Long userId);
+
+    boolean existsByNameAndUser_Id(String name, Long userId);
 }
+
