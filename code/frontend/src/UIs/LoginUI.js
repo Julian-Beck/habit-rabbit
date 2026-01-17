@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import './login.css';
-import loginService from './LoginService'
+import '../styles/login.css';
+import loginService from '../Services/LoginService'
 import { useNavigate } from 'react-router-dom';
 
 const LoginUI = () => {    
@@ -25,19 +25,6 @@ const LoginUI = () => {
         }
     };
 
-    // const handleClickGetUser = async (event) => {
-    //     event.preventDefault();
-    //     setStateMessage(null); // Reset error state
-
-    //     try {
-    //         const user = await loginService.getUser();
-    //         setUser(user);
-    //         console.log(user);
-    //     } catch (error) {
-    //         setStateMessage('Data retrieval failed.');
-    //     }
-    // };
-
     const handleClickRegister = async (event) => {
         event.preventDefault();
         // Route to register page
@@ -54,7 +41,7 @@ const LoginUI = () => {
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         required
-                    />
+                        />
                 </div>
                 <div>
                     <label>Password:</label>
@@ -65,10 +52,10 @@ const LoginUI = () => {
                         required
                     />
                 </div>
-                <div>
-                    <button onClick={handleClickRegister}>Register</button>
-                    {stateMessage && <p>{stateMessage}</p>}
+                <div class="flex-reverse">
                     <button type="submit">Login</button>
+                    {stateMessage && <p>{stateMessage}</p>}
+                    <button onClick={handleClickRegister}>Register</button>
                 </div>
             </form>
         </div>

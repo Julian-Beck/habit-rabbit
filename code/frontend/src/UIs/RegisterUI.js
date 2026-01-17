@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import "./login.css"
-import registerService from './RegisterService'
+import "../styles/login.css"
+import registerService from '../Services/RegisterService'
 import { useNavigate } from 'react-router-dom';
 
-const RegisterUI = () => {    
+function RegisterUI() {    
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [passwordDupliacte, setPasswordDuplicate] = useState('');
@@ -64,10 +64,10 @@ const RegisterUI = () => {
                         required
                     />
                 </div>
-                <div>
-                    <button onClick={handleClickAlreadyRegistered}>Already Registered</button>
-                    {stateMessage && <p>{stateMessage}</p>}
+                <div class="flex-reverse">
                     <button type="submit">Register</button>
+                    {stateMessage && <p>{stateMessage}</p>}
+                    <button onClick={handleClickAlreadyRegistered}>Already Registered</button>
                 </div>
             </form>
         </div>

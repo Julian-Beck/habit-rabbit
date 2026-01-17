@@ -12,10 +12,14 @@ import org.example.habitrabbit.Services.CookieService;
 import org.example.habitrabbit.Services.UserService;
 import org.springframework.http.HttpCookie;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 // End-points
@@ -32,7 +36,6 @@ public class UserController {
 
     @PostMapping("/register")
     public ResponseEntity<UserEntity> registerUser(@RequestBody UserRegisterDTO dto) {
-
         UserEntity user = userService.createUserIfUnique(dto);
         if (user != null) {
             user.setPasswordHash("***");
@@ -121,4 +124,12 @@ public class UserController {
     }
 
 
+    @GetMapping("/all")
+    public ResponseEntity<List<UserEntity>> getAllUsers() {
+        List<UserEntity> users = userService.findAllUser();
+        if (!users.isEmpty()){
+            return ResponseEntity.ok(users);
+        }
+        return ResponseEntity.badRequest().build();
+    }
 }
