@@ -9,6 +9,10 @@ import java.util.Optional;
 
 @Repository
 public interface HabitRepository extends JpaRepository<HabitEntity, Long> {
-    Optional<HabitEntity> findById(long habitId);
-    Optional<List<HabitEntity>> findAllByUserId(Long userId);
+    boolean existsByNameAndUser_Id(String name, Long userId);
+
+    Optional<HabitEntity> findByIdAndUser_Id(Long habitId, Long userId);
+
+    List<HabitEntity> findAllByUser_Id(Long userId);
+
 }

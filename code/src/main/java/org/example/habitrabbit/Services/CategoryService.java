@@ -13,6 +13,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+
+
 @Service
 public class CategoryService {
 
@@ -22,7 +24,7 @@ public class CategoryService {
         this.categoryRepository = categoryRepository;
     }
 
-    public Optional<CategoryEntity> findCategoryById(Long id) {
+    public Optional<CategoryEntity> findCategoryById(long id) {
         return categoryRepository.findById(id);
     }
 
@@ -34,38 +36,53 @@ public class CategoryService {
         CategoryEntity entity = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
 
-        if (entity.getUser().getId()==userId && dto.getName() != null) entity.setName(dto.getName());
+        if (entity.getUser() == null || !Objects.equals(entity.getUser().getId(), userId)) {
+            throw new RuntimeException("Forbidden");
+        }
 
+        if (dto.getName() == null || dto.getName().isBlank()) {
+            throw new RuntimeException("Name must not be blank");
+        }
+
+        entity.setName(dto.getName().trim());
         return categoryRepository.save(entity);
+
     }
 
-    public Set<CategoryEntity> getAllCategoriesForUser(Long userId) {
-        List<CategoryEntity> category = categoryRepository.findAllByUser_id(userId).get();
+    public Set<CategoryEntity> getAllCategoriesForUser(long userId) {
+        List<CategoryEntity> category = categoryRepository.findAllByUser_Id(userId);
 
         return category.stream()
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
     }
 
-        //ab hier von Ronaldo
+
     public CategoryEntity create(String name, long userId) {
+        String trimmed = name == null ? null : name.trim();
+        if (trimmed == null || trimmed.isBlank()) {
+            throw new RuntimeException("Name must not be blank");
+        }
 
-        categoryRepository.findByName(name).ifPresent(existing -> {
+        if (categoryRepository.existsByNameAndUser_Id(trimmed, userId)) {
             throw new RuntimeException("Category name already exists");
-        });
+        }
 
-        CategoryEntity category = new CategoryEntity(name, userId);
-
+        CategoryEntity category = new CategoryEntity(trimmed, userId);
         return categoryRepository.save(category);
     }
 
-    public CategoryEntity delete(Long id) {
 
-        CategoryEntity entity = categoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(id)));
+    public CategoryEntity delete(long categoryId, long userId) {
+        CategoryEntity entity = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
+
+        if (entity.getUser() == null || entity.getUser().getId() != userId) {
+            throw new RuntimeException("Forbidden");
+        }
 
         categoryRepository.delete(entity);
-
         return entity;
     }
+
 }

@@ -1,23 +1,19 @@
 package org.example.habitrabbit.DTOs;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
-@JsonIgnoreProperties(ignoreUnknown = false)
-@Getter
-@Setter
+@Getter @Setter
 public class HabitCreateDTO {
+    @NotBlank
     private String name;
+
+    // optional:
     private String description;
+
+    @NotNull
     private Long categoryId;
-
-    public HabitCreateDTO() {}
-
-    public HabitCreateDTO(String name, String description, Long categoryId) {
-        this.name = name;
-        this.description = description;
-        this.categoryId = categoryId;
-    }
-
 }
+

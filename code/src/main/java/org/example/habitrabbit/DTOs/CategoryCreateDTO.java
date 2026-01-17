@@ -11,3 +11,4 @@ public class CategoryCreateDTO {
     @NotBlank
     private String name;
 }
+
