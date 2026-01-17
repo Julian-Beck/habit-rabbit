@@ -1,6 +1,7 @@
 package org.example.habitrabbit.Controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.validation.Valid;
 import org.example.habitrabbit.DTOs.HabitCreateDTO;
 import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Services.CookieService;
@@ -22,53 +23,48 @@ public class HabitController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<HabitEntity> createHabit(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody HabitCreateDTO dto) {
-        ResponseEntity<HabitEntity> fail = ResponseEntity.badRequest().build();
-        if (dto.getName() == null || dto.getDescription() == null) {
-            return fail;
-        }
-        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId==null) { return fail; }
+    public ResponseEntity<HabitEntity> createHabit(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @Valid @RequestBody HabitCreateDTO dto
+    ) {
+        long userId = CookieService.getInstance().getUserIdIfActive(cookie);
+        if (userId == -1L) return ResponseEntity.status(401).<HabitEntity>build();
 
-        HabitEntity createdHabit = habitService.createHabitIfUnique(userId, dto);
-        if (createdHabit != null) {
-            return ResponseEntity.ok(createdHabit);
-        }
-        return fail;
-    }
-
-    @PostMapping("/delete/{habitId}")
-    public ResponseEntity<String> deleteHabit(@RequestHeader(HttpHeaders.COOKIE) String cookie, @PathVariable Long habitId) {
-        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId != null) {
-            HabitEntity deletedHabit = habitService.deleteHabitIfExists(habitId);
-            if (deletedHabit != null) {
-                return ResponseEntity.ok("Habit deleted successfully!" + deletedHabit.getId());
-            }
-        }
-
-        return ResponseEntity.notFound().build();
+        HabitEntity created = habitService.create(userId, dto);
+        return ResponseEntity.ok(created);
     }
 
     @GetMapping("/{habitId}")
-    public ResponseEntity<HabitEntity> getHabitById(@RequestHeader(HttpHeaders.COOKIE) String cookie, @PathVariable("habitId") Long habitId) {
-        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId != null) {
-            HabitEntity habitEntity = habitService.getHabitIfOwner(habitId, userId);
-            if (habitEntity!=null) return ResponseEntity.ok(habitEntity);
-        }
-        return ResponseEntity.notFound().build();
+    public ResponseEntity<HabitEntity> getHabitById(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @PathVariable Long habitId
+    ) {
+        long userId = CookieService.getInstance().getUserIdIfActive(cookie);
+        if (userId == -1L) return ResponseEntity.status(401).<HabitEntity>build();
+
+        HabitEntity habit = habitService.getByIdForOwner(habitId, userId);
+        return ResponseEntity.ok(habit);
     }
 
-    // GET /api/users/{userId}/habits
     @GetMapping("/all")
-    public ResponseEntity<List<HabitEntity>> getAllHabitsForUser(@RequestHeader(HttpHeaders.COOKIE) String cookie) {
-        Long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId==null) { return ResponseEntity.notFound().build(); }
+    public ResponseEntity<List<HabitEntity>> getAllHabits(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie
+    ) {
+        long userId = CookieService.getInstance().getUserIdIfActive(cookie);
+        if (userId == -1L) return ResponseEntity.status(401).<List<HabitEntity>>build();
 
-        List<HabitEntity> habits = habitService.getAllHabitsForUser(userId);
-        if  (habits == null || habits.isEmpty()) { return ResponseEntity.notFound().build(); }
-        return ResponseEntity.ok(habits);
+        return ResponseEntity.ok(habitService.getAllForUser(userId)); // 200 auch wenn empty
     }
 
+    @DeleteMapping("/{habitId}")
+    public ResponseEntity<Void> deleteHabit(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @PathVariable Long habitId
+    ) {
+        long userId = CookieService.getInstance().getUserIdIfActive(cookie);
+        if (userId == -1L) return ResponseEntity.status(401).build();
+
+        habitService.delete(habitId, userId);
+        return ResponseEntity.noContent().build();
+    }
 }
