@@ -24,7 +24,6 @@ public class CategoryController {
         this.categoryService = categoryService;
     }
 
-    // GET /api/users/{userId}/categories
     @GetMapping("/all")
     public ResponseEntity<Set<CategoryEntity>> getAllCategoriesForUser(
             @RequestHeader(HttpHeaders.COOKIE) String cookie
@@ -36,25 +35,23 @@ public class CategoryController {
         return ResponseEntity.ok(categories);
     }
 
-
     @GetMapping("/{categoryId}")
     public ResponseEntity<CategoryEntity> getCategoryById(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
-            @PathVariable long categoryId
+            @PathVariable Long categoryId
     ) {
         long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId == -1L) return ResponseEntity.status(401).build();
+        if (userId == -1L) return ResponseEntity.status(401).<CategoryEntity>build();
 
-        CategoryEntity category = categoryService.findById(categoryId);
-        if (category == null) return ResponseEntity.status(404).build();
-
-        if (category.getUser() == null || category.getUser().getId() != userId) {
-            return ResponseEntity.status(403).build();
-        }
-
-        return ResponseEntity.ok(category);
+        return categoryService.findCategoryById(categoryId)
+                .map(category -> {
+                    if (category.getUser() == null || category.getUser().getId() != userId) {
+                        return ResponseEntity.status(403).<CategoryEntity>build();
+                    }
+                    return ResponseEntity.ok(category);
+                })
+                .orElseGet(() -> ResponseEntity.status(404).<CategoryEntity>build());
     }
-
 
     @PutMapping("/update/{categoryId}")
     public ResponseEntity<CategoryEntity> updateCategory(
@@ -66,8 +63,6 @@ public class CategoryController {
         if (userId == -1L) return ResponseEntity.status(401).build();
 
         CategoryEntity updated = categoryService.update(categoryId, dto, userId);
-        if (updated == null) return ResponseEntity.status(404).build();
-
         return ResponseEntity.ok(updated);
     }
 
@@ -83,7 +78,6 @@ public class CategoryController {
         return ResponseEntity.ok(created);
     }
 
-
     @DeleteMapping("/{categoryId}")
     public ResponseEntity<CategoryEntity> deleteCategory(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
@@ -93,11 +87,6 @@ public class CategoryController {
         if (userId == -1L) return ResponseEntity.status(401).build();
 
         CategoryEntity deleted = categoryService.delete(categoryId, userId);
-        if (deleted == null) return ResponseEntity.status(404).build();
-
         return ResponseEntity.ok(deleted);
     }
-
-
-
 }
