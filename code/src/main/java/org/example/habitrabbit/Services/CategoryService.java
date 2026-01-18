@@ -1,9 +1,7 @@
 package org.example.habitrabbit.Services;
 
-import org.example.habitrabbit.DTOs.CategoryCreateDTO;
 import org.example.habitrabbit.DTOs.CategoryUpdateDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
-import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.CategoryRepository;
 import org.springframework.stereotype.Service;
 
@@ -13,8 +11,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-
-
 @Service
 public class CategoryService {
 
@@ -23,15 +19,12 @@ public class CategoryService {
     public CategoryService(CategoryRepository categoryRepository) {
         this.categoryRepository = categoryRepository;
     }
-
     public Optional<CategoryEntity> findCategoryById(long id) {
         return categoryRepository.findById(id);
     }
-
     public Optional<CategoryEntity> findCategoryByName(String name) {
         return categoryRepository.findByName(name);
     }
-
     public CategoryEntity update(Long categoryId, CategoryUpdateDTO dto, Long userId) {
         CategoryEntity entity = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
@@ -39,14 +32,11 @@ public class CategoryService {
         if (entity.getUser() == null || !Objects.equals(entity.getUser().getId(), userId)) {
             throw new RuntimeException("Forbidden");
         }
-
         if (dto.getName() == null || dto.getName().isBlank()) {
             throw new RuntimeException("Name must not be blank");
         }
-
         entity.setName(dto.getName().trim());
         return categoryRepository.save(entity);
-
     }
 
     public Set<CategoryEntity> getAllCategoriesForUser(long userId) {
@@ -56,7 +46,6 @@ public class CategoryService {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
     }
-
 
     public CategoryEntity create(String name, long userId) {
         String trimmed = name == null ? null : name.trim();
@@ -72,8 +61,7 @@ public class CategoryService {
         return categoryRepository.save(category);
     }
 
-
-    public CategoryEntity delete(long categoryId, long userId) {
+    public void delete(long categoryId, long userId) {
         CategoryEntity entity = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
 
@@ -82,7 +70,6 @@ public class CategoryService {
         }
 
         categoryRepository.delete(entity);
-        return entity;
     }
 
     public CategoryEntity getByIdForOwner(Long categoryId, Long userId) {
