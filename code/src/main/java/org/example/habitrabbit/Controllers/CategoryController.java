@@ -41,18 +41,11 @@ public class CategoryController {
             @PathVariable Long categoryId
     ) {
         long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId == -1L) return ResponseEntity.status(401).<CategoryEntity>build();
+        if (userId == -1L) return ResponseEntity.status(401).build();
 
-        return categoryService.findCategoryById(categoryId)
-                .map(category -> {
-                    if (category.getUser() == null || !category.getUser().getId().equals(userId)) {
-
-                        return ResponseEntity.status(403).<CategoryEntity>build();
-                    }
-                    return ResponseEntity.ok(category);
-                })
-                .orElseGet(() -> ResponseEntity.status(404).<CategoryEntity>build());
+        return ResponseEntity.ok(categoryService.getByIdForOwner(categoryId, userId));
     }
+
 
     @PutMapping("/update/{categoryId}")
     public ResponseEntity<CategoryEntity> updateCategory(
@@ -75,13 +68,9 @@ public class CategoryController {
         long userId = CookieService.getInstance().getUserIdIfActive(cookie);
         if (userId == -1L) return ResponseEntity.status(401).build();
 
-        if (dto.getName() == null || dto.getName().trim().isBlank())
-            return ResponseEntity.badRequest().build();
-
         CategoryEntity created = categoryService.create(dto.getName(), userId);
-        return ResponseEntity.ok(created);
+        return ResponseEntity.status(201).body(created);
     }
-
 
     @DeleteMapping("/{categoryId}")
     public ResponseEntity<Void> deleteCategory(

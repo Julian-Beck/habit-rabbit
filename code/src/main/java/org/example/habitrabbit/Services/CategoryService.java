@@ -77,7 +77,7 @@ public class CategoryService {
         CategoryEntity entity = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
 
-        if (entity.getUser() == null || entity.getUser().getId() != userId) {
+        if (entity.getUser() == null || !Objects.equals(entity.getUser().getId(), userId)) {
             throw new RuntimeException("Forbidden");
         }
 
@@ -85,4 +85,14 @@ public class CategoryService {
         return entity;
     }
 
+    public CategoryEntity getByIdForOwner(Long categoryId, Long userId) {
+        CategoryEntity entity = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
+
+        if (entity.getUser() == null || !Objects.equals(entity.getUser().getId(), userId)) {
+            throw new RuntimeException("Forbidden");
+        }
+
+        return entity;
+    }
 }

@@ -55,22 +55,7 @@ public class HabitEntity {
         this.description = description;
         this.category = category;
         this.user = user;
-        //freuquencyOfHabit hinzufügen falls wir später auswehlbar machen
+        //freuquencyOfHabit hinzufügen falls wir später auswählbar machen
     }
 
-//    @Override
-//    public String toString() {
-//        return String.format("{\n \"id\": %s,\n " +
-//                        "\"name\": \"%s\",\n " +
-//                        "\"password\": \"%s\",\n " +
-//                        "\"description\": \"%s\"," +
-//                        "\"userId\": \"%s\"," +
-//                        "\"categoryId\": \"%s\"," +
-//                        "\n}",
-//                this.id,
-//                this.name,
-//                this.description,
-//                this.user != null ? getId() : "-",
-//                this.category != null ? getId() : "-");
-//    }
 }

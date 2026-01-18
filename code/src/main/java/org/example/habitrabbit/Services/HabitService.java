@@ -27,7 +27,11 @@ public class HabitService {
     }
 
     public HabitEntity create(Long userId, HabitCreateDTO dto) {
-        String name = dto.getName().trim();
+        String name = dto.getName() == null ? null : dto.getName().trim();
+        if (name == null || name.isBlank()) {
+            throw new RuntimeException("Name must not be blank");
+        }
+
         String desc = (dto.getDescription() == null || dto.getDescription().isBlank())
                 ? null
                 : dto.getDescription().trim();
