@@ -41,9 +41,14 @@ public class CategoryController {
         if (userId == -1) {
             throw new RuntimeException("User not found");
         }
-        return categoryService.findCategoryById(categoryId).filter(c -> c.getUser().getId().equals(userId))
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        CategoryEntity category = categoryService.findCategoryById(categoryId)
+                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
+
+        if (category.getUser() == null || !category.getUser().getId().equals(userId)) {
+            throw new RuntimeException("Forbidden");
+        }
+        return ResponseEntity.ok(category);
+
     }
 
     @PutMapping("/update/{categoryId}")
@@ -58,10 +63,11 @@ public class CategoryController {
         return ResponseEntity.ok(updated);
     }
 
-    //von Ronaldo
     @PostMapping("/create")
     public ResponseEntity<CategoryEntity> createCategory(@RequestHeader(HttpHeaders.COOKIE) String cookie, @Valid @RequestBody CategoryCreateDTO dto) {
-        if (dto.getName().isEmpty()) { throw new RuntimeException("no empty category allowed"); }
+        if (dto.getName() == null || dto.getName().trim().isBlank()) {
+            throw new RuntimeException("Name must not be blank");
+        }
 
         long userId = CookieService.getInstance().getUserIdIfActive(cookie);
         if (userId==-1L) {
@@ -74,14 +80,16 @@ public class CategoryController {
     }
 
     @DeleteMapping("/{categoryId}")
-    public ResponseEntity<CategoryEntity> deleteCategory(@PathVariable long categoryId) {
-        CategoryEntity deleted = categoryService.delete(categoryId);
+    public ResponseEntity<Void> deleteCategory(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @PathVariable long categoryId
+    ) {
+        long userId = CookieService.getInstance().getUserIdIfActive(cookie);
+        if (userId == -1L) return ResponseEntity.status(401).build();
 
-        if (deleted == null) {
-            throw new RuntimeException("Deletion failed");
-        }
-
-        return ResponseEntity.ok(deleted);
+        categoryService.delete(categoryId, userId);
+        return ResponseEntity.noContent().build();
     }
+
 
 }
