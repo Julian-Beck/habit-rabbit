@@ -10,15 +10,10 @@ import java.util.Optional;
 @Repository
 public interface CategoryRepository extends JpaRepository<CategoryEntity, Long> {
 
-    // Category gehört User? (für Service/Validation)
-    Optional<CategoryEntity> findByIdAndUser_Id(Long categoryId, Long userId);
+    Optional<CategoryEntity> findByName(String name);
 
-    // Für CategoryService.create() (unique pro User)
-    boolean existsByNameAndUser_Id(String name, Long userId);
-
-    // Kategorien für User laden (kein Optional)
     List<CategoryEntity> findAllByUser_Id(Long userId);
 
-    // optional: wenn man es irgendwo noch braucht
-    Optional<CategoryEntity> findByName(String name);
+    boolean existsByNameAndUser_Id(String name, Long userId);
 }
+

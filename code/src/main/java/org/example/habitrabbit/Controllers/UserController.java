@@ -12,10 +12,14 @@ import org.example.habitrabbit.Services.CookieService;
 import org.example.habitrabbit.Services.UserService;
 import org.springframework.http.HttpCookie;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 // End-points
@@ -32,7 +36,6 @@ public class UserController {
 
     @PostMapping("/register")
     public ResponseEntity<UserEntity> registerUser(@RequestBody UserRegisterDTO dto) {
-
         UserEntity user = userService.createUserIfUnique(dto);
         if (user != null) {
             user.setPasswordHash("***");
@@ -42,12 +45,16 @@ public class UserController {
     }
 
     @DeleteMapping("")
-    public ResponseEntity<UserEntity> deleteUser(@RequestHeader(HttpHeaders.COOKIE) String cookie, @RequestBody UserLoginDTO dto) {
+    public ResponseEntity<String> deleteUser(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader, @RequestBody UserLoginDTO dto) {
         Long userId = userService.tryLogin(dto.getUsername(), dto.getPassword());
         if (userId!=null) {
             UserEntity deletedUser = userService.deleteUserIfExist(userId);
-            CookieService.getInstance().deleteCookie(cookie);
-            return  ResponseEntity.ok(deletedUser);
+
+            CookieService.getInstance().deleteCookie(cookieHeader);
+            if (deletedUser == null) {
+                return ResponseEntity.badRequest().build();
+            }
+            return  ResponseEntity.ok("Deleted successfully!");
         }
         return ResponseEntity.badRequest().build();
     }
@@ -65,9 +72,9 @@ public class UserController {
 
    @PostMapping("/logout")
    public ResponseEntity<String> logout(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
-       String habitrabbitValue = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
+       String cookieValue = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
 
-       if (habitrabbitValue != null && CookieService.getInstance().deleteCookie(habitrabbitValue)) {
+       if (cookieValue != null && CookieService.getInstance().deleteCookie(cookieValue)) {
            return ResponseEntity.ok("Logged out successfully!");
        }
        return ResponseEntity.badRequest().body("Cookie not found!");
@@ -97,14 +104,31 @@ public class UserController {
 
     @GetMapping("")
     public ResponseEntity<UserEntity> getUser(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
-        // String cookieHabitRabbit = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
+
+        // authentication / session prüfen
         Long userId = CookieService.getInstance().getUserIdIfActive(cookieHeader);
-        if(userId != null) {
-            UserEntity user = userService.findUserById(userId);
-            if (user != null){
-                user.setPasswordHash("***");
-                return ResponseEntity.ok(user);
-            }
+        if (userId == null) {
+            return ResponseEntity.status(401).build(); //401 Unauthorized
+        }
+
+        //  Streak aktualisieren + User laden
+        UserEntity user = userService.updateStreakWhenAppOpen(userId);
+        if (user == null) {
+            return ResponseEntity.status(404).build(); //404 Not Found
+        }
+
+        //  passwort hash entfernen
+        user.setPasswordHash("***");
+
+        return ResponseEntity.ok(user);
+    }
+
+
+    @GetMapping("/all")
+    public ResponseEntity<List<UserEntity>> getAllUsers() {
+        List<UserEntity> users = userService.findAllUser();
+        if (!users.isEmpty()){
+            return ResponseEntity.ok(users);
         }
         return ResponseEntity.badRequest().build();
     }

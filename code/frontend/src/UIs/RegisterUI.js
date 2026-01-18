@@ -1,47 +1,37 @@
 import React, { useState } from 'react';
-import './login.css';
-import loginService from './LoginService'
+import "../styles/login.css"
+import registerService from '../Services/RegisterService'
 import { useNavigate } from 'react-router-dom';
 
-const LoginUI = () => {    
+function RegisterUI() {    
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [passwordDupliacte, setPasswordDuplicate] = useState('');
     const [stateMessage, setStateMessage] = useState('');
 
     const navigate = useNavigate();
 
+    const handleClickAlreadyRegistered = (event) => {
+        // back to login page
+        navigate('/login');
+    }
+
     const handleSubmit = async (event) => {
+        if (password !== passwordDupliacte) {
+            throw Error("Faulty password")
+        }
         event.preventDefault();
         setStateMessage(null); // Reset error state
 
         try {
-            const result = await loginService.login(username, password);
+            const result = await registerService.register(username, password);
             // Handle success
-            console.log('Login Successful:', result);
-            setStateMessage('Login Successful: ' + JSON.stringify(result))
-            navigate('/');
+            console.log('Registration successful:', result);
+            setStateMessage('Registration successful: ' + JSON.stringify(result))
+            navigate('/login')
         } catch (error) {
-            setStateMessage('Login failed. Please check your credentials.');
+            setStateMessage('Registration failed. Please check your credentials.');
         }
-    };
-
-    // const handleClickGetUser = async (event) => {
-    //     event.preventDefault();
-    //     setStateMessage(null); // Reset error state
-
-    //     try {
-    //         const user = await loginService.getUser();
-    //         setUser(user);
-    //         console.log(user);
-    //     } catch (error) {
-    //         setStateMessage('Data retrieval failed.');
-    //     }
-    // };
-
-    const handleClickRegister = async (event) => {
-        event.preventDefault();
-        // Route to register page
-        navigate('/register');
     }
 
     return (
@@ -66,14 +56,22 @@ const LoginUI = () => {
                     />
                 </div>
                 <div>
-                    <button onClick={handleClickRegister}>Register</button>
+                    <label>Password again:</label>
+                    <input
+                        type="password"
+                        value={passwordDupliacte}
+                        onChange={(e) => setPasswordDuplicate(e.target.value)}
+                        required
+                    />
+                </div>
+                <div class="flex-reverse">
+                    <button type="submit">Register</button>
                     {stateMessage && <p>{stateMessage}</p>}
-                    <button type="submit">Login</button>
+                    <button onClick={handleClickAlreadyRegistered}>Already Registered</button>
                 </div>
             </form>
         </div>
     );
-
 };
 
-export default LoginUI;
+export default RegisterUI;

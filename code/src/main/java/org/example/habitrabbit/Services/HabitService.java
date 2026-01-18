@@ -6,9 +6,10 @@ import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.CategoryRepository;
 import org.example.habitrabbit.Repositories.HabitRepository;
+import org.example.habitrabbit.Repositories.UserRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.util.*;
 
 @Service
 public class HabitService {
@@ -31,7 +32,7 @@ public class HabitService {
                 ? null
                 : dto.getDescription().trim();
 
-        // optional: uniqueness pro user
+        // optional: uniqueness pro User
         if (habitRepository.existsByNameAndUser_Id(name, userId)) {
             throw new RuntimeException("Habit name already exists");
         }
@@ -60,14 +61,8 @@ public class HabitService {
 
     public List<HabitEntity> getAllForUser(Long userId) {
         List<HabitEntity> habits = habitRepository.findAllByUser_Id(userId);
-        for (HabitEntity h : habits) {
-            h.setDoneForToday(trackerService.isHabitDone(h));
-        }
-        return habits;
-    }
 
-    public List<HabitEntity> getAllForUserByCategory(Long userId, Long categoryId) {
-        List<HabitEntity> habits = habitRepository.findAllByUser_IdAndCategory_Id(userId, categoryId);
+        // dein doneForToday berechnen
         for (HabitEntity h : habits) {
             h.setDoneForToday(trackerService.isHabitDone(h));
         }
@@ -81,3 +76,4 @@ public class HabitService {
         habitRepository.delete(habit);
     }
 }
+

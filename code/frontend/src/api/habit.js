@@ -45,4 +45,4 @@ export async function getAllHabitsForUser() {
       throw new Error('Konnte Habits nicht laden');
   }
   return await response.json();
-}
+}}

@@ -25,7 +25,8 @@ public class CookieService {
     }
 
     public boolean deleteCookie(String cookie) {
-        return activeCookies.remove(cookie)!=null;
+        String cookieValue = CookieService.getInstance().getCookieValue(cookie, "habitrabbit");
+        return activeCookies.remove(cookieValue)!=null;
     }
 
     public Long getUserIdIfActive(String cookie) {
