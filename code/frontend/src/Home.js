@@ -42,7 +42,7 @@ function Home() {
             <h3>Your Habit Rabbits</h3>
 
             {/* hier ist der "streak" */}
-            <StreakUI streak={user.loginstreak} />
+            <StreakUI streak= {user.loginStreak} />
 
             <RewardStrip />
         </div>
