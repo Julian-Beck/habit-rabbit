@@ -1,11 +1,5 @@
 import React, {useEffect, useState} from "react";
-import getTotalDoneCount from "../Services/RabbitLevelService";
-
-const REWARDS = [
-    { id: "r1", title: "Rabbit 1", unlockAt: 3, img: "/rewards/rabbit_1.jpg" },
-    { id: "r2", title: "Rabbit 2", unlockAt: 6, img: "/rewards/rabbit_2.png" },
-    { id: "r3", title: "Rabbit 3", unlockAt: 10, img: "/rewards/rabbit_3.png" },
-];
+import {getTotalDoneCount, REWARDS} from "../Services/RabbitLevelService";
 
 function RewardStrip() {
     const [totalDone, setTotalDone] = useState(0);
