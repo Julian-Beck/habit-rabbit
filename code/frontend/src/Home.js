@@ -4,6 +4,8 @@ import HabitList from "./UIs/HabitList";
 import Navbar from "./UIs/Navbar";
 import RewardStrip from "./UIs/RewardStrip"
 import StreakUI from "./UIs/StreakUI";
+import CurrentRabbit from "./UIs/CurrentRabbit";
+import ProgressBar from "./UIs/ProgressBar";
 
 function Home() {
     // user api aufruf
@@ -45,6 +47,10 @@ function Home() {
             <StreakUI streak= {user.loginStreak} />
 
             <RewardStrip />
+
+            <h3>Your current Level</h3>
+            <ProgressBar />
+            <CurrentRabbit />
         </div>
     );
 }
