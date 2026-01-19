@@ -3,6 +3,8 @@ import "../styles/login.css"
 import { useNavigate } from 'react-router-dom';
 import HabitEntry from "./HabitEntry"
 import CreateHabitButton from '../CreateHabitButton';
+import { getAllHabits } from "../api/habits";
+
 
 const HabitList = (user) => {    
     const navigate = useNavigate();
@@ -15,38 +17,22 @@ const HabitList = (user) => {
 
 
     useEffect(() => {
-        // Function to fetch habits
-        const fetchhabits = async () => {
+        const fetchHabits = async () => {
             try {
                 setIsLoading(true);
-                const response = await fetch('http://localhost:8080/api/habit/all', {
-                    method: 'GET',
-                    credentials: 'include',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    }
-                });
-
-                if (!response.ok) {
-                    throw new Error(`Error: ${response.statusText}`);
-                }
-
-                const data = await response.json();
-                
-                // Update state with fetched habits
+                const data = await getAllHabits();
                 setHabits(data);
-                setIsLoading(false);
             } catch (err) {
                 setError(err.message);
+            } finally {
                 setIsLoading(false);
             }
         };
 
-        // Call the fetch function
-        fetchhabits();
-    }, []); 
+        fetchHabits();
+    }, []);
 
-  // Handle loading state
+    // Handle loading state
   if (isLoading) {
     return <div>Loading</div>;
   }

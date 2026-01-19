@@ -49,10 +49,6 @@ useEffect(() => {
   }
 }, [isOpen, sortedCategories, categoryId]);
 
-
-
-
-
   if (!isOpen) return null;
 
   const handleSubmit = () => {

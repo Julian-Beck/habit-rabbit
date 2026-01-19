@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import "./App.css";
 import CreateHabitModal from "./CreateHabitModal";
 
-import { getAllCategories, createCategory } from "./api/category";
+import { getAllCategories, createCategory } from "./api/categories";
 
 function CreateHabitButton() {
   const [open, setOpen] = useState(false);
@@ -41,15 +41,23 @@ function CreateHabitButton() {
         isOpen={open}
         onClose={() => setOpen(false)}
         categories={categories}
-        onSubmit={({ habitName, categoryId }) => {
-          console.log("Create Habit:", habitName, categoryId);
+        onSubmit={async ({ habitName, categoryId }) => {
+          await createHabit({
+            name: habitName,
+            description: null,
+            categoryId: Number(categoryId),
+          });
+
           setOpen(false);
+
         }}
+
         onCreateCategory={async (categoryName) => {
-          const newCat = { id: Date.now(), name: categoryName };
-          setCategories((prev) => [...prev, newCat]);
-          return newCat;
+          const created = await createCategory(categoryName);
+          setCategories(prev => [...prev, created]);
+          return created; // wichtig: Modal kann direkt auswählen
         }}
+
 
       />
     </div>
