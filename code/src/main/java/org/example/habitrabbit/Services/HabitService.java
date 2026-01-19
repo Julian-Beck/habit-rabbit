@@ -6,7 +6,6 @@ import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.CategoryRepository;
 import org.example.habitrabbit.Repositories.HabitRepository;
-import org.example.habitrabbit.Repositories.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -27,30 +26,28 @@ public class HabitService {
     }
 
     public HabitEntity create(Long userId, HabitCreateDTO dto) {
-        String name = dto.getName().trim();
+        String name = dto.getName() == null ? null : dto.getName().trim();
+        if (name == null || name.isBlank()) {
+            throw new RuntimeException("Name must not be blank");
+        }
         String desc = (dto.getDescription() == null || dto.getDescription().isBlank())
                 ? null
                 : dto.getDescription().trim();
-
         // optional: uniqueness pro User
         if (habitRepository.existsByNameAndUser_Id(name, userId)) {
             throw new RuntimeException("Habit name already exists");
         }
-
         // category muss existieren + dem user gehoeren
         CategoryEntity category = categoryRepository.findById(dto.getCategoryId())
                 .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(dto.getCategoryId())));
-
-        if (category.getUser() == null || !category.getUser().getId().equals(userId)) {
+        if (category.getUser() == null || !Objects.equals(category.getUser().getId(), userId)) {
             throw new RuntimeException("Forbidden");
         }
-
         HabitEntity habit = new HabitEntity();
         habit.setUser(new UserEntity(userId));
         habit.setName(name);
         habit.setDescription(desc);
         habit.setCategory(category);
-
         return habitRepository.save(habit);
     }
 
@@ -75,5 +72,28 @@ public class HabitService {
 
         habitRepository.delete(habit);
     }
+
+    public List<HabitEntity> getAllForUserByCategory(Long userId, Long categoryId) {
+
+        // 1) category muss existieren
+        CategoryEntity category = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
+
+        // 2) category muss dem user gehoeren
+        if (category.getUser() == null || !Objects.equals(category.getUser().getId(), userId)) {
+            throw new RuntimeException("Forbidden");
+        }
+
+        // 3) habits nach user + category holen
+        List<HabitEntity> habits = habitRepository.findAllByUser_IdAndCategory_Id(userId, categoryId);
+
+        // 4) doneForToday berechnen
+        for (HabitEntity h : habits) {
+            h.setDoneForToday(trackerService.isHabitDone(h));
+        }
+
+        return habits;
+    }
+
 }
 
