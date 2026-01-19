@@ -3,6 +3,7 @@ import ProfileUI from "./ProfileUI";
 import HabitList from "./UIs/HabitList";
 import Navbar from "./UIs/Navbar";
 import RewardStrip from "./UIs/RewardStrip"
+import ProgressBar from "./UIs/ProgressBar";
 
 function Home() {
     return (
@@ -14,6 +15,7 @@ function Home() {
 
             <h3>Your Habit Rabbits</h3>
             <RewardStrip />
+            <ProgressBar />
         </div>  
     );
 }
