@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { REWARDS, getRabbitLevelFromCount, getTotalDoneCount } from "../Services/RabbitLevelService";
 
-function CurrentRabbitUI() {
+function CurrentRabbit() {
     const [totalDone, setTotalDone] = useState(0);
     const [level, setLevel] = useState(0);
     const [error, setError] = useState("");
@@ -58,4 +58,4 @@ function CurrentRabbitUI() {
     );
 }
 
-export default CurrentRabbitUI;
+export default CurrentRabbit;
