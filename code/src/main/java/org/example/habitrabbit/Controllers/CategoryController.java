@@ -4,11 +4,8 @@ import jakarta.validation.Valid;
 import org.example.habitrabbit.DTOs.CategoryCreateDTO;
 import org.example.habitrabbit.DTOs.CategoryUpdateDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
-import org.example.habitrabbit.Entities.UserEntity;
-import org.example.habitrabbit.Repositories.CategoryRepository;
 import org.example.habitrabbit.Services.CategoryService;
 import org.example.habitrabbit.Services.CookieService;
-import org.example.habitrabbit.Services.UserService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -41,17 +38,11 @@ public class CategoryController {
             @PathVariable Long categoryId
     ) {
         long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId == -1L) return ResponseEntity.status(401).<CategoryEntity>build();
+        if (userId == -1L) return ResponseEntity.status(401).build();
 
-        return categoryService.findCategoryById(categoryId)
-                .map(category -> {
-                    if (category.getUser() == null || category.getUser().getId() != userId) {
-                        return ResponseEntity.status(403).<CategoryEntity>build();
-                    }
-                    return ResponseEntity.ok(category);
-                })
-                .orElseGet(() -> ResponseEntity.status(404).<CategoryEntity>build());
+        return ResponseEntity.ok(categoryService.getByIdForOwner(categoryId, userId));
     }
+
 
     @PutMapping("/update/{categoryId}")
     public ResponseEntity<CategoryEntity> updateCategory(
@@ -75,18 +66,19 @@ public class CategoryController {
         if (userId == -1L) return ResponseEntity.status(401).build();
 
         CategoryEntity created = categoryService.create(dto.getName(), userId);
-        return ResponseEntity.ok(created);
+        return ResponseEntity.status(201).body(created);
     }
 
     @DeleteMapping("/{categoryId}")
-    public ResponseEntity<CategoryEntity> deleteCategory(
+    public ResponseEntity<Void> deleteCategory(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @PathVariable long categoryId
     ) {
         long userId = CookieService.getInstance().getUserIdIfActive(cookie);
         if (userId == -1L) return ResponseEntity.status(401).build();
 
-        CategoryEntity deleted = categoryService.delete(categoryId, userId);
-        return ResponseEntity.ok(deleted);
+        categoryService.delete(categoryId, userId);
+        return ResponseEntity.noContent().build();
+
     }
 }

@@ -1,6 +1,5 @@
 package org.example.habitrabbit.Controllers;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import org.example.habitrabbit.DTOs.HabitCreateDTO;
 import org.example.habitrabbit.Entities.HabitEntity;
@@ -23,42 +22,53 @@ public class HabitController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<HabitEntity> createHabit(
+    public ResponseEntity<HabitEntity> create(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @Valid @RequestBody HabitCreateDTO dto
     ) {
         long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId == -1L) return ResponseEntity.status(401).<HabitEntity>build();
+        if (userId == -1L) return ResponseEntity.status(401).build();
 
         HabitEntity created = habitService.create(userId, dto);
-        return ResponseEntity.ok(created);
+        return ResponseEntity.status(201).body(created);
     }
 
     @GetMapping("/{habitId}")
-    public ResponseEntity<HabitEntity> getHabitById(
+    public ResponseEntity<HabitEntity> getById(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @PathVariable Long habitId
     ) {
         long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId == -1L) return ResponseEntity.status(401).<HabitEntity>build();
+        if (userId == -1L) return ResponseEntity.status(401).build();
 
-        HabitEntity habit = habitService.getByIdForOwner(habitId, userId);
-        return ResponseEntity.ok(habit);
+        return ResponseEntity.ok(habitService.getByIdForOwner(habitId, userId));
     }
 
-    // GET /api/users/{userId}/habits
     @GetMapping("/all")
-    public ResponseEntity<List<HabitEntity>> getAllHabits(
+    public ResponseEntity<List<HabitEntity>> getAll(
             @RequestHeader(HttpHeaders.COOKIE) String cookie
     ) {
         long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId == -1L) return ResponseEntity.status(401).<List<HabitEntity>>build();
+        if (userId == -1L) return ResponseEntity.status(401).build();
 
-        return ResponseEntity.ok(habitService.getAllForUser(userId)); // 200 auch wenn empty
+        // wichtig: 200 auch wenn leer
+        return ResponseEntity.ok(habitService.getAllForUser(userId));
+    }
+
+    // optional: direktes Filtern nach category
+    @GetMapping("/all/by-category/{categoryId}")
+    public ResponseEntity<List<HabitEntity>> getAllByCategory(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @PathVariable Long categoryId
+    ) {
+        long userId = CookieService.getInstance().getUserIdIfActive(cookie);
+        if (userId == -1L) return ResponseEntity.status(401).build();
+
+        return ResponseEntity.ok(habitService.getAllForUserByCategory(userId, categoryId));
     }
 
     @DeleteMapping("/{habitId}")
-    public ResponseEntity<Void> deleteHabit(
+    public ResponseEntity<Void> delete(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @PathVariable Long habitId
     ) {

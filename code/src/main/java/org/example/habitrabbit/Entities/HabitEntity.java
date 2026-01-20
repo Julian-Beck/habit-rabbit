@@ -32,12 +32,12 @@ public class HabitEntity {
     private LocalDate dueTilDate;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id")
+    @JoinColumn(name = "category_id", nullable = false)
     private CategoryEntity category;
 
     @JsonBackReference
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
 
     @JsonManagedReference
@@ -55,22 +55,7 @@ public class HabitEntity {
         this.description = description;
         this.category = category;
         this.user = user;
-        //freuquencyOfHabit hinzufügen falls wir später auswehlbar machen
+        //freuquencyOfHabit hinzufügen falls wir später auswählbar machen
     }
 
-//    @Override
-//    public String toString() {
-//        return String.format("{\n \"id\": %s,\n " +
-//                        "\"name\": \"%s\",\n " +
-//                        "\"password\": \"%s\",\n " +
-//                        "\"description\": \"%s\"," +
-//                        "\"userId\": \"%s\"," +
-//                        "\"categoryId\": \"%s\"," +
-//                        "\n}",
-//                this.id,
-//                this.name,
-//                this.description,
-//                this.user != null ? getId() : "-",
-//                this.category != null ? getId() : "-");
-//    }
 }
