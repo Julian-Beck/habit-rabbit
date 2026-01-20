@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import HabitEntry from "./HabitEntry"
 import CreateHabitButton from '../CreateHabitButton';
 
-const HabitList = (user) => {    
+const HabitList = ({user}) => {
     const navigate = useNavigate();
 
     const [habits, setHabits] = useState([]);

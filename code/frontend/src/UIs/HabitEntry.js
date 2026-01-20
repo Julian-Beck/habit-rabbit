@@ -7,7 +7,7 @@ const HabitEntry = ({ habit }) => {
 
     return (
         <div>
-            <p>{habit.id}. {habit.name}: {habit.description} (category: {habit.category})</p>
+            <p>{habit.id}. {habit.name}: {habit.description} (category: {habit.category.name})</p>
         </div>
     );
 };
