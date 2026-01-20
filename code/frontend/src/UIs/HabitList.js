@@ -57,15 +57,27 @@ const HabitList = ({user}) => {
   }
 
   return (
-    <div>
-      {habits.map((habit) => (
-        <HabitEntry 
-          key={habit.id}
-          habit={habit} 
-        />
-      ))}
-      <CreateHabitButton/>
-    </div>
+      <div>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Category</th>
+            </tr>
+            </thead>
+            <tbody>
+              {habits.map((habit) => (
+                <HabitEntry
+                  key={habit.id}
+                  habit={habit}
+                />
+              ))}
+            </tbody>
+        </table>
+          <CreateHabitButton/>
+      </div>
   );
 };
 

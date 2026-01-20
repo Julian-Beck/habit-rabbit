@@ -6,9 +6,12 @@ import { useNavigate } from 'react-router-dom';
 const HabitEntry = ({ habit }) => {   
 
     return (
-        <div>
-            <p>{habit.id}. {habit.name}: {habit.description} (category: {habit.category.name})</p>
-        </div>
+        <tr>
+            <td>{habit.id}.</td>
+            <td>{habit.name}:</td>
+            <td>{habit.description} </td>
+            <td>(category: {habit.category.name})</td>
+        </tr>
     );
 };
 
