@@ -62,4 +62,11 @@ public class TrackerController {
         long total = trackerService.countAllDoneEntriesForUser(userId);
         return ResponseEntity.ok(total);
     }
+
+    @GetMapping("/done/{habitId}")
+    public ResponseEntity<Boolean> getDoneForToday(@PathVariable long habitId) {
+        LocalDate today = LocalDate.now();
+        boolean isDoneToday = trackerService.isHabitDoneOnDate(habitId, today);
+        return ResponseEntity.ok(isDoneToday);
+    }
 }

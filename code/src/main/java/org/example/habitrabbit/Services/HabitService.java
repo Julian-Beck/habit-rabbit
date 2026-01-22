@@ -6,6 +6,7 @@ import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.CategoryRepository;
 import org.example.habitrabbit.Repositories.HabitRepository;
+import org.example.habitrabbit.Repositories.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -16,13 +17,16 @@ public class HabitService {
     private final HabitRepository habitRepository;
     private final CategoryRepository categoryRepository;
     private final TrackerService trackerService;
+    private final UserRepository userRepository;
 
     public HabitService(HabitRepository habitRepository,
                         CategoryRepository categoryRepository,
-                        TrackerService trackerService) {
+                        TrackerService trackerService,
+                        UserRepository userRepository) {
         this.habitRepository = habitRepository;
         this.categoryRepository = categoryRepository;
         this.trackerService = trackerService;
+        this.userRepository = userRepository;
     }
 
     public HabitEntity create(Long userId, HabitCreateDTO dto) {
@@ -44,7 +48,8 @@ public class HabitService {
             throw new RuntimeException("Forbidden");
         }
         HabitEntity habit = new HabitEntity();
-        habit.setUser(new UserEntity(userId));
+        UserEntity user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User %d not found".formatted(userId)));
+        habit.setUser(user);
         habit.setName(name);
         habit.setDescription(desc);
         habit.setCategory(category);

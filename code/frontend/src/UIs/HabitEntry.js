@@ -1,14 +1,84 @@
-import React, { useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import "../styles/login.css"
 import registerService from '../Services/RegisterService'
 import { useNavigate } from 'react-router-dom';
 
-const HabitEntry = ({ habit }) => {   
+const HabitEntry = ({ habit }) => {
+    const [isDone, setIsDone] = useState(false);
 
+    const getDoneForToday = async () => {
+        const res = await fetch(`http://localhost:8080/api/tracker/done/${habit.id}`, {
+            method: "GET",
+            credentials: "include",
+        });
+        if (!res.ok) throw new Error(`habit: ${habit.id} not found`);
+        return await res.json();
+    };
+    useEffect(() => {
+        (async () => {
+            try {
+                const u = await getDoneForToday();
+                setIsDone(u);
+            } catch {
+                setIsDone(null);
+            }
+        })();
+    }, []);
+
+    const markHabitAsDoneForToday = async () => {
+        const res = await fetch(`http://localhost:8080/api/tracker/done/${habit.id}`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ habitId: habit.id })
+        });
+        if (!res.ok) throw new Error();
+        return await res.text();
+    }
+
+    const markHabitAsNotDoneForToday = async () => {
+        const res = await fetch(`http://localhost:8080/api/tracker/undo/${habit.id}`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ habitId: habit.id })
+        });
+        if (!res.ok) throw new Error();
+        return await res.text();
+    }
+
+    const handleChange = async (e) => {
+        const newStatus = e.target.checked;
+        setIsDone(newStatus);
+
+        habit.doneForToday = newStatus;
+        console.log("HabitId: " + habit.id + " isDoneForToday: " + habit.doneForToday);
+
+        try {
+            if (newStatus) {
+                await markHabitAsDoneForToday(habit.id);
+            } else {
+                await markHabitAsNotDoneForToday(habit.id);
+            }
+            habit.doneForToday = newStatus;
+            console.log(`Habit ${habit.id} was successfully set as done: ${newStatus}.`);
+        } catch (err) {
+            console.error(err);
+            setIsDone(!newStatus);
+            habit.doneForToday = !newStatus;
+            console.log("Habit was not successfully set as done: " + newStatus);
+        }
+    }
     return (
-        <div>
-            <p>{habit.id}. {habit.name}: {habit.description} (category: {habit.category})</p>
-        </div>
+        <tr>
+            <td>{habit.id}.</td>
+            <td>{habit.name}:</td>
+            <td>{habit.description} </td>
+            <td>{habit.category.name}</td>
+            <td>{habit.frequency}</td>
+            <td><input type="checkbox" checked={isDone} onChange={handleChange}></input></td>
+        </tr>
+
     );
 };
 

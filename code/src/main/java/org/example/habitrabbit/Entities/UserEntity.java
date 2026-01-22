@@ -33,12 +33,12 @@ public class UserEntity {
     //  last day app opened
     private LocalDate lastLoginDate;
 
-    @JsonManagedReference
-    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    @JsonManagedReference("user-habits")
+    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
     private Set<HabitEntity> habits = new HashSet<>();
 
-    @JsonManagedReference
-    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    @JsonManagedReference("user-categories")
+    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
     private Set<CategoryEntity> categories = new HashSet<>();
 
     public UserEntity() {
