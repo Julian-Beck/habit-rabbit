@@ -75,6 +75,7 @@ const HabitEntry = ({ habit }) => {
             <td>{habit.name}:</td>
             <td>{habit.description} </td>
             <td>{habit.category.name}</td>
+            <td>{habit.frequency}</td>
             <td><input type="checkbox" checked={isDone} onChange={handleChange}></input></td>
         </tr>
 

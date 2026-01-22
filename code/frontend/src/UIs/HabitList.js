@@ -65,6 +65,7 @@ const HabitList = ({user}) => {
                 <th>Name</th>
                 <th>Description</th>
                 <th>Category</th>
+                <th>Frequency</th>
             </tr>
             </thead>
             <tbody>
