@@ -11,6 +11,7 @@ import org.example.habitrabbit.Strategies.DailyStrategy;
 import org.example.habitrabbit.Strategies.TrackingStrategy;
 import org.example.habitrabbit.Strategies.WeeklyStrategy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -72,10 +73,13 @@ public boolean isHabitDone(HabitEntity habit) {
         tracker.setHabit(habit);
         tracker.setCompletingDate(date);
 
+        tracker.setUser(habit.getUser());
+        trackerRepository.save(tracker);
+
         //save new entry in database and return
         return Optional.of(trackerRepository.save(tracker));
     }
-
+    @Transactional
     public boolean markHabitAsNotDone(Long habitId, LocalDate date) {
         //check if habit exists
         Optional<HabitEntity> habitOptional = habitRepository.findById(habitId);
