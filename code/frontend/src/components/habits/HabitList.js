@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import "../styles/login.css"
+import "../../styles/login.css"
 import { useNavigate } from 'react-router-dom';
-import HabitEntry from "./HabitEntry"
-import CreateHabitButton from '../CreateHabitButton';
-import { getAllHabits } from "../api/habits";
+import HabitEntry from "../../UIs/HabitEntry"
+import CreateHabitButton from './CreateHabitButton';
+import { getAllHabits } from "../../api/habits";
 
 
 const HabitList = (user) => {    

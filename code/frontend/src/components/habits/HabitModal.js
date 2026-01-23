@@ -9,7 +9,7 @@ import React, { useEffect, useMemo, useState } from "react";
  * - onSubmit: ({ habitName, categoryId }) => void
  * - onCreateCategory: (categoryName) => void
  */
-export default function CreateHabitModal({
+export default function HabitModal({
   isOpen,
   onClose,
   categories = [],

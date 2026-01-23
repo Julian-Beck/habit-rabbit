@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import ProfileUI from "./ProfileUI";
-import HabitList from "./UIs/HabitList";
+import HabitList from "./components/habits/HabitList";
 import Navbar from "./UIs/Navbar";
 import RewardStrip from "./UIs/RewardStrip"
 

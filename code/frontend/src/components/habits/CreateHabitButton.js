@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import "./App.css";
-import CreateHabitModal from "./CreateHabitModal";
+import "../../App.css";
+import HabitModal from "./HabitModal";
 
-import { getAllCategories, createCategory } from "./api/categories";
+import { getAllCategories, createCategory } from "../../api/categories";
 
 function CreateHabitButton() {
   const [open, setOpen] = useState(false);
@@ -37,7 +37,7 @@ function CreateHabitButton() {
       {catLoading && <p style={{ marginTop: 8 }}>Lade Kategorien…</p>}
       {catError && <p style={{ marginTop: 8 }}>{catError}</p>}
 
-      <CreateHabitModal
+      <HabitModal
         isOpen={open}
         onClose={() => setOpen(false)}
         categories={categories}
