@@ -6,7 +6,7 @@ import CreateHabitButton from './CreateHabitButton';
 import { getAllHabits } from "../../api/habits";
 
 
-const HabitList = (user) => {    
+const HabitList = ({user}) => {
     const navigate = useNavigate();
 
     const [habits, setHabits] = useState([]);
@@ -43,15 +43,28 @@ const HabitList = (user) => {
   }
 
   return (
-    <div>
-      {habits.map((habit) => (
-        <HabitEntry 
-          key={habit.id}
-          habit={habit} 
-        />
-      ))}
-      <CreateHabitButton/>
-    </div>
+      <div>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Frequency</th>
+            </tr>
+            </thead>
+            <tbody>
+              {habits.map((habit) => (
+                <HabitEntry
+                  key={habit.id}
+                  habit={habit}
+                />
+              ))}
+            </tbody>
+        </table>
+          <CreateHabitButton/>
+      </div>
   );
 };
 

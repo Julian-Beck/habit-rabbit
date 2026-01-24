@@ -18,14 +18,17 @@ function Home() {
             method: "GET",
             credentials: "include"
         })
-            .then(res => {
+            .then(async res => {
+                console.log("GET /api/user status:", res.status);
+
                 if (!res.ok) throw new Error("Not logged in");
                 return res.json();
             })
             .then(data => {
                 setUser(data);
             })
-            .catch(() => {
+            .catch((e) => {
+                console.error("GET /api/user failed:", e);
                 setUser(null);
             });
     }, []);

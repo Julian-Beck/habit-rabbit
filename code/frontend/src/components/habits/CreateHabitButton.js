@@ -31,7 +31,7 @@ function CreateHabitButton() {
   return (
     <div>
       <button onClick={openModalAndLoadCategories} style={{ marginTop: 16 }}>
-        + Open Modal
+        + New Habit
       </button>
 
       {catLoading && <p style={{ marginTop: 8 }}>Lade Kategorien…</p>}
