@@ -1,13 +1,7 @@
 import React, {useEffect, useState} from "react";
-
-const REWARDS = [
-    { id: "r1", title: "Rabbit 1", unlockAt: 3, img: "/rewards/rabbit_1.jpg" },
-    { id: "r2", title: "Rabbit 2", unlockAt: 6, img: "/rewards/rabbit_2.png" },
-    { id: "r3", title: "Rabbit 3", unlockAt: 10, img: "/rewards/rabbit_3.png" },
-];
+import {getTotalDoneCount, REWARDS} from "../Services/RabbitLevelService";
 
 function RewardStrip() {
-
     const [totalDone, setTotalDone] = useState(0);
 
     useEffect(() => {
@@ -20,19 +14,6 @@ function RewardStrip() {
                 }
             })();
         }, []);
-
-
-    const getTotalDoneCount = async () => {
-        const res = await fetch("http://localhost:8080/api/tracker/done/count", {
-            method: "GET",
-            credentials: "include",
-        });
-
-        const text = await res.text();
-        if (!res.ok) throw new Error(text || res.statusText);
-
-        return Number(text);
-    };
 
     return (
         <div style={{ marginTop: 10 }}>
