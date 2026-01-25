@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import HabitEntry from "../../UIs/HabitEntry";
 import CreateHabitButton from "./CreateHabitButton";
 import { getAllHabits } from "../../api/habits";
+import "../../styles/table.css";
 
 const HabitList = () => {
     const [habits, setHabits] = useState([]);
@@ -33,11 +34,10 @@ const HabitList = () => {
             <table>
                 <thead>
                 <tr>
-                    <th>ID</th>
                     <th>Name</th>
-                    <th>Description</th>
                     <th>Category</th>
                     <th>Frequency</th>
+                    <th>Done</th>
                 </tr>
                 </thead>
                 <tbody>

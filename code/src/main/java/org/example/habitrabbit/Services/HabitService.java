@@ -2,6 +2,7 @@ package org.example.habitrabbit.Services;
 
 import org.example.habitrabbit.DTOs.HabitCreateDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
+import org.example.habitrabbit.Entities.FrequencyOfHabit;
 import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.CategoryRepository;
@@ -34,9 +35,6 @@ public class HabitService {
         if (name == null || name.isBlank()) {
             throw new RuntimeException("Name must not be blank");
         }
-        String desc = (dto.getDescription() == null || dto.getDescription().isBlank())
-                ? null
-                : dto.getDescription().trim();
         // optional: uniqueness pro User
         if (habitRepository.existsByNameAndUser_Id(name, userId)) {
             throw new RuntimeException("Habit name already exists");
@@ -51,8 +49,9 @@ public class HabitService {
         UserEntity user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User %d not found".formatted(userId)));
         habit.setUser(user);
         habit.setName(name);
-        habit.setDescription(desc);
         habit.setCategory(category);
+        FrequencyOfHabit freq = dto.getFrequency() != null ? dto.getFrequency() : FrequencyOfHabit.DAILY;
+        habit.setFrequency(freq);
         return habitRepository.save(habit);
     }
 
