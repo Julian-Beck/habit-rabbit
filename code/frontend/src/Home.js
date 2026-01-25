@@ -2,42 +2,61 @@ import React, { useEffect, useState } from "react";
 import ProfileUI from "./ProfileUI";
 import HabitList from "./components/habits/HabitList";
 import Navbar from "./UIs/Navbar";
-import RewardStrip from "./UIs/RewardStrip"
+import RewardStrip from "./UIs/RewardStrip";
 import StreakUI from "./UIs/StreakUI";
 import CurrentRabbit from "./UIs/CurrentRabbit";
 import ProgressBar from "./UIs/ProgressBar";
+import { useNavigate } from "react-router-dom";
 
 function Home() {
-    // user api aufruf
-    const [user, setUser] = useState(null);
+    const navigate = useNavigate();
+    const [user, setUser] = useState(undefined);
+    const [error, setError] = useState("");
 
-
-    //  user beim app-Start laden
     useEffect(() => {
-        fetch("/api/user", {
-            method: "GET",
-            credentials: "include"
-        })
-            .then(async res => {
+        (async () => {
+            setError("");
+            try {
+                const res = await fetch("/api/user", {
+                    method: "GET",
+                    credentials: "include",
+                });
+
                 console.log("GET /api/user status:", res.status);
 
-                if (!res.ok) throw new Error("Not logged in");
-                return res.json();
-            })
-            .then(data => {
+                if (!res.ok) {
+                    // z.B. 401 => nicht eingeloggt
+                    setUser(null);
+                    return;
+                }
+
+                const data = await res.json();
                 setUser(data);
-            })
-            .catch((e) => {
+            } catch (e) {
                 console.error("GET /api/user failed:", e);
                 setUser(null);
-            });
+                setError("Backend nicht erreichbar oder Request fehlgeschlagen.");
+            }
+        })();
     }, []);
 
-
-    if (!user) {
+    //Loading
+    if (user === undefined) {
         return <div>Loading...</div>;
     }
 
+    //Not logged in
+    if (user === null) {
+        return (
+            <div style={{ padding: 16 }}>
+                <h2>Not logged in</h2>
+                {error && <p style={{ color: "red" }}>{error}</p>}
+                <button onClick={() => navigate("/login")}>Go to Login</button>
+            </div>
+        );
+    }
+
+    //Logged in
     return (
         <div>
             <h1>Homepage</h1>
@@ -46,8 +65,7 @@ function Home() {
 
             <h3>Your Habit Rabbits</h3>
 
-            {/* hier ist der "streak" */}
-            <StreakUI streak= {user.loginStreak} />
+            <StreakUI streak={user.loginStreak} />
 
             <RewardStrip />
 

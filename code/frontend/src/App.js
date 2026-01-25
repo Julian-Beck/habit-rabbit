@@ -1,4 +1,4 @@
-import './App.css';
+import './styles/App.css';
 import LoginUI from "./UIs/LoginUI";
 import RegisterUI from "./UIs/RegisterUI";
 import Home from './Home';

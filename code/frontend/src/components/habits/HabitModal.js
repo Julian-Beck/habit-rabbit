@@ -1,57 +1,50 @@
 import React, { useEffect, useMemo, useState } from "react";
 
-/**
- * UI-Modal (noch ohne Anbindung)
- * Props:
- * - isOpen: boolean
- * - onClose: () => void
- * - categories: [{ id: number|string, name: string }]
- * - onSubmit: ({ habitName, categoryId }) => void
- * - onCreateCategory: (categoryName) => void
- */
 export default function HabitModal({
-  isOpen,
-  onClose,
-  categories = [],
-  onSubmit,
-  onCreateCategory,
-}) {
+                                     isOpen,
+                                     onClose,
+                                     categories = [],
+                                     onSubmit,
+                                     onCreateCategory,
+                                   }) {
   const [habitName, setHabitName] = useState("");
   const [categoryId, setCategoryId] = useState("");
+  const [frequency, setFrequency] = useState("DAILY");
+
   const [showCreateCategory, setShowCreateCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [error, setError] = useState("");
 
   const sortedCategories = useMemo(() => {
     return [...categories].sort((a, b) =>
-      (a?.name || "").localeCompare(b?.name || "")
+        (a?.name || "").localeCompare(b?.name || "")
     );
   }, [categories]);
 
   // Reset beim Öffnen
-useEffect(() => {
-  if (!isOpen) return;
+  useEffect(() => {
+    if (!isOpen) return;
 
-  setHabitName("");
-  setShowCreateCategory(false);
-  setNewCategoryName("");
-  setError("");
+    setHabitName("");
+    setFrequency("DAILY");
+    setShowCreateCategory(false);
+    setNewCategoryName("");
+    setError("");
+    setCategoryId("");
+  }, [isOpen]);
 
-  // Category erst mal leer lassen, wird im 2. Effect gesetzt
-  setCategoryId("");
-}, [isOpen]);
+  // Default Kategorie setzen (erste alphabetisch)
+  useEffect(() => {
+    if (!isOpen) return;
 
-useEffect(() => {
-  if (!isOpen) return;
-
-  if (!categoryId && sortedCategories.length > 0) {
-    setCategoryId(sortedCategories[0].id?.toString?.() || "");
-  }
-}, [isOpen, sortedCategories, categoryId]);
+    if (!categoryId && sortedCategories.length > 0) {
+      setCategoryId(sortedCategories[0].id?.toString?.() || "");
+    }
+  }, [isOpen, sortedCategories, categoryId]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const name = habitName.trim();
     if (!name) {
       setError("Bitte einen Habit-Namen eingeben.");
@@ -61,8 +54,13 @@ useEffect(() => {
       setError("Bitte eine Kategorie auswählen.");
       return;
     }
+
     setError("");
-    onSubmit?.({ habitName: name, categoryId });
+    await onSubmit?.({
+      habitName: name,
+      categoryId,
+      frequency
+    });
   };
 
   const handleCreateCategory = async () => {
@@ -75,12 +73,11 @@ useEffect(() => {
     setError("");
 
     try {
-      const created = await onCreateCategory?.(name); // <-- wichtig: await + Rückgabe
+      const created = await onCreateCategory?.(name);
       setNewCategoryName("");
       setShowCreateCategory(false);
 
-      // neue Kategorie sofort auswählen
-      if (created?.id) {
+      if (created?.id != null) {
         setCategoryId(created.id.toString());
       }
     } catch (e) {
@@ -88,112 +85,121 @@ useEffect(() => {
     }
   };
 
-
-
-
   return (
-    <div style={styles.backdrop} onMouseDown={onClose}>
-      <div style={styles.modal} onMouseDown={(e) => e.stopPropagation()}>
-        <div style={styles.header}>
-          <h2 style={{ margin: 0 }}>Create Habit</h2>
-          <button style={styles.iconBtn} onClick={onClose} aria-label="Close">
-            ✕
-          </button>
-        </div>
-
-        <div style={styles.body}>
-          <label style={styles.label}>Habit Name</label>
-          <input
-            style={styles.input}
-            value={habitName}
-            onChange={(e) => setHabitName(e.target.value)}
-            placeholder="z. B. an SE3 Projekt arbeiten"
-          />
-
-          <div style={{ height: 12 }} />
-
-          <div style={styles.row}>
-            <div style={{ flex: 1 }}>
-              <label style={styles.label}>Category</label>
-              <select
-                style={styles.select}
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                disabled={sortedCategories.length === 0}
-              >
-                {sortedCategories.length === 0 ? (
-                  <option value="">Keine Kategorien vorhanden</option>
-                ) : (
-                  sortedCategories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))
-                )}
-              </select>
-            </div>
-
-            <button
-              style={{ ...styles.secondaryBtn, marginTop: 22 }}
-              onClick={() => {
-                setShowCreateCategory((v) => !v);
-                setError("");
-              }}
-              type="button"
-            >
-              + Create Category
+      <div style={styles.backdrop} onMouseDown={onClose}>
+        <div style={styles.modal} onMouseDown={(e) => e.stopPropagation()}>
+          <div style={styles.header}>
+            <h2 style={{ margin: 0 }}>Create Habit</h2>
+            <button style={styles.iconBtn} onClick={onClose} aria-label="Close">
+              ✕
             </button>
           </div>
 
-          {showCreateCategory && (
-            <div style={styles.subBox}>
-              <label style={styles.label}>New Category Name</label>
-              <input
+          <div style={styles.body}>
+            <label style={styles.label}>Habit Name</label>
+            <input
                 style={styles.input}
-                value={newCategoryName}
-                onChange={(e) => setNewCategoryName(e.target.value)}
-                placeholder="z. B. Studium"
-              />
+                value={habitName}
+                onChange={(e) => setHabitName(e.target.value)}
+                placeholder="z. B. an SE3 Projekt arbeiten"
+            />
 
-              <div style={styles.rowRight}>
-                <button
-                  style={styles.secondaryBtn}
+            <div style={{ height: 12 }} />
+
+            <div style={styles.row}>
+              <div style={{ flex: 1 }}>
+                <label style={styles.label}>Category</label>
+                <select
+                    style={styles.select}
+                    value={categoryId}
+                    onChange={(e) => setCategoryId(e.target.value)}
+                    disabled={sortedCategories.length === 0}
+                >
+                  {sortedCategories.length === 0 ? (
+                      <option value="">Keine Kategorien vorhanden</option>
+                  ) : (
+                      sortedCategories.map((c) => (
+                          <option key={c.id} value={String(c.id)}>
+                            {c.name}
+                          </option>
+                      ))
+                  )}
+                </select>
+              </div>
+
+              <button
+                  style={{ ...styles.secondaryBtn, marginTop: 22 }}
                   onClick={() => {
-                    setShowCreateCategory(false);
-                    setNewCategoryName("");
+                    setShowCreateCategory((v) => !v);
                     setError("");
                   }}
                   type="button"
-                >
-                  Cancel
-                </button>
-                <button
-                  style={styles.primaryBtn}
-                  onClick={handleCreateCategory}
-                  type="button"
-                >
-                  Create
-                </button>
-              </div>
+              >
+                + Create Category
+              </button>
             </div>
-          )}
 
-          {error && <div style={styles.error}>{error}</div>}
-        </div>
+            {showCreateCategory && (
+                <div style={styles.subBox}>
+                  <label style={styles.label}>New Category Name</label>
+                  <input
+                      style={styles.input}
+                      value={newCategoryName}
+                      onChange={(e) => setNewCategoryName(e.target.value)}
+                      placeholder="z. B. Studium"
+                  />
 
-        <div style={styles.footer}>
-          <button style={styles.secondaryBtn} onClick={onClose} type="button">
-            Close
-          </button>
-          <button style={styles.primaryBtn} onClick={handleSubmit} type="button">
-            Create Habit
-          </button>
+                  <div style={styles.rowRight}>
+                    <button
+                        style={styles.secondaryBtn}
+                        onClick={() => {
+                          setShowCreateCategory(false);
+                          setNewCategoryName("");
+                          setError("");
+                        }}
+                        type="button"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                        style={styles.primaryBtn}
+                        onClick={handleCreateCategory}
+                        type="button"
+                    >
+                      Create
+                    </button>
+                  </div>
+                </div>
+            )}
+
+            <div style={{ height: 12 }} />
+
+            <label style={styles.label}>Frequency</label>
+            <select
+                style={styles.select}
+                value={frequency}
+                onChange={(e) => setFrequency(e.target.value)}
+            >
+              <option value="DAILY">Daily</option>
+              <option value="WEEKLY">Weekly</option>
+            </select>
+
+
+            {error && <div style={styles.error}>{error}</div>}
+          </div>
+
+          <div style={styles.footer}>
+            <button style={styles.secondaryBtn} onClick={onClose} type="button">
+              Close
+            </button>
+            <button style={styles.primaryBtn} onClick={handleSubmit} type="button">
+              Create Habit
+            </button>
+          </div>
         </div>
       </div>
-    </div>
   );
 }
-
 
 const styles = {
   backdrop: {
@@ -303,3 +309,4 @@ const styles = {
     fontSize: 13,
   },
 };
+

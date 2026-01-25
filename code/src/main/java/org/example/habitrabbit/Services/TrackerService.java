@@ -48,10 +48,8 @@ public boolean isHabitDone(HabitEntity habit) {
         return new DailyStrategy().isDone(habit, trackerRepository);
     } else if (habit.getFrequency() == FrequencyOfHabit.WEEKLY) {
         return new WeeklyStrategy().isDone(habit, trackerRepository);
-    } else if (habit.getFrequency() == FrequencyOfHabit.CERTAINDEADLINE) {
-        return new CertainDeadlineStrategy().isDone(habit, trackerRepository);
     }
-    //falls neuen Enum-Wert hinzugefügt
+
     return false;
 }
 
