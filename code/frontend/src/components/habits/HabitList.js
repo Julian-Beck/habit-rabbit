@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import HabitEntry from "../../UIs/HabitEntry";
 import CreateHabitButton from "./CreateHabitButton";
-import { getAllHabits } from "../../api/habits";
+import { getAllHabits, deleteHabit } from "../../api/habits";
 import "../../styles/table.css";
 
 const HabitList = () => {
@@ -22,6 +22,19 @@ const HabitList = () => {
         }
     }, []);
 
+    const handleDeleteHabit = useCallback(
+        async (habitId) => {
+            try {
+                setError(null);
+                await deleteHabit(habitId);
+                await fetchHabits(); // refresh list
+            } catch (err) {
+                setError(err.message || "Habit konnte nicht gelöscht werden");
+            }
+        },
+        [fetchHabits]
+    );
+
     useEffect(() => {
         fetchHabits();
     }, [fetchHabits]);
@@ -38,11 +51,16 @@ const HabitList = () => {
                     <th>Category</th>
                     <th>Frequency</th>
                     <th>Done</th>
+                    <th>Delete</th>
                 </tr>
                 </thead>
                 <tbody>
                 {habits.map((habit) => (
-                    <HabitEntry key={habit.id} habit={habit} />
+                    <HabitEntry
+                        key={habit.id}
+                        habit={habit}
+                        onDelete={handleDeleteHabit}
+                    />
                 ))}
                 </tbody>
             </table>
@@ -53,3 +71,4 @@ const HabitList = () => {
 };
 
 export default HabitList;
+
