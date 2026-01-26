@@ -9,6 +9,7 @@ public class DemoProperties {
 
     private boolean enabled;
 
+        //getter und setter für Spring, da enabled privat
     public boolean isEnabled() {
         return enabled;
     }
