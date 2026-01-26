@@ -15,5 +15,12 @@ public class HabitCreateDTO {
     private Long categoryId;
 
     private FrequencyOfHabit frequency;
+
+    public HabitCreateDTO(String name, Long categoryId, FrequencyOfHabit frequency) {
+        this.name = name;
+        this.categoryId = categoryId;
+        this.frequency = frequency;
+    }
+
 }
 
