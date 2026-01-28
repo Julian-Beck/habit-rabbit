@@ -10,16 +10,47 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Repository interface for {@link TrackerEntity}.
+ * Extends {@link JpaRepository} to provide standard CRUD operations and
+ * custom query methods.
+ */
 @Repository
 public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
+
+    /**
+     * Retrieves a specific tracking entry by its unique ID.
+     *
+     * @param trackerId the ID of the tracker record
+     * @return an Optional containing the record if found
+     */
     Optional<TrackerEntity> findById(Long trackerId);
 
-    // für daily habits --> sucht eintrag für genau das habit an genau dem tag
+    /**
+     * Finds a completion record for a specific habit on a specific date.
+     * Primarily used to check if the task is already "done" for today.
+     *
+     * @param habit          the habit to check
+     * @param completingDate the specific date of completion
+     * @return an Optional containing the record if the habit was completed on that date
+     */
     Optional<TrackerEntity> findByHabitAndCompletingDate(HabitEntity habit, LocalDate completingDate);
 
-    //für weekly habits --> zählt wie oft der habit nach einem datum erledigt wurde
+    /**
+     * Counts how many times a habit has been completed after a specific date.
+     * Essential for weekly habits.
+     *
+     * @param habit          the habit to track
+     * @param completingDate the threshold date (e.g. start of the week)
+     * @return the total number of completions since the given date
+     */
     long countByHabitAndCompletingDateAfter(HabitEntity habit, LocalDate completingDate);
 
-    //für deadline --> prüft ob eds überhaupt eintrag gibt
+    /**
+     * Checks if any completion record exists for the given habit.
+     *
+     * @param habit the habit to check
+     * @return true if at least one tracker entry exists for this habit
+     */
     boolean existsByHabit(HabitEntity habit);
 }
