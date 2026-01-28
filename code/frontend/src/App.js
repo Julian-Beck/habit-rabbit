@@ -1,7 +1,7 @@
 import './styles/App.css';
-import LoginUI from "./UIs/LoginUI";
-import RegisterUI from "./UIs/RegisterUI";
-import Home from './Home';
+import LoginUI from "./pages/Login";
+import RegisterUI from "./pages/Register";
+import Home from './pages/Home';
 import { Routes, Route } from 'react-router-dom';
 
 function App() {

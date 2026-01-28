@@ -72,9 +72,7 @@ public class UserController {
 
    @PostMapping("/logout")
    public ResponseEntity<String> logout(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
-       String cookieValue = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
-
-       if (cookieValue != null && CookieService.getInstance().deleteCookie(cookieValue)) {
+       if (cookieHeader != null && CookieService.getInstance().deleteCookie(cookieHeader)) {
            return ResponseEntity.ok("Logged out successfully!");
        }
        return ResponseEntity.badRequest().body("Cookie not found!");

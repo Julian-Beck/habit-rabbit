@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import '../styles/login.css';
-import loginService from '../Services/LoginService'
+import loginService from '../services/LoginService'
 import { useNavigate } from 'react-router-dom';
 
 const LoginUI = () => {    

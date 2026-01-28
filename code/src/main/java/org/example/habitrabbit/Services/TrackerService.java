@@ -4,8 +4,10 @@ package org.example.habitrabbit.Services;
 import org.example.habitrabbit.Entities.FrequencyOfHabit;
 import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Entities.TrackerEntity;
+import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.HabitRepository;
 import org.example.habitrabbit.Repositories.TrackerRepository;
+import org.example.habitrabbit.Repositories.UserRepository;
 import org.example.habitrabbit.Strategies.CertainDeadlineStrategy;
 import org.example.habitrabbit.Strategies.DailyStrategy;
 import org.example.habitrabbit.Strategies.TrackingStrategy;
@@ -14,25 +16,25 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class TrackerService {
 
     private final TrackerRepository trackerRepository;
     private final HabitRepository habitRepository;
+    private final UserRepository userRepository;
 
 //    private final Map<FrequencyOfHabit, TrackingStrategy> strategyMap = new HashMap<>();
 
-    public TrackerService(TrackerRepository trackerRepository, HabitRepository habitRepository) {
+    public TrackerService(TrackerRepository trackerRepository, HabitRepository habitRepository, UserRepository userRepository) {
         this.trackerRepository = trackerRepository;
         this.habitRepository = habitRepository;
 
 //        strategyMap.put(FrequencyOfHabit.DAILY, new DailyStrategy());
 //        strategyMap.put(FrequencyOfHabit.WEEKLY, new WeeklyStrategy());
 //        strategyMap.put(FrequencyOfHabit.CERTAINDEADLINE, new CertainDeadlineStrategy());
+        this.userRepository = userRepository;
     }
 //    public boolean isHabitDone(HabitEntity habit) {
 //       //richtige strategy holen anhand von frequency
@@ -107,6 +109,7 @@ public boolean isHabitDone(HabitEntity habit) {
     }
 
     public long countAllDoneEntriesForUser(Long userId) {
-        return trackerRepository.countAllByUserId(userId);
+        Optional<UserEntity> user = userRepository.findById(userId);
+        return user.map(UserEntity::getTrackerCount).orElse(-1L);
     }
 }
