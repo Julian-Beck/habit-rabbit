@@ -1,8 +1,8 @@
-import React from "react";
-import { useRabbitProgress } from "../Services/RabbitLevelService";
+import React, { useEffect } from "react";
+import { useRabbitProgress } from "../../services/RabbitLevelService";
 
-function ProgressBar() {
-    const { count, level, progressToNext, nextUnlockAt, error } = useRabbitProgress();
+function ProgressBar({totalDone: done}) {
+    const { count, level, progressToNext, nextUnlockAt, error } = useRabbitProgress(done);
 
     return (
         <div>

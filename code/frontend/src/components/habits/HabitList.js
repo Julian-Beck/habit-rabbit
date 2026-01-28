@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import HabitEntry from "../../UIs/HabitEntry";
+import HabitEntry from "./HabitEntry";
 import CreateHabitButton from "./CreateHabitButton";
-import { getAllHabits, deleteHabit } from "../../api/habits";
+import { deleteHabit } from "../../api/habits";
 import "../../styles/table.css";
 
-const HabitList = () => {
+const HabitList = ({ habits: propHabits }) => {
     const [habits, setHabits] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -13,35 +13,23 @@ const HabitList = () => {
     const [categoryFilter, setCategoryFilter] = useState("ALL"); // "ALL" oder categoryId (String)
     const [frequencyFilter, setFrequencyFilter] = useState("ALL"); // "ALL" | "DAILY" | "WEEKLY"
 
-    const fetchHabits = useCallback(async () => {
-        try {
-            setIsLoading(true);
-            setError(null);
-            const data = await getAllHabits();
-            setHabits(Array.isArray(data) ? data : []);
-        } catch (err) {
-            setError(err.message || "Habits konnten nicht geladen werden");
-        } finally {
-            setIsLoading(false);
-        }
-    }, []);
-
     const handleDeleteHabit = useCallback(
         async (habitId) => {
             try {
                 setError(null);
                 await deleteHabit(habitId);
-                await fetchHabits(); // refresh list
+                // await fetchHabits(); // refresh list
             } catch (err) {
                 setError(err.message || "Habit konnte nicht gelöscht werden");
             }
         },
-        [fetchHabits]
+        []
     );
 
     useEffect(() => {
-        fetchHabits();
-    }, [fetchHabits]);
+        setHabits(propHabits || []);
+        setIsLoading(false);
+    }, [propHabits]);
 
     // ✅ Category Optionen aus Habits ableiten
     const categoryOptions = useMemo(() => {
@@ -139,7 +127,7 @@ const HabitList = () => {
                 </tbody>
             </table>
 
-            <CreateHabitButton onHabitCreated={fetchHabits} />
+            <CreateHabitButton onHabitCreated={console.log('created')} />
         </div>
     );
 };

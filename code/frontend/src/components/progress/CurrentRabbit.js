@@ -1,25 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { REWARDS, getRabbitLevelFromCount, getTotalDoneCount } from "../Services/RabbitLevelService";
+import { REWARDS, getRabbitLevelFromCount } from "../../services/RabbitLevelService";
 
-function CurrentRabbit() {
-    const [totalDone, setTotalDone] = useState(0);
+function CurrentRabbit({totalDone: done}) {
+    const [totalDone, setTotalDone] = useState(done);
     const [level, setLevel] = useState(0);
     const [error, setError] = useState("");
 
     useEffect(() => {
-        (async () => {
-            try {
-                setError("");
-                const c = await getTotalDoneCount();
-                setTotalDone(c);
-
-                const lvl = getRabbitLevelFromCount(c);
-                setLevel(lvl);
-            } catch (e) {
-                setError(e.message || "Could not load rabbit");
-            }
-        })();
-    }, []);
+        setTotalDone(done);
+    }, [done]);
 
     // level 0 = noch nichts freigeschaltet
     if (error) return <p style={{ color: "red" }}>{error}</p>;

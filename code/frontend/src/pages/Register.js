@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import "../styles/login.css"
-import registerService from '../Services/RegisterService'
+import registerService from '../services/RegisterService'
 import { useNavigate } from 'react-router-dom';
 
 function RegisterUI() {    

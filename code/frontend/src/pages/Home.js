@@ -1,44 +1,57 @@
 import React, { useEffect, useState } from "react";
-import ProfileUI from "./ProfileUI";
-import HabitList from "./components/habits/HabitList";
-import Navbar from "./UIs/Navbar";
-import RewardStrip from "./UIs/RewardStrip";
-import StreakUI from "./UIs/StreakUI";
-import CurrentRabbit from "./UIs/CurrentRabbit";
-import ProgressBar from "./UIs/ProgressBar";
+import Navbar from "../components/helper/Navbar";
+import RewardStrip from "../components/progress/RewardStrip";
+import StreakUI from "../components/progress/Streak";
+import CurrentRabbit from "../components/progress/CurrentRabbit";
+import ProgressBar from "../components/progress/ProgressBar";
 import { useNavigate } from "react-router-dom";
+import {getTotalDoneCount} from "../services/RabbitLevelService";
 
 function Home() {
     const navigate = useNavigate();
     const [user, setUser] = useState(undefined);
+    const [totalDone, setTotalDone] = useState(undefined);
     const [error, setError] = useState("");
 
+    // AI generated: memory leak fixed with AbortControllor
     useEffect(() => {
+        const ac = new AbortController();
         (async () => {
             setError("");
             try {
                 const res = await fetch("/api/user", {
                     method: "GET",
                     credentials: "include",
+                    signal: ac.signal,
                 });
 
                 console.log("GET /api/user status:", res.status);
 
                 if (!res.ok) {
-                    // z.B. 401 => nicht eingeloggt
-                    setUser(null);
+                    if (!ac.signal.aborted) setUser(null);
                     return;
                 }
 
                 const data = await res.json();
-                setUser(data);
+                if (!ac.signal.aborted) setUser(data);
             } catch (e) {
+                if (ac.signal.aborted) return;
                 console.error("GET /api/user failed:", e);
                 setUser(null);
                 setError("Backend nicht erreichbar oder Request fehlgeschlagen.");
             }
         })();
-    }, []);
+        (async () => {
+            try {
+                const count = await getTotalDoneCount();
+                setTotalDone(Number.isFinite(count) ? count : 0);
+            } catch {
+                setTotalDone(0);
+            }
+        })();
+
+        return () => ac.abort();
+    }, [user, totalDone]);
 
     //Loading
     if (user === undefined) {
@@ -61,17 +74,17 @@ function Home() {
         <div>
             <h1>Homepage</h1>
 
-            <Navbar components={[ProfileUI, HabitList]} />
+            <Navbar user={user} />
 
             <h3>Your Habit Rabbits</h3>
 
-            <StreakUI streak={user.loginStreak} />
+            <StreakUI loginstreak={user.loginStreak} />
 
-            <RewardStrip />
+            <RewardStrip totalDone={totalDone}/>
 
             <h3>Your current Level</h3>
-            <ProgressBar />
-            <CurrentRabbit />
+            <ProgressBar totalDone={totalDone}/>
+            <CurrentRabbit totalDone={totalDone}/>
         </div>
     );
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import "../styles/login.css";
+import "../../styles/login.css";
 
 const HabitEntry = ({ habit, onDelete }) => {
     const [isDone, setIsDone] = useState(false);

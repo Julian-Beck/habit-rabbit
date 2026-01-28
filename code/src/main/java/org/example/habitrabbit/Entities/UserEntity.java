@@ -47,4 +47,12 @@ public class UserEntity {
     public UserEntity(Long id) {
         this.id = id;
     }
+
+    public long getTrackerCount() {
+        long count = 0;
+        for (HabitEntity habit : habits) {
+            count += habit.getTrackers().size();
+        }
+        return count;
+    }
 }
