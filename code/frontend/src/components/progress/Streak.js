@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import "../styles/login.css";
+import "../../styles/login.css";
 
-const StreakUI = ({ streak }) => {
+const StreakUI = ({ loginstreak: streak }) => {
 
     const [currentStreak, setCurrentStreak] = useState(streak);
 

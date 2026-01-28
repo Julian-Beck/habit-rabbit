@@ -1,5 +1,6 @@
 package org.example.habitrabbit.Repositories;
 
+import org.example.habitrabbit.Entities.TrackerEntity;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

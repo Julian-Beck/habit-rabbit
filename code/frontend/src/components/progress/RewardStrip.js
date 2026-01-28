@@ -1,19 +1,12 @@
 import React, {useEffect, useState} from "react";
-import {getTotalDoneCount, REWARDS} from "../Services/RabbitLevelService";
+import {getTotalDoneCount, REWARDS} from "../../services/RabbitLevelService";
 
-function RewardStrip() {
-    const [totalDone, setTotalDone] = useState(0);
+function RewardStrip({totalDone: done}) {
+    const [totalDone, setTotalDone] = useState(done);
 
     useEffect(() => {
-            (async () => {
-                try {
-                    const count = await getTotalDoneCount();
-                    setTotalDone(Number.isFinite(count) ? count : 0);
-                } catch {
-                    setTotalDone(0);
-                }
-            })();
-        }, []);
+            setTotalDone(done)
+        }, [done]);
 
     return (
         <div style={{ marginTop: 10 }}>

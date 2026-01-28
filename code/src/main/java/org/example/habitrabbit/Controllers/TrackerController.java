@@ -55,8 +55,7 @@ public class TrackerController {
     ) {
         if (cookieHeader == null) return ResponseEntity.badRequest().build();
 
-        String v = CookieService.getInstance().getCookieValue(cookieHeader, "habitrabbit");
-        Long userId = CookieService.getInstance().getUserIdIfActive(v);
+        Long userId = CookieService.getInstance().getUserIdIfActive(cookieHeader);
         if (userId == null) return ResponseEntity.badRequest().build();
 
         long total = trackerService.countAllDoneEntriesForUser(userId);

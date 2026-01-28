@@ -29,25 +29,23 @@ export function getRabbitLevelFromCount(count) {
     return level; // 0..REWARDS.length
 }
 
-export function useRabbitProgress() {
-    const [count, setCount] = useState(0);
+export function useRabbitProgress(done) {
+    const [count, setCount] = useState(done);
     const [level, setLevel] = useState(0);
     const [error, setError] = useState("");
 
     useEffect(() => {
-        (async () => {
-            try {
-                setError("");
-                const c = await getTotalDoneCount();
-                setCount(c);
-                setLevel(getRabbitLevelFromCount(c));
-            } catch (e) {
-                setCount(0);
-                setLevel(0);
-                setError(e.message || "Could not load progress");
-            }
-        })();
-    }, []);
+        try {
+            setError("");
+            setCount(done)
+            setLevel(getRabbitLevelFromCount(count));
+        } catch (e) {
+            setCount(0);
+            setLevel(0);
+            setError(e.message || "Could not load progress");
+        }
+    
+    }, [done]);
 
     // Progress bis zum nächsten Reward
     const nextUnlockAt = REWARDS[level]?.unlockAt ?? (REWARDS[REWARDS.length - 1]?.unlockAt ?? 1);

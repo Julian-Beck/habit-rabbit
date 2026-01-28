@@ -1,8 +1,8 @@
 import React, {useEffect, useState} from "react";
 import { useNavigate } from "react-router-dom";
 
-const ProfileUI = () => {
-    const [user, setUser] = useState(null);
+const ProfileUI = ({user: propUser}) => {
+    const [user, setUser] = useState(propUser);
 
     const [stateMessage, setStateMessage] = useState("");
     const [deletePassword, setDeletePassword] = useState("");
@@ -15,29 +15,8 @@ const ProfileUI = () => {
 
 
     useEffect(() => {
-        (async () => {
-            try {
-                const u = await getUser();
-                setUser(u);
-            } catch {
-                setUser(null);
-            }
-        })();
-    }, []);
-
-    const getUser = async () => {
-        const res = await fetch("http://localhost:8080/api/user", {
-            method: "GET",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-        });
-
-        if (!res.ok) throw new Error(await res.text());
-        console.log("GET /api/user status:", res.status);
-        return await res.json();
-    };
-
-
+        setUser(propUser);
+    }, [propUser]);
 
     const logout = async () => {
         const res = await fetch("http://localhost:8080/api/user/logout", {
