@@ -9,6 +9,11 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Persistence entity representing a habit.
+ * This entity stores the core configuration of a habit, its categorization,
+ * ownership, and a history of its completions (trackers).
+ */
 @Entity
 @Table(name = "habits")
 @Getter
@@ -24,32 +29,60 @@ public class HabitEntity {
 
     private String description;
 
+    /**
+     * Defines how often the habit should be performed.
+     * Stored as a string in the database. Defaults to DAILY.
+     */
     @Enumerated(EnumType.STRING)
-    //default wert = daily
     private FrequencyOfHabit frequency = FrequencyOfHabit.DAILY;
 
-    //für habits bis bestimmten datum
     private LocalDate dueTilDate;
 
+    /**
+     * The category this habit belongs to.
+     * Uses EAGER fetching to ensure category details are available for display.
+     */
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "category_id", nullable = false)
     private CategoryEntity category;
 
+    /**
+     * The owner of the habit.
+     * {@link JsonBackReference} prevents circular dependencies in the user-habit relationship.
+     */
     @JsonBackReference
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
 
+    /**
+     * List of completion entries for this habit.
+     * {@link JsonManagedReference} allows serializing the tracking history.
+     */
     @JsonManagedReference
     @OneToMany(mappedBy = "habit")
     private List<TrackerEntity> trackers;
 
-    // trennung von db und frontend --> durch transient nicht in db gespeichert temporär
+    /**
+     * Transient flag indicating if the habit has been completed by the user today.
+     * This field is computed at runtime and not persisted in the database.
+     */
     @Transient
     private boolean doneForToday;
 
+    /**
+     * Default constructor for JPA.
+     */
     public HabitEntity() { }
 
+    /**
+     * Creates a new habit with essential fields.
+     *
+     * @param name        the habit's title
+     * @param description the habit's description
+     * @param category    the assigned category
+     * @param user        the owning user
+     */
     public HabitEntity(String name, String description, CategoryEntity category, UserEntity user) {
         this.name = name;
         this.description = description;

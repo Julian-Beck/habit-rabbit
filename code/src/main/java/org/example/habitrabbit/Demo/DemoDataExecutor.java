@@ -9,11 +9,18 @@ import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Services.CategoryService;
 import org.example.habitrabbit.Services.HabitService;
 import org.example.habitrabbit.Services.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 
+/**
+ * Executor class that populates the database with initial demo data upon application startup.
+ * It uses the {@link CommandLineRunner} interface to trigger the data generation if enabled
+ * in the application properties.
+ */
 @Component
 public class DemoDataExecutor implements CommandLineRunner {
 
@@ -22,6 +29,16 @@ public class DemoDataExecutor implements CommandLineRunner {
     private final CategoryService categoryService;
     private final HabitService habitService;
 
+    private static final Logger log = LoggerFactory.getLogger(DemoDataExecutor.class);
+
+    /**
+     * Constructs the DemoDataExecutor with necessary services for data creation.
+     *
+     * @param userService     service to handle user creation and streaks
+     * @param demoProperties  configuration properties to toggle demo data generation
+     * @param categoryService service to handle category creation
+     * @param habitService    service to handle habit creation
+     */
     public DemoDataExecutor(UserService userService, DemoProperties demoProperties,
                             CategoryService categoryService, HabitService habitService) {
         this.userService = userService;
@@ -30,47 +47,40 @@ public class DemoDataExecutor implements CommandLineRunner {
         this.habitService = habitService;
     }
 
+    /**
+     * Entry point for the demo data generation.
+     * Checks if the feature is enabled and proceeds to create a demo user,
+     * sets up a login streak, and initializes several categories and habits.
+     *
+     * @param args command line arguments (not used)
+     */
     @Override
     public void run(String... args) {
 
         if (!demoProperties.isEnabled()) {
-            System.out.println("Demodaten sind NOT ACTIVATED.... ");
+            log.info("Demo data NOT ACTIVATED.... ");
             return;
         }
+        log.info("Demo data is being created.... time for a thank you. - You're Welcome! :)");
 
-        System.out.println("Demodaten werden nun erstellt.... Zeit für ein Danke. - Gerne! :)");
-
-
-
-        // DemoUser erstellen
         String username = "demo";
         String password = "demo";
-        String description = "Demo User mit Habits, Kategorien und Streak";
+        String description = "Demo user with habits, categories and streak";
 
         UserEntity user = userService.createUserIfUnique(
                 new UserRegisterDTO(username, password, description)
         );
 
-
-
-
-        // Steak erstellen - direkt auf 7 Tage
         user.setLoginStreak(7);
-        // lastLoginDate auf heute setzen, damit Backend denkt, User war heute aktiv
         user.setLastLoginDate(LocalDate.now());
-        // Speichern
         userService.updateStreakWhenAppOpen(user.getId());
 
-        System.out.println("✅ Demo-Streak gesetzt: " + user.getLoginStreak() + " Tage");
+        log.info("Demo streak initialized: {} days", user.getLoginStreak());
 
-
-
-        // Kategorien erstellen
         CategoryEntity health = categoryService.create("Health", user.getId());
         CategoryEntity work = categoryService.create("Work", user.getId());
         CategoryEntity hobby = categoryService.create("Hobby", user.getId());
 
-        // Habits erstellen
         habitService.create(user.getId(), new HabitCreateDTO("Drink Water", health.getId(), FrequencyOfHabit.DAILY));
         habitService.create(user.getId(), new HabitCreateDTO("Exercise", health.getId(), FrequencyOfHabit.WEEKLY));
 
@@ -80,8 +90,7 @@ public class DemoDataExecutor implements CommandLineRunner {
         habitService.create(user.getId(), new HabitCreateDTO("Read", hobby.getId(), FrequencyOfHabit.DAILY));
         habitService.create(user.getId(), new HabitCreateDTO("Guitar Practice", hobby.getId(), FrequencyOfHabit.WEEKLY));
 
-
-        System.out.println("✅ Kategorien und Habits erstellt");
+        log.info("Categories and habits are created.");
 
     }
 }
