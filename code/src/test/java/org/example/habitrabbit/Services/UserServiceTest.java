@@ -111,4 +111,16 @@ public class UserServiceTest {
 
     @Test
     public void testTryLogin() {}
+
+    @Test
+    public void testDeleteUserIfExists() {}
+
+    @Test
+    public void testUpdateUserIfExists() {}
+
+    @Test
+    public void testUpdatePassword() {
+    }
+
+
 }
