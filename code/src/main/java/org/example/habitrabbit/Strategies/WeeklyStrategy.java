@@ -6,16 +6,22 @@ import org.example.habitrabbit.Repositories.TrackerRepository;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 
+/**
+ * Implementation of {@link TrackingStrategy} for weekly habits.
+ * This strategy determines if a habit has been completed at least once
+ * within the current calendar week (starting from Monday).
+ */
 public class WeeklyStrategy implements TrackingStrategy {
+    /**
+     * Checks if the habit has been tracked since the most recent Monday.
+     * @param habit             the habit to evaluate
+     * @param trackerRepository the repository to count completion records
+     * @return true if there is at least one tracking entry for this week, false otherwise
+     */
     @Override
     public boolean isDone(HabitEntity habit, TrackerRepository trackerRepository) {
-        //  Montag der aktuellen Woche finden
         LocalDate startOfWeek = LocalDate.now().with(DayOfWeek.MONDAY);
-
-        // zählen wie oft seit montag (durch -1) erledigt wurde
         long count = trackerRepository.countByHabitAndCompletingDateAfter(habit, startOfWeek.minusDays(1));
-
-        //Wenn mind 1x gemacht --> Erledigt
         return count >= 1;
     }
 

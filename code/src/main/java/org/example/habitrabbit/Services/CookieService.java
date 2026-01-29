@@ -39,7 +39,7 @@ public class CookieService {
                 cookie, path, httpOnly ? "HttpOnly; " : "");
     }
 
-    public String getCookieValue(String cookieHeader, String cookieName) {
+    private String getCookieValue(String cookieHeader, String cookieName) {
         if (cookieHeader != null) {
             String[] cookies = cookieHeader.split("; ");
             for (String cookie : cookies) {
