@@ -28,7 +28,7 @@ function CurrentRabbit({totalDone: done}) {
                 <img
                     src={currentReward.img}
                     alt={currentReward.title}
-                    style={{ width: 120, height: 150, borderRadius: 12, border: "1px solid #ddd" }}
+                    style={{ width: 400, height: 500, borderRadius: 20, border: "1px solid #ddd", marginBottom: 20, }}
                 />
                 <div>
                     <div>

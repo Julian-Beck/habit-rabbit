@@ -86,8 +86,6 @@ const ProfileUI = ({user: propUser}) => {
 
     return (
         <div>
-            <h2>User Profile</h2>
-
             {user ? (
                 <p>
                     Username: <b>{user.name}</b>
@@ -96,14 +94,14 @@ const ProfileUI = ({user: propUser}) => {
                 <p>Not logged in</p>
             )}
 
-            <button onClick={handleClickLogout} style={{ marginLeft: "10px" }}>
+            <button className="button-19-small" onClick={handleClickLogout} style={{color: "grey" }}>
                 logout
             </button>
 
             {/* TODO: Refactor "Account Delete" to seperate Component/File */}
             <button
                 onClick={() => setShowDeleteConfirm(!showDeleteConfirm)}
-                style={{ marginLeft: "10px", color: "red" }}
+                className="button-19-small button-delete account"
             >
                 {showDeleteConfirm ? "Cancel" : "Delete Account"}
             </button>

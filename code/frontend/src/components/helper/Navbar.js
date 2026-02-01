@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import '../../styles/login.css';
+import '../../styles/index.css'
 import HabitList from '../habits/HabitList';
 import ProfileUI from '../profile/Profile';
 
@@ -13,12 +14,12 @@ function Navbar({ user: propUser }) {
 
     return (
         <div>
-            <div>
-                <button onClick={() => {setActiveComponent(ProfileUI.name)}} >
-                    {ProfileUI.name}
+            <div className="navbar-tabs-container">
+                <button className={`tabs-button ${activeComponent === 'ProfileUI' ? 'active' : ''}`} onClick={() => {setActiveComponent(ProfileUI.name)}} >
+                    Profile
                 </button>
-                <button onClick={() => {setActiveComponent(HabitList.name)}} >
-                    {HabitList.name}
+                <button className={`tabs-button ${activeComponent === 'HabitList' ? 'active' : ''}`} onClick={() => {setActiveComponent(HabitList.name)}} >
+                    Habits
                 </button>
             </div>
             <div>
