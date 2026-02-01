@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "../../styles/App.css";
+import "../../styles/index.css"
 import HabitModal from "./HabitModal";
 
 import { getAllCategories, createCategory } from "../../api/categories";
@@ -19,7 +20,7 @@ function CreateHabitButton({ onHabitCreated }) {
       const data = await getAllCategories();
       setCategories(Array.isArray(data) ? data : []);
     } catch (e) {
-      setCatError(e.message || "Kategorien konnten nicht geladen werden");
+      setCatError(e.message || "Category not found");
       setCategories([]);
     } finally {
       setCatLoading(false);
@@ -28,10 +29,10 @@ function CreateHabitButton({ onHabitCreated }) {
 
   return (
     <div>
-      <button onClick={openModalAndLoadCategories} style={{ marginTop: 16 }}>
+      <button className="button-19-small button-new-habit" role="button" onClick={openModalAndLoadCategories}>
         + New Habit
       </button>
-      {catLoading && <p style={{ marginTop: 8 }}>Lade Kategorien…</p>}
+      {catLoading && <p style={{ marginTop: 8 }}>Loading Categories…</p>}
       {catError && <p style={{ marginTop: 8 }}>{catError}</p>}
       <HabitModal
           isOpen={open}

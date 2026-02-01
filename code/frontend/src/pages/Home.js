@@ -6,6 +6,7 @@ import CurrentRabbit from "../components/progress/CurrentRabbit";
 import ProgressBar from "../components/progress/ProgressBar";
 import { useNavigate } from "react-router-dom";
 import {getTotalDoneCount} from "../services/RabbitLevelService";
+import "../styles/home.css"
 
 function Home() {
     const navigate = useNavigate();
@@ -71,20 +72,24 @@ function Home() {
 
     //Logged in
     return (
-        <div>
-            <h1>Homepage</h1>
+        <div className="dashboard-container">
+            <h1>HabitRabbit</h1>
 
-            <Navbar user={user} />
+            <div className="main-content-layout">
+                <div className="left-column">
+                    <Navbar user={user} />
+                    <h3>Your Habit Rabbits</h3>
+                    <RewardStrip totalDone={totalDone}/>
 
-            <h3>Your Habit Rabbits</h3>
+                    <h3>Your current Level</h3>
+                    <ProgressBar totalDone={totalDone}/>
+                </div>
 
-            <StreakUI loginstreak={user.loginStreak} />
-
-            <RewardStrip totalDone={totalDone}/>
-
-            <h3>Your current Level</h3>
-            <ProgressBar totalDone={totalDone}/>
-            <CurrentRabbit totalDone={totalDone}/>
+                <div className="right-column">
+                    <CurrentRabbit totalDone={totalDone}/>
+                    <StreakUI loginstreak={user.loginStreak} />
+                </div>
+            </div>
         </div>
     );
 }

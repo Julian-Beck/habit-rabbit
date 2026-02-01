@@ -1,0 +1,38 @@
+.reward-strip.container {
+    margin-top: 10px;
+}
+.reward-strip-heading {
+    margin-bottom: 6px;
+}
+.reward-strip-content {
+    display: flex;
+    justify-content: center;
+    padding: 8px 4px;
+    border-radius: 12px;
+}
+.reward-strip-text {
+    min-width: 110px;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    align-items: center;
+    text-align: center;
+}
+.reward-strip-img-background {
+    width: 90px;
+    height: 100px;
+    background-color: #ffffff;
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.reward-strip-img {
+    width: 90px;
+    height: 90px;
+    display: block;
+    margin: 0 auto 8px auto;
+    border-radius: 20px;
+    object-fit: contain;
+}
