@@ -7,7 +7,7 @@ const HabitEntry = ({ habit, onDelete }) => {
     const [isDeleting, setIsDeleting] = useState(false);
 
     const getDoneForToday = async () => {
-        const res = await fetch(`http://localhost:8080/api/tracker/done/${habit.id}`, {
+        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/tracker/done/${habit.id}`, {
             method: "GET",
             credentials: "include",
         });
@@ -28,7 +28,7 @@ const HabitEntry = ({ habit, onDelete }) => {
     }, [habit.id]);
 
     const markHabitAsDoneForToday = async () => {
-        const res = await fetch(`http://localhost:8080/api/tracker/done/${habit.id}`, {
+        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/tracker/done/${habit.id}`, {
             method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json" },
@@ -39,7 +39,7 @@ const HabitEntry = ({ habit, onDelete }) => {
     };
 
     const markHabitAsNotDoneForToday = async () => {
-        const res = await fetch(`http://localhost:8080/api/tracker/undo/${habit.id}`, {
+        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/tracker/undo/${habit.id}`, {
             method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json" },

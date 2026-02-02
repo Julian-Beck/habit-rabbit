@@ -17,10 +17,12 @@ function Home() {
     // AI generated: memory leak fixed with AbortControllor
     useEffect(() => {
         const ac = new AbortController();
+
         (async () => {
             setError("");
             try {
-                const res = await fetch("/api/user", {
+                const base = process.env.REACT_APP_BACKEND_URL || "";
+                const res = await fetch(`${base}/api/user`, {
                     method: "GET",
                     credentials: "include",
                     signal: ac.signal,
@@ -28,8 +30,19 @@ function Home() {
 
                 console.log("GET /api/user status:", res.status);
 
+                if (ac.signal.aborted) return;
+
+                if (res.status === 401 || res.status === 403) {
+                    setUser(null);
+                    return;
+                }
+
                 if (!res.ok) {
-                    if (!ac.signal.aborted) setUser(null);
+                    // Read body if available for more details
+                    let body = "";
+                    try { body = await res.text(); } catch {}
+                    setUser(null);
+                    setError(`Request failed: ${res.status} ${body}`);
                     return;
                 }
 
@@ -39,15 +52,16 @@ function Home() {
                 if (ac.signal.aborted) return;
                 console.error("GET /api/user failed:", e);
                 setUser(null);
-                setError("Backend nicht erreichbar oder Request fehlgeschlagen.");
+                setError("Backend not reachable or request failed.");
             }
         })();
+
         (async () => {
             try {
                 const count = await getTotalDoneCount();
-                setTotalDone(Number.isFinite(count) ? count : 0);
-            } catch {
-                setTotalDone(0);
+                if (!ac.signal.aborted) setTotalDone(Number.isFinite(count) ? count : 0);
+            } catch (e) {
+                if (!ac.signal.aborted) setTotalDone(0);
             }
         })();
 

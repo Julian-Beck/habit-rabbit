@@ -2,7 +2,7 @@ const RegisterService = {
     register: async (username, password) => {
         try {
             let tmp = JSON.stringify({ username, password });
-            const response = await fetch('http://localhost:8080/api/user/register', {
+            const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/user/register`, {
                 method: 'POST',
                 credentials: 'include',
                 headers: {

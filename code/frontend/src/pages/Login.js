@@ -10,6 +10,9 @@ const LoginUI = () => {
 
     const navigate = useNavigate();
 
+    console.log("API URL:", process.env.REACT_APP_BACKEND_URL);
+
+
     const handleSubmit = async (event) => {
         event.preventDefault();
         setStateMessage(null); // Reset error state

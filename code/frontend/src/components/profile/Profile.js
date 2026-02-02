@@ -19,7 +19,7 @@ const ProfileUI = ({user: propUser}) => {
     }, [propUser]);
 
     const logout = async () => {
-        const res = await fetch("http://localhost:8080/api/user/logout", {
+        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/user/logout`, {
             method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json" },
@@ -46,7 +46,7 @@ const ProfileUI = ({user: propUser}) => {
     };
 
     const deleteUser = async (event) => {
-        const res = await fetch("http://localhost:8080/api/user", {
+        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/user`, {
             method: "DELETE",
             credentials: "include",
             headers: {"Content-Type": "application/json" },

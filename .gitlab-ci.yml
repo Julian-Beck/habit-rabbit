@@ -1,0 +1,66 @@
+# yaml
+stages:
+  - build
+  - test
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+
+cache:
+  key: "${CI_COMMIT_REF_SLUG}"
+  paths:
+    - .m2/repository
+    - code/frontend/node_modules
+
+backend_build:
+  stage: build
+  image: maven:3.9.3-eclipse-temurin-17
+  script:
+    - mvn -f code/backend -B -DskipTests clean package
+  artifacts:
+    paths:
+      - code/backend/target/*.jar
+    expire_in: 1h
+
+frontend_build:
+  stage: build
+  image: node:18
+  script:
+    - cd code/frontend
+    - npm ci --legacy-peer-deps=true
+    - unset CI
+    - npm run build --if-present
+  artifacts:
+    paths:
+      - code/frontend/build
+    expire_in: 1h
+
+backend_test:
+  stage: test
+  image: maven:3.9.3-eclipse-temurin-17
+  script:
+    - mvn -f code/backend -B test
+  dependencies:
+    - backend_build
+  artifacts:
+    when: always
+    reports:
+      junit: code/backend/target/surefire-reports/*.xml
+    paths:
+      - code/backend/target/surefire-reports/
+    expire_in: 1w
+
+#frontend_test:
+#  stage: test
+#  image: node:18
+#  script:
+#    - cd code/frontend
+#    - npm ci
+#    - CI=true npm test -- --watchAll=false
+#  dependencies:
+#    - frontend_build
+#  artifacts:
+#    when: always
+#    paths:
+#      - code/frontend/node_modules
+#    expire_in: 1d
