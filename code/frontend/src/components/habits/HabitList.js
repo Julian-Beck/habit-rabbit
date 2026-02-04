@@ -93,8 +93,7 @@ const HabitList = ({ habits: propHabits }) => {
                     </select>
                 </div>
 
-                <button className="button-19-small" role="button"
-                    type="button"
+                <button className="button-19-small"
                     onClick={() => {
                         setCategoryFilter("ALL");
                         setFrequencyFilter("ALL");

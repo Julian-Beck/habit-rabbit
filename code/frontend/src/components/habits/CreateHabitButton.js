@@ -29,7 +29,7 @@ function CreateHabitButton({ onHabitCreated }) {
 
   return (
     <div>
-      <button className="button-19-small button-new-habit" role="button" onClick={openModalAndLoadCategories}>
+      <button className="button-19-small button-new-habit" onClick={openModalAndLoadCategories}>
         + New Habit
       </button>
       {catLoading && <p style={{ marginTop: 8 }}>Loading Categories…</p>}
