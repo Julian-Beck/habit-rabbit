@@ -2,6 +2,7 @@
 stages:
   - build
   - test
+  - release
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
@@ -49,18 +50,5 @@ backend_test:
     paths:
       - code/backend/target/surefire-reports/
     expire_in: 1w
-
-#frontend_test:
-#  stage: test
-#  image: node:18
-#  script:
-#    - cd code/frontend
-#    - npm ci
-#    - CI=true npm test -- --watchAll=false
-#  dependencies:
-#    - frontend_build
-#  artifacts:
-#    when: always
-#    paths:
-#      - code/frontend/node_modules
-#    expire_in: 1d
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(develop|main)$/'
