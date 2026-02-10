@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from "react";
 import "../../styles/login.css";
+import "../../styles/index.css"
 
 const HabitEntry = ({ habit, onDelete }) => {
     const [isDone, setIsDone] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
     const getDoneForToday = async () => {
-        const res = await fetch(`http://localhost:8080/api/tracker/done/${habit.id}`, {
+        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/tracker/done/${habit.id}`, {
             method: "GET",
             credentials: "include",
         });
@@ -27,7 +28,7 @@ const HabitEntry = ({ habit, onDelete }) => {
     }, [habit.id]);
 
     const markHabitAsDoneForToday = async () => {
-        const res = await fetch(`http://localhost:8080/api/tracker/done/${habit.id}`, {
+        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/tracker/done/${habit.id}`, {
             method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json" },
@@ -38,7 +39,7 @@ const HabitEntry = ({ habit, onDelete }) => {
     };
 
     const markHabitAsNotDoneForToday = async () => {
-        const res = await fetch(`http://localhost:8080/api/tracker/undo/${habit.id}`, {
+        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/tracker/undo/${habit.id}`, {
             method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json" },
@@ -72,7 +73,7 @@ const HabitEntry = ({ habit, onDelete }) => {
     const handleDeleteClick = async () => {
         if (!onDelete) return;
 
-        const ok = window.confirm(`Habit "${habit.name}" wirklich löschen?`);
+        const ok = window.confirm(`Permanently delete Habit "${habit.name}" ?`);
         if (!ok) return;
 
         try {
@@ -84,7 +85,7 @@ const HabitEntry = ({ habit, onDelete }) => {
     };
 
     return (
-        <tr>
+        <tr className="habits-entry">
             <td>{habit.name}</td>
             <td>{habit.category?.name || "-"}</td>
             <td>{formatFrequency(habit.frequency)}</td>
@@ -93,15 +94,11 @@ const HabitEntry = ({ habit, onDelete }) => {
             </td>
             <td>
                 <button
+                    className="button-19-small button-delete"
                     type="button"
                     onClick={handleDeleteClick}
                     disabled={isDeleting}
                     style={{
-                        padding: "6px 10px",
-                        borderRadius: 8,
-                        border: "1px solid rgba(255,255,255,0.15)",
-                        background: "rgba(239,68,68,0.15)",
-                        color: "#FCA5A5",
                         cursor: isDeleting ? "not-allowed" : "pointer",
                     }}
                 >

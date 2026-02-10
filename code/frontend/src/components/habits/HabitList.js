@@ -3,6 +3,7 @@ import HabitEntry from "./HabitEntry";
 import CreateHabitButton from "./CreateHabitButton";
 import { deleteHabit } from "../../api/habits";
 import "../../styles/table.css";
+import "../../styles/index.css"
 
 const HabitList = ({ habits: propHabits }) => {
     const [habits, setHabits] = useState([]);
@@ -70,11 +71,10 @@ const HabitList = ({ habits: propHabits }) => {
 
     return (
         <div>
-            {/* ✅ Filter-Bar */}
             <div style={{ display: "flex", gap: 12, alignItems: "center", margin: "12px 0" }}>
                 <div>
                     <label style={{ marginRight: 8 }}>Category:</label>
-                    <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+                    <select className="habit-filter" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
                         <option value="ALL">All</option>
                         {categoryOptions.map((c) => (
                             <option key={c.id} value={c.id}>
@@ -86,20 +86,19 @@ const HabitList = ({ habits: propHabits }) => {
 
                 <div>
                     <label style={{ marginRight: 8 }}>Frequency:</label>
-                    <select value={frequencyFilter} onChange={(e) => setFrequencyFilter(e.target.value)}>
+                    <select className="habit-filter" value={frequencyFilter} onChange={(e) => setFrequencyFilter(e.target.value)}>
                         <option value="ALL">All</option>
                         <option value="DAILY">Daily</option>
                         <option value="WEEKLY">Weekly</option>
                     </select>
                 </div>
 
-                <button
+                <button className="button-19-small" role="button"
                     type="button"
                     onClick={() => {
                         setCategoryFilter("ALL");
                         setFrequencyFilter("ALL");
                     }}
-                    style={{ marginLeft: "auto" }}
                 >
                     Reset
                 </button>
@@ -117,6 +116,7 @@ const HabitList = ({ habits: propHabits }) => {
                 </thead>
 
                 <tbody>
+
                 {visibleHabits.map((habit) => (
                     <HabitEntry
                         key={habit.id}

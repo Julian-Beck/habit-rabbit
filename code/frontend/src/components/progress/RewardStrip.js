@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {getTotalDoneCount, REWARDS} from "../../services/RabbitLevelService";
+import "../../styles/rewardStrip.css";
 
 function RewardStrip({totalDone: done}) {
     const [totalDone, setTotalDone] = useState(done);
@@ -9,44 +10,27 @@ function RewardStrip({totalDone: done}) {
         }, [done]);
 
     return (
-        <div style={{ marginTop: 10 }}>
-            <div style={{ marginBottom: 6 }}>
+        <div className="reward-strip-container">
+            <div className="reward-strip-heading">
                 Checked habits count: <b>{totalDone}</b>
             </div>
 
-            <div
-                style={{
-                    display: "flex",
-                    gap: 12,
-                    overflowX: "auto",
-                    padding: "8px 4px",
-                    border: "1px solid #ddd",
-                    borderRadius: 12,
-                }}
-            >
+            <div className="reward-strip-content">
                 {REWARDS.map((r) => {
                     const unlocked = totalDone >= r.unlockAt;
                     return (
-                        <div
+                        <div className="reward-strip-text"
+                        style={{opacity: unlocked ? 1 : 0.35}}
                             key={r.id}
-                            style={{
-                                minWidth: 110,
-                                flex: "0 0 auto",
-                                textAlign: "center",
-                                opacity: unlocked ? 1 : 0.35,
-                            }}
                             title={unlocked ? "Unlocked" : `Unlock at ${r.unlockAt}`}
                         >
-                            <img
+                            <div className="reward-strip-img-background">
+                            <img className="reward-strip-img"
                                 src={r.img}
                                 alt={r.title}
-                                style={{
-                                    width: 90,
-                                    height: 90,
-                                    objectFit: "contain",
-                                    filter: unlocked ? "none" : "grayscale(1)",
-                                }}
+                                 style={{filter: unlocked ? "none" : "grayscale(1)"}}
                             />
+                            </div>
                             <div style={{ fontSize: 12 }}>
                                 <b>{r.title}</b>
                                 <div>{unlocked ? "Unlocked" : `At ${r.unlockAt}`}</div>

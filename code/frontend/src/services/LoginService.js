@@ -4,7 +4,7 @@ const AuthService = {
     login: async (username, password) => {
         try {
             let tmp = JSON.stringify({ username, password });
-            const response = await fetch('http://localhost:8080/api/user/login', {
+            const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/user/login`, {
                 method: 'POST',
                 credentials: 'include',
                 headers: {
@@ -27,7 +27,7 @@ const AuthService = {
     },
     getUser: async () => {
         try {
-            const response = await fetch('http://localhost:8080/api/user', {
+            const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/user`, {
                 method: 'GET',
                 credentials: 'include',
                 headers: {

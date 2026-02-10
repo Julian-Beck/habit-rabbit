@@ -7,7 +7,7 @@ export const REWARDS = [
 ];
 
 export async function getTotalDoneCount() {
-    const res = await fetch("http://localhost:8080/api/tracker/done/count", {
+    const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/tracker/done/count`, {
         method: "GET",
         credentials: "include",
     });

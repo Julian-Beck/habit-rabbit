@@ -19,7 +19,7 @@ const ProfileUI = ({user: propUser}) => {
     }, [propUser]);
 
     const logout = async () => {
-        const res = await fetch("http://localhost:8080/api/user/logout", {
+        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/user/logout`, {
             method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json" },
@@ -46,7 +46,7 @@ const ProfileUI = ({user: propUser}) => {
     };
 
     const deleteUser = async (event) => {
-        const res = await fetch("http://localhost:8080/api/user", {
+        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/user`, {
             method: "DELETE",
             credentials: "include",
             headers: {"Content-Type": "application/json" },
@@ -86,8 +86,6 @@ const ProfileUI = ({user: propUser}) => {
 
     return (
         <div>
-            <h2>User Profile</h2>
-
             {user ? (
                 <p>
                     Username: <b>{user.name}</b>
@@ -96,14 +94,14 @@ const ProfileUI = ({user: propUser}) => {
                 <p>Not logged in</p>
             )}
 
-            <button onClick={handleClickLogout} style={{ marginLeft: "10px" }}>
+            <button className="button-19-small" onClick={handleClickLogout} style={{color: "grey" }}>
                 logout
             </button>
 
             {/* TODO: Refactor "Account Delete" to seperate Component/File */}
             <button
                 onClick={() => setShowDeleteConfirm(!showDeleteConfirm)}
-                style={{ marginLeft: "10px", color: "red" }}
+                className="button-19-small button-delete account"
             >
                 {showDeleteConfirm ? "Cancel" : "Delete Account"}
             </button>
