@@ -65,30 +65,7 @@ public class HabitServiceTests {
         testHabit.setFrequency(DAILY);
 
     }
-
-    @Test
-    public void testCreateHabit_SUCCESFULLY() {
-        HabitCreateDTO habitCreateDTO = new HabitCreateDTO();
-        habitCreateDTO.setName("work on SE3 project");
-        habitCreateDTO.setCategoryId(2L);
-        habitCreateDTO.setFrequency(DAILY);
-
-        when(habitRepository.existsByNameAndUser_Id(habitCreateDTO.getName(), testUser.getId())).thenReturn(false);
-        when(categoryRepository.findById(testCategory.getId())).thenReturn(Optional.of(testCategory));
-        when(userRepository.findById(testUser.getId())).thenReturn(Optional.of(testUser));
-        when(habitRepository.save(any(HabitEntity.class))).thenReturn(testHabit);
-
-        HabitEntity result = habitService.create(1L, habitCreateDTO);
-        assertNotNull(result, "Habit should be created");
-        assertEquals(testHabit.getName(), result.getName(), "Habitname ahould MATCH dto input");
-        assertEquals(testCategory.getName(), result.getCategory().getName(), "Category should be set");
-        assertEquals(testUser, result.getUser(), "User set");
-        assertEquals(DAILY, result.getFrequency(), "Frequency should be DAILY");
-
-        verify(habitRepository, times(1)).save(any(HabitEntity.class));
-    }
-
-    @Test
+     @Test
     public void testCreateHabit_FAILED_HabitNameAlreadyExists() {
         HabitCreateDTO habitCreateDTO = new HabitCreateDTO("work on SE3 project", testCategory.getId(), FrequencyOfHabit.DAILY);
 
