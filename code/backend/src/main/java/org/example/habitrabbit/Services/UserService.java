@@ -3,16 +3,12 @@ package org.example.habitrabbit.Services;
 import org.example.habitrabbit.DTOs.UserRegisterDTO;
 import org.example.habitrabbit.DTOs.UserUpdateDTO;
 import org.example.habitrabbit.Entities.UserEntity;
+import org.example.habitrabbit.Exceptions.*;
 import org.example.habitrabbit.Repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
-
-
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UserService {
@@ -25,7 +21,8 @@ public class UserService {
     }
 
     public UserEntity findUserById(Long userId) {
-        return userRepository.findById(userId).orElse(null);
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
     }
 
     public List<UserEntity> findAllUser() {
@@ -33,67 +30,109 @@ public class UserService {
     }
 
     public UserEntity createUserIfUnique(UserRegisterDTO dto) {
-        if (userRepository.findByName(dto.getUsername()).isEmpty()) {
-            UserEntity user = new UserEntity();
-            user.setName(dto.getUsername());
-            user.setPasswordHash(dto.getPassword());
-            user.setDescription(dto.getDescription());
-
-            userRepository.save(user);
-            return user;
+        String name = dto.getUsername() == null ? null : dto.getUsername().trim();
+        if (name == null || name.isBlank()) {
+            throw new ValidationException("Username must not be blank");
         }
-        return null;
+
+        if (userRepository.findByName(name).isPresent()) {
+            throw new ConflictException("Username already exists");
+        }
+
+        UserEntity user = new UserEntity();
+        user.setName(name);
+        user.setPasswordHash(dto.getPassword());
+        user.setDescription(dto.getDescription());
+
+        try {
+            return userRepository.save(user);
+        } catch (Exception e) {
+            throw new PersistenceException("Failed to create user", e);
+        }
     }
 
     public UserEntity deleteUserIfExist(Long userId) {
-        Optional<UserEntity> user = userRepository.findById(userId);
-        if (user.isPresent()) {
-            userRepository.delete(user.get());
-            return user.get();
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
+
+        try {
+            userRepository.delete(user);
+            return user;
+        } catch (Exception e) {
+            throw new PersistenceException("Failed to delete user " + userId, e);
         }
-        return null;
     }
 
 
-    public Long tryLogin(String username, String password) {
-        Optional<UserEntity> user = this.userRepository.findByName(username);
+    public long tryLogin(String username, String password) {
+        String name = username == null ? null : username.trim();
+        if (name == null || name.isBlank()) throw new ValidationException("Username must not be blank");
+        if (password == null || password.isBlank()) throw new ValidationException("Password must not be blank");
 
-        if (user.isPresent() && user.get().getPasswordHash().equals(password)) {
-            return user.get().getId();
+        UserEntity user = userRepository.findByName(name)
+                .orElseThrow(() -> new UnauthorizedException("Invalid credentials"));
+
+        if (!user.getPasswordHash().equals(password)) {
+            throw new UnauthorizedException("Invalid credentials");
         }
-        return null;
+        return user.getId();
     }
 
-
-
-    public boolean updatePassword(Long userId, String oldPassword, String newPassword) {
-        Optional<UserEntity> user = this.userRepository.findById(userId);
-        if (user.isPresent() && user.get().getPasswordHash().equals(oldPassword)) {
-            user.get().setPasswordHash(newPassword);
-            userRepository.save(user.get());
-            return true;
+    public void updatePassword(Long userId, String oldPassword, String newPassword) {
+        if (newPassword == null || newPassword.isBlank()) {
+            throw new ValidationException("New password must not be blank");
         }
-        return false;
+
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
+
+        if (!user.getPasswordHash().equals(oldPassword)) {
+            throw new UnauthorizedException("Invalid credentials");
+        }
+
+        user.setPasswordHash(newPassword);
+        try {
+            userRepository.save(user);
+        } catch (Exception e) {
+            throw new PersistenceException("Failed to update password", e);
+        }
     }
 
     public UserEntity updateUser(Long userId, UserUpdateDTO dto) {
-        Optional<UserEntity> user = userRepository.findById(userId);
-        if(user.isPresent()) {
-            user.get().setDescription(dto.getDescription());
-            userRepository.save(user.get());
-            return user.get();
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
+
+        user.setDescription(dto.getDescription());
+
+        try {
+            return userRepository.save(user);
+        } catch (Exception e) {
+            throw new PersistenceException("Failed to update user " + userId, e);
         }
-        return null;
+    }
+    public void deleteUserWithPasswordConfirmation(Long userId, String password) {
+        if (password == null || password.isBlank()) {
+            throw new ValidationException("Password must not be blank");
+        }
+
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
+
+        if (!user.getPasswordHash().equals(password)) {
+            throw new UnauthorizedException("Invalid credentials");
+        }
+
+        try {
+            userRepository.delete(user);
+        } catch (Exception e) {
+            throw new PersistenceException("Failed to delete user " + userId, e);
+        }
     }
 
     public UserEntity updateStreakWhenAppOpen(Long userId) {
-        Optional<UserEntity> userOpt = userRepository.findById(userId);
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 
-        if (userOpt.isEmpty()) {
-            return null;
-        }
-
-        UserEntity user = userOpt.get();
 
         LocalDate today = LocalDate.now();
         LocalDate lastLogin = user.getLastLoginDate();
@@ -118,9 +157,13 @@ public class UserService {
         // lastLogin == heute → nichts tun
 
         user.setLastLoginDate(today);
-        userRepository.save(user);
+        try {
+            userRepository.save(user);
+            return user;
+        } catch (Exception e) {
+            throw new PersistenceException("Failed to update login streak for user " + userId, e);
+        }
 
-        return user;
     }
 
 }

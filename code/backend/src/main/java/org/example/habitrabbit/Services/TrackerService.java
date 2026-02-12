@@ -14,6 +14,12 @@ import org.example.habitrabbit.Strategies.TrackingStrategy;
 import org.example.habitrabbit.Strategies.WeeklyStrategy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.example.habitrabbit.Exceptions.ConflictException;
+import org.example.habitrabbit.Exceptions.ForbiddenException;
+import org.example.habitrabbit.Exceptions.NotFoundException;
+import org.example.habitrabbit.Exceptions.PersistenceException;
+import org.example.habitrabbit.Exceptions.ValidationException;
+
 
 import java.time.LocalDate;
 import java.util.*;
@@ -56,60 +62,72 @@ public boolean isHabitDone(HabitEntity habit) {
 }
 
 
-    public Optional<TrackerEntity> markHabitAsDone(Long habitId, LocalDate date) {
-        //check if habit exists
-        Optional<HabitEntity> habitOptional = habitRepository.findById(habitId);
-        if (habitOptional.isEmpty()) {
-            return Optional.empty();
-        }
-        HabitEntity habit = habitOptional.get(); //habit exists
-        //check if habit is already marked as done
-        Optional<TrackerEntity> existingTracker = trackerRepository.findByHabitAndCompletingDate(habit, date);
-        if (existingTracker.isPresent()) {
-            return Optional.empty();
+    public TrackerEntity markHabitAsDone(long habitId, long userId, LocalDate date) {
+        if (date == null) throw new ValidationException("Date must not be null");
 
+        HabitEntity habit = habitRepository.findById(habitId)
+                .orElseThrow(() -> new NotFoundException("Habit " + habitId + " not found"));
+
+        // Ownership prüfen
+        if (habit.getUser() == null || habit.getUser().getId() == null || habit.getUser().getId() != userId) {
+            throw new ForbiddenException("Not owner of habit " + habitId);
         }
+
+        // Schon done?
+        if (trackerRepository.existsByHabitAndCompletingDate(habit, date)) {
+            throw new ConflictException("Habit " + habitId + " already marked as done for " + date);
+        }
+
         TrackerEntity tracker = new TrackerEntity();
         tracker.setHabit(habit);
         tracker.setCompletingDate(date);
+        tracker.setUser(habit.getUser()); // wegen user_id NOT NULL
 
-        tracker.setUser(habit.getUser());
-        trackerRepository.save(tracker);
-
-        //save new entry in database and return
-        return Optional.of(trackerRepository.save(tracker));
+        try {
+            return trackerRepository.save(tracker); // nur EINMAL speichern
+        } catch (Exception e) {
+            throw new PersistenceException("Failed to mark habit " + habitId + " as done", e);
+        }
     }
+
     @Transactional
-    public boolean markHabitAsNotDone(Long habitId, LocalDate date) {
-        //check if habit exists
-        Optional<HabitEntity> habitOptional = habitRepository.findById(habitId);
-        if (habitOptional.isEmpty()) {
-            return false;
-        }
-        HabitEntity habit = habitOptional.get();
+    public void markHabitAsNotDone(long habitId, long userId, LocalDate date) {
+        if (date == null) throw new ValidationException("Date must not be null");
 
-        Optional<TrackerEntity> trackerToRemove = trackerRepository.findByHabitAndCompletingDate(habit, date);
+        HabitEntity habit = habitRepository.findById(habitId)
+                .orElseThrow(() -> new NotFoundException("Habit " + habitId + " not found"));
 
-        //if checked habit found --> delete
-        if (trackerToRemove.isPresent()) {
-            trackerRepository.delete(trackerToRemove.get());
-            return true;
+        if (habit.getUser() == null || habit.getUser().getId() == null || habit.getUser().getId() != userId) {
+            throw new ForbiddenException("Not owner of habit " + habitId);
         }
-        return false;
 
-    }
-    public boolean isHabitDoneOnDate(Long habitId, LocalDate date) {
-        //helpermethod for status
-        Optional<HabitEntity> habitOptional = habitRepository.findById(habitId);
-        if (habitOptional.isEmpty()) {
-            return false;
+        TrackerEntity tracker = trackerRepository.findByHabitAndCompletingDate(habit, date)
+                .orElseThrow(() -> new NotFoundException("No done-entry for habit " + habitId + " on " + date));
+
+        try {
+            trackerRepository.delete(tracker);
+        } catch (Exception e) {
+            throw new PersistenceException("Failed to undo done-entry for habit " + habitId + " on " + date, e);
         }
-        HabitEntity habit = habitOptional.get();
-        return trackerRepository.findByHabitAndCompletingDate(habit, date).isPresent();
     }
 
-    public long countAllDoneEntriesForUser(Long userId) {
-        Optional<UserEntity> user = userRepository.findById(userId);
-        return user.map(UserEntity::getTrackerCount).orElse(-1L);
+    public boolean isHabitDoneOnDate(long habitId, long userId, LocalDate date) {
+        if (date == null) throw new ValidationException("Date must not be null");
+
+        HabitEntity habit = habitRepository.findById(habitId)
+                .orElseThrow(() -> new NotFoundException("Habit " + habitId + " not found"));
+
+        if (habit.getUser() == null || habit.getUser().getId() == null || habit.getUser().getId() != userId) {
+            throw new ForbiddenException("Not owner of habit " + habitId);
+        }
+
+        return trackerRepository.existsByHabitAndCompletingDate(habit, date);
     }
+
+    public long countAllDoneEntriesForUser(long userId) {
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
+        return user.getTrackerCount();
+    }
+
 }

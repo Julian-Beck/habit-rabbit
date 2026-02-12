@@ -41,8 +41,7 @@ public class CategoryController {
     public ResponseEntity<Set<CategoryEntity>> getAllCategoriesForUser(
             @RequestHeader(HttpHeaders.COOKIE) String cookie
     ) {
-        long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId == -1L) return ResponseEntity.status(401).build();
+        long userId = CookieService.getInstance().requireUserId(cookie);
 
         Set<CategoryEntity> categories = categoryService.getAllCategoriesForUser(userId);
         return ResponseEntity.ok(categories);
@@ -60,8 +59,7 @@ public class CategoryController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @PathVariable Long categoryId
     ) {
-        long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId == -1L) return ResponseEntity.status(401).build();
+        long userId = CookieService.getInstance().requireUserId(cookie);
 
         return ResponseEntity.ok(categoryService.getByIdForOwner(categoryId, userId));
     }
@@ -80,8 +78,7 @@ public class CategoryController {
             @PathVariable long categoryId,
             @Valid @RequestBody CategoryUpdateDTO dto
     ) {
-        long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId == -1L) return ResponseEntity.status(401).build();
+        long userId = CookieService.getInstance().requireUserId(cookie);
 
         CategoryEntity updated = categoryService.update(categoryId, dto, userId);
         return ResponseEntity.ok(updated);
@@ -99,8 +96,7 @@ public class CategoryController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @Valid @RequestBody CategoryCreateDTO dto
     ) {
-        long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId == -1L) return ResponseEntity.status(401).build();
+        long userId = CookieService.getInstance().requireUserId(cookie);
 
         CategoryEntity created = categoryService.create(dto.getName(), userId);
         return ResponseEntity.status(201).body(created);
@@ -118,8 +114,7 @@ public class CategoryController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @PathVariable long categoryId
     ) {
-        long userId = CookieService.getInstance().getUserIdIfActive(cookie);
-        if (userId == -1L) return ResponseEntity.status(401).build();
+        long userId = CookieService.getInstance().requireUserId(cookie);
 
         categoryService.delete(categoryId, userId);
         return ResponseEntity.noContent().build();

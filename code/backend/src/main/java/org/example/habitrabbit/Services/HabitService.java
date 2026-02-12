@@ -5,12 +5,14 @@ import org.example.habitrabbit.Entities.CategoryEntity;
 import org.example.habitrabbit.Entities.FrequencyOfHabit;
 import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Entities.UserEntity;
+import org.example.habitrabbit.Exceptions.*;
 import org.example.habitrabbit.Repositories.CategoryRepository;
 import org.example.habitrabbit.Repositories.HabitRepository;
 import org.example.habitrabbit.Repositories.UserRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
 
 @Service
 public class HabitService {
@@ -31,73 +33,95 @@ public class HabitService {
     }
 
     public HabitEntity create(Long userId, HabitCreateDTO dto) {
+        if (userId == null || userId <= 0) throw new ValidationException("UserId must be valid");
+        if (dto == null) throw new ValidationException("Request body must not be null");
+
         String name = dto.getName() == null ? null : dto.getName().trim();
         if (name == null || name.isBlank()) {
-            throw new RuntimeException("Name must not be blank");
+            throw new ValidationException("Name must not be blank");
         }
-        // optional: uniqueness pro User
+
         if (habitRepository.existsByNameAndUser_Id(name, userId)) {
-            throw new RuntimeException("Habit name already exists");
+            throw new ConflictException("Habit name already exists");
         }
-        // category muss existieren + dem user gehoeren
-        CategoryEntity category = categoryRepository.findById(dto.getCategoryId())
-                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(dto.getCategoryId())));
-        if (category.getUser() == null || !Objects.equals(category.getUser().getId(), userId)) {
-            throw new RuntimeException("Forbidden");
+
+        Long categoryId = dto.getCategoryId();
+        if (categoryId == null || categoryId <= 0) {
+            throw new ValidationException("CategoryId must be valid");
         }
+
+        CategoryEntity category = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new NotFoundException("Category " + categoryId + " not found"));
+
+        if (category.getUser() == null || category.getUser().getId() == null || !Objects.equals(category.getUser().getId(), userId)) {
+            throw new ForbiddenException("Not owner of category " + categoryId);
+        }
+
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
+
         HabitEntity habit = new HabitEntity();
-        UserEntity user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User %d not found".formatted(userId)));
         habit.setUser(user);
         habit.setName(name);
         habit.setCategory(category);
+
         FrequencyOfHabit freq = dto.getFrequency() != null ? dto.getFrequency() : FrequencyOfHabit.DAILY;
         habit.setFrequency(freq);
-        return habitRepository.save(habit);
+
+        try {
+            return habitRepository.save(habit);
+        } catch (Exception e) {
+            throw new PersistenceException("Failed to create habit", e);
+        }
     }
 
     public HabitEntity getByIdForOwner(Long habitId, Long userId) {
+        if (habitId == null || habitId <= 0) throw new ValidationException("HabitId must be valid");
+        if (userId == null || userId <= 0) throw new ValidationException("UserId must be valid");
+
         return habitRepository.findByIdAndUser_Id(habitId, userId)
-                .orElseThrow(() -> new RuntimeException("Habit %d not found".formatted(habitId)));
+                .orElseThrow(() -> new NotFoundException("Habit " + habitId + " not found"));
     }
 
     public List<HabitEntity> getAllForUser(Long userId) {
+        if (userId == null || userId <= 0) throw new ValidationException("UserId must be valid");
+
         List<HabitEntity> habits = habitRepository.findAllByUser_Id(userId);
 
-        // dein doneForToday berechnen
         for (HabitEntity h : habits) {
             h.setDoneForToday(trackerService.isHabitDone(h));
         }
+
         return habits;
     }
 
     public void delete(Long habitId, Long userId) {
-        HabitEntity habit = habitRepository.findByIdAndUser_Id(habitId, userId)
-                .orElseThrow(() -> new RuntimeException("Habit %d not found".formatted(habitId)));
+        HabitEntity habit = getByIdForOwner(habitId, userId);
 
-        habitRepository.delete(habit);
+        try {
+            habitRepository.delete(habit);
+        } catch (Exception e) {
+            throw new PersistenceException("Failed to delete habit " + habitId, e);
+        }
     }
 
     public List<HabitEntity> getAllForUserByCategory(Long userId, Long categoryId) {
+        if (userId == null || userId <= 0) throw new ValidationException("UserId must be valid");
+        if (categoryId == null || categoryId <= 0) throw new ValidationException("CategoryId must be valid");
 
-        // 1) category muss existieren
         CategoryEntity category = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
+                .orElseThrow(() -> new NotFoundException("Category " + categoryId + " not found"));
 
-        // 2) category muss dem user gehoeren
-        if (category.getUser() == null || !Objects.equals(category.getUser().getId(), userId)) {
-            throw new RuntimeException("Forbidden");
+        if (category.getUser() == null || category.getUser().getId() == null || !Objects.equals(category.getUser().getId(), userId)) {
+            throw new ForbiddenException("Not owner of category " + categoryId);
         }
 
-        // 3) habits nach user + category holen
         List<HabitEntity> habits = habitRepository.findAllByUser_IdAndCategory_Id(userId, categoryId);
 
-        // 4) doneForToday berechnen
         for (HabitEntity h : habits) {
             h.setDoneForToday(trackerService.isHabitDone(h));
         }
 
         return habits;
     }
-
 }
-

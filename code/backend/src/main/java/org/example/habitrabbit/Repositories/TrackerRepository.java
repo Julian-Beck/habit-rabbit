@@ -19,14 +19,6 @@ import java.util.Optional;
 public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
 
     /**
-     * Retrieves a specific tracking entry by its unique ID.
-     *
-     * @param trackerId the ID of the tracker record
-     * @return an Optional containing the record if found
-     */
-    Optional<TrackerEntity> findById(Long trackerId);
-
-    /**
      * Finds a completion record for a specific habit on a specific date.
      * Primarily used to check if the task is already "done" for today.
      *
@@ -34,7 +26,15 @@ public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
      * @param completingDate the specific date of completion
      * @return an Optional containing the record if the habit was completed on that date
      */
-    Optional<TrackerEntity> findByHabitAndCompletingDate(HabitEntity habit, LocalDate completingDate);
+    Optional<TrackerEntity> findByHabitAndCompletingDate(
+            HabitEntity habit,
+            LocalDate completingDate
+    );
+
+    boolean existsByHabitAndCompletingDate(
+            HabitEntity habit,
+            LocalDate completingDate
+    );
 
     /**
      * Counts how many times a habit has been completed after a specific date.
@@ -44,7 +44,10 @@ public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
      * @param completingDate the threshold date (e.g. start of the week)
      * @return the total number of completions since the given date
      */
-    long countByHabitAndCompletingDateAfter(HabitEntity habit, LocalDate completingDate);
+    long countByHabitAndCompletingDateAfter(
+            HabitEntity habit,
+            LocalDate completingDate
+    );
 
     /**
      * Checks if any completion record exists for the given habit.

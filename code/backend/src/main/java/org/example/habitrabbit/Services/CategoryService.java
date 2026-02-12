@@ -2,12 +2,12 @@ package org.example.habitrabbit.Services;
 
 import org.example.habitrabbit.DTOs.CategoryUpdateDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
+import org.example.habitrabbit.Exceptions.*;
 import org.example.habitrabbit.Repositories.CategoryRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -19,30 +19,45 @@ public class CategoryService {
     public CategoryService(CategoryRepository categoryRepository) {
         this.categoryRepository = categoryRepository;
     }
-    public Optional<CategoryEntity> findCategoryById(long id) {
-        return categoryRepository.findById(id);
-    }
-    public Optional<CategoryEntity> findCategoryByName(String name) {
-        return categoryRepository.findByName(name);
-    }
-    public CategoryEntity update(Long categoryId, CategoryUpdateDTO dto, Long userId) {
-        CategoryEntity entity = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
 
-        if (entity.getUser() == null || !Objects.equals(entity.getUser().getId(), userId)) {
-            throw new RuntimeException("Forbidden");
+    // Optional-Getter sind ok, aber nur wenn du sie intern nutzt.
+    // Für Controller/Business-Flow lieber getByIdForOwner / NotFound werfen.
+    public CategoryEntity getById(long id) {
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Category " + id + " not found"));
+    }
+
+    public CategoryEntity getByIdForOwner(long categoryId, long userId) {
+        CategoryEntity entity = getById(categoryId);
+
+        if (entity.getUser() == null || entity.getUser().getId() == null || !Objects.equals(entity.getUser().getId(), userId)) {
+            throw new ForbiddenException("Not owner of category " + categoryId);
         }
-        if (dto.getName() == null || dto.getName().isBlank()) {
-            throw new RuntimeException("Name must not be blank");
+
+        return entity;
+    }
+
+    public CategoryEntity update(long categoryId, CategoryUpdateDTO dto, long userId) {
+        CategoryEntity entity = getByIdForOwner(categoryId, userId);
+
+        String trimmed = dto == null ? null : (dto.getName() == null ? null : dto.getName().trim());
+        if (trimmed == null || trimmed.isBlank()) {
+            throw new ValidationException("Name must not be blank");
         }
-        entity.setName(dto.getName().trim());
-        return categoryRepository.save(entity);
+
+        entity.setName(trimmed);
+
+        try {
+            return categoryRepository.save(entity);
+        } catch (Exception e) {
+            throw new PersistenceException("Failed to update category " + categoryId, e);
+        }
     }
 
     public Set<CategoryEntity> getAllCategoriesForUser(long userId) {
-        List<CategoryEntity> category = categoryRepository.findAllByUser_Id(userId);
+        List<CategoryEntity> categories = categoryRepository.findAllByUser_Id(userId);
 
-        return category.stream()
+        return categories.stream()
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
     }
@@ -50,36 +65,29 @@ public class CategoryService {
     public CategoryEntity create(String name, long userId) {
         String trimmed = name == null ? null : name.trim();
         if (trimmed == null || trimmed.isBlank()) {
-            throw new RuntimeException("Name must not be blank");
+            throw new ValidationException("Name must not be blank");
         }
 
         if (categoryRepository.existsByNameAndUser_Id(trimmed, userId)) {
-            throw new RuntimeException("Category name already exists");
+            throw new ConflictException("Category name already exists");
         }
 
         CategoryEntity category = new CategoryEntity(trimmed, userId);
-        return categoryRepository.save(category);
+
+        try {
+            return categoryRepository.save(category);
+        } catch (Exception e) {
+            throw new PersistenceException("Failed to create category", e);
+        }
     }
 
     public void delete(long categoryId, long userId) {
-        CategoryEntity entity = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
+        CategoryEntity entity = getByIdForOwner(categoryId, userId);
 
-        if (entity.getUser() == null || !Objects.equals(entity.getUser().getId(), userId)) {
-            throw new RuntimeException("Forbidden");
+        try {
+            categoryRepository.delete(entity);
+        } catch (Exception e) {
+            throw new PersistenceException("Failed to delete category " + categoryId, e);
         }
-
-        categoryRepository.delete(entity);
-    }
-
-    public CategoryEntity getByIdForOwner(Long categoryId, Long userId) {
-        CategoryEntity entity = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
-
-        if (entity.getUser() == null || !Objects.equals(entity.getUser().getId(), userId)) {
-            throw new RuntimeException("Forbidden");
-        }
-
-        return entity;
     }
 }

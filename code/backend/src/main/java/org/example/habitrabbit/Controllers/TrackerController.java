@@ -38,20 +38,16 @@ public class TrackerController {
      * or a not found message (404)
      */
     @PostMapping("/done/{habitId}")
-    public ResponseEntity<String> markHabitAsDoneForToday(@PathVariable long habitId) {
-        LocalDate today = LocalDate.now();
-
-        Optional<TrackerEntity> tracker = trackerService.markHabitAsDone(habitId, today);
-
-        if (tracker.isPresent()) {
-            return new ResponseEntity<>("Habit " + tracker.get().getHabit().getName()+ " marked as done for today", HttpStatus.CREATED);
-        } else {
-            if (trackerService.isHabitDoneOnDate(habitId, today)) {
-                return new ResponseEntity<>("Habit with ID " + habitId + "is already marked as done.", HttpStatus.CONFLICT);
-            }
-            return new ResponseEntity<>("Habit with ID " + habitId + " not found",HttpStatus.NOT_FOUND);
-        }
+    public ResponseEntity<String> markHabitAsDoneForToday(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @PathVariable long habitId
+    ) {
+        long userId = CookieService.getInstance().requireUserId(cookie);
+        TrackerEntity tracker = trackerService.markHabitAsDone(habitId, userId, LocalDate.now());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body("Habit " + tracker.getHabit().getName() + " marked as done for today");
     }
+
 
     /**
      * Reverts the completion status of a habit for the current date.
@@ -61,17 +57,15 @@ public class TrackerController {
      * or 404 Not Found if no completion entry existed
      */
     @PostMapping("/undo/{habitId}")
-    public ResponseEntity<String> markHabitAsNotDoneForToday(@PathVariable long habitId) {
-        LocalDate today = LocalDate.now();
-
-        boolean deleted = trackerService.markHabitAsNotDone(habitId, today);
-
-        if (deleted) {
-            return new ResponseEntity<>("Habit with ID "+ habitId + " is now not marked anymore", HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>("Habit with ID " + habitId + " does not exist", HttpStatus.NOT_FOUND);
-        }
+    public ResponseEntity<String> markHabitAsNotDoneForToday(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @PathVariable long habitId
+    ) {
+        long userId = CookieService.getInstance().requireUserId(cookie);
+        trackerService.markHabitAsNotDone(habitId, userId, LocalDate.now()); // void, wirft Exceptions
+        return ResponseEntity.ok("Habit with ID " + habitId + " is now not marked anymore");
     }
+
 
     /**
      * Retrieves the total number of completed habits for the authenticated user.
@@ -83,16 +77,13 @@ public class TrackerController {
      */
     @GetMapping("/done/count")
     public ResponseEntity<Long> getTotalDoneCount(
-            @RequestHeader(value = HttpHeaders.COOKIE, required = false) String cookieHeader
+            @RequestHeader(HttpHeaders.COOKIE) String cookieHeader
     ) {
-        if (cookieHeader == null) return ResponseEntity.badRequest().build();
-
-        Long userId = CookieService.getInstance().getUserIdIfActive(cookieHeader);
-        if (userId == -1L) return ResponseEntity.status(401).build();
-
-        long total = trackerService.countAllDoneEntriesForUser(userId);
+        long userId = CookieService.getInstance().requireUserId(cookieHeader);
+        long total = trackerService.countAllDoneEntriesForUser(userId); // wirft NotFound falls user weg
         return ResponseEntity.ok(total);
     }
+
 
     /**
      * Checks if a specific habit is already marked as completed for today.
@@ -101,9 +92,13 @@ public class TrackerController {
      * @return true if completed today, false otherwise
      */
     @GetMapping("/done/{habitId}")
-    public ResponseEntity<Boolean> getDoneForToday(@PathVariable long habitId) {
-        LocalDate today = LocalDate.now();
-        boolean isDoneToday = trackerService.isHabitDoneOnDate(habitId, today);
+    public ResponseEntity<Boolean> getDoneForToday(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @PathVariable long habitId
+    ) {
+        long userId = CookieService.getInstance().requireUserId(cookie);
+        boolean isDoneToday = trackerService.isHabitDoneOnDate(habitId, userId, LocalDate.now());
         return ResponseEntity.ok(isDoneToday);
     }
+
 }

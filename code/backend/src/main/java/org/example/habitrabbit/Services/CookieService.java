@@ -31,9 +31,10 @@ public class CookieService {
         return activeCookies.remove(cookieValue)!=null;
     }
 
-    public Long getUserIdIfActive(String cookie) {
-        String c = getCookieValue(cookie, "habitrabbit");
-        return activeCookies.getOrDefault(c, -1L);
+    public Long getUserIdIfActive(String cookieHeader) {
+        String c = getCookieValue(cookieHeader, "habitrabbit");
+        if (c == null) return null;
+        return activeCookies.get(c); // null wenn nicht aktiv
     }
 
     public long requireUserId(String cookieHeader) {
