@@ -1,7 +1,13 @@
 package org.example.habitrabbit.Controllers;
+import jakarta.validation.ConstraintViolationException;
+import org.example.habitrabbit.Exceptions.*;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Global exception handler for the REST API.
@@ -11,31 +17,50 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class RestExceptionHandler {
 
-    /**
-     * Handles RuntimeExceptions and translates them into meaningful HTTP responses.
-     * It performs a string-based analysis of the error message to determine
-     * the most suitable status code (400, 403, 404, 409, or 500).
-     *
-     * @param ex the caught RuntimeException
-     * @return a ResponseEntity containing the error message and the corresponding HTTP status
-     */
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<String> handleRuntime(RuntimeException ex) {
-        String msg = ex.getMessage();
-        msg = (msg == null) ? "" : msg.trim();
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiError> handleMethodArgNotValid(MethodArgumentNotValidException ex) {
+        Map<String, String> fields = new HashMap<>();
+        ex.getBindingResult().getFieldErrors()
+                .forEach(err -> fields.put(err.getField(), err.getDefaultMessage()));
+        return ResponseEntity.badRequest()
+                .body(new ApiError("VALIDATION_ERROR", "Ungültige Eingabe.", fields));
+    }
 
-        // Check for specific access denial
-        if (msg.equalsIgnoreCase("Forbidden")) return ResponseEntity.status(403).body(msg);
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ApiError> handleConstraint(ConstraintViolationException ex) {
+        Map<String, String> fields = new HashMap<>();
+        ex.getConstraintViolations().forEach(v -> fields.put(v.getPropertyPath().toString(), v.getMessage()));
+        return ResponseEntity.badRequest()
+                .body(new ApiError("VALIDATION_ERROR", "Ungültige Eingabe.", fields));
+    }
 
-        String m = msg.toLowerCase();
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ApiError> handleUnauthorized(UnauthorizedException e) {
+        return ResponseEntity.status(401).body(ApiError.simple("UNAUTHORIZED", e.getMessage()));
+    }
 
-        // Map common error phrases to HTTP status codes
-        if (m.contains("not found")) return ResponseEntity.status(404).body(msg);
-        if (m.contains("already exists")) return ResponseEntity.status(409).body(msg);
-        if (m.contains("must not be blank")) return ResponseEntity.status(400).body(msg);
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ApiError> handleForbidden(ForbiddenException e) {
+        return ResponseEntity.status(403).body(ApiError.simple("FORBIDDEN", e.getMessage()));
+    }
 
-        // Fallback for unhandled internal server errors
-        return ResponseEntity.status(500).body(msg);
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ApiError> handleNotFound(NotFoundException e) {
+        return ResponseEntity.status(404).body(ApiError.simple("NOT_FOUND", e.getMessage()));
+    }
 
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ApiError> handleConflict(ConflictException e) {
+        return ResponseEntity.status(409).body(ApiError.simple("CONFLICT", e.getMessage()));
+    }
+
+    @ExceptionHandler(PersistenceException.class)
+    public ResponseEntity<ApiError> handlePersistence(PersistenceException e) {
+        return ResponseEntity.status(500).body(ApiError.simple("PERSISTENCE_ERROR", "Technischer Fehler."));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiError> handleOther(Exception e) {
+        return ResponseEntity.status(500).body(ApiError.simple("INTERNAL_ERROR", "Unerwarteter Fehler."));
     }
 }

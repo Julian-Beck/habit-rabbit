@@ -6,6 +6,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import org.example.habitrabbit.Exceptions.UnauthorizedException;
+
 
 public class CookieService {
     private static CookieService instance;
@@ -32,6 +34,14 @@ public class CookieService {
     public Long getUserIdIfActive(String cookie) {
         String c = getCookieValue(cookie, "habitrabbit");
         return activeCookies.getOrDefault(c, -1L);
+    }
+
+    public long requireUserId(String cookieHeader) {
+        Long userId = getUserIdIfActive(cookieHeader);
+        if (userId == null || userId <= 0) {
+            throw new UnauthorizedException("Session invalid or missing.");
+        }
+        return userId;
     }
 
     public String getCookieConfiguration(String cookie, String path, boolean httpOnly) {
