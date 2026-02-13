@@ -1,160 +1,90 @@
-<div align="center">
+# 🐰 HabitRabbit - Gamified Habit Tracker
 
-# :rocket: Project Name
+HabitRabbit ist eine Fullstack-Webanwendung, die Benutzern hilft, gesunde Gewohnheiten aufzubauen und beizubehalten. Durch den Einsatz von Gamification-Elementen werden Fortschritte belohnt, indem neue "Rabbits" freigeschaltet werden, während Streaks die tägliche Disziplin fördern.
 
-![Project logo](path/to/logo.png)
 
-"One-liner description. Funny or serious, your choice."
 
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Downloads](https://img.shields.io/github/downloads/your-username/your-repo/total.svg)](https://github.com/your-username/your-repo)
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+---
 
-![DemoGif](path/to/demo.gif)
+## 🚀 Features
 
-</div>
+* **Gewohnheitsmanagement:** Erstellen, Kategorisieren und Verwalten von täglichen oder wöchentlichen Habits.
+* **Gamification:** Ein Level-System, das basierend auf der Anzahl der erledigten Habits verschiedene Hasen-Belohnungen freischaltet.
+* **Streak-System:** Visualisierung der täglichen Login-Kontinuität ("Hot Streaks").
+* **Kategorisierung:** Organisation von Habits in benutzerdefinierten Kategorien für bessere Übersicht.
 
-## :books: Table of Contents
+---
 
-1. [Introduction](#-introduction)
-2. [Features](#-features)
-3. [Dependencies](#-dependencies)
-4. [Installation](#-installation)
-5. [Building](#-building)
-6. [Usage](#-usage)
-7. [Contributing](#-contributing)
-8. [Roadmap](#-roadmap)
-9. [Wiki](#-wiki)
-10. [FAQ](#-faq)
-11. [Credits](#-credits)
-12. [Donate](#-donate)
-13. [License](#-license)
+## 🛠 Technische Architektur
 
-## :wave: Introduction
+Das Projekt folgt einer sauberen Trennung von Frontend und Backend (Decoupled Architecture).
 
-More detailed description of the project. Maybe include its history, motivation, etc.
+### Backend (Spring Boot)
+* **Framework:** Spring Boot 3.x
+* **Datenbank:** JPA
+* **Architektur:** Layered Architecture (Controller -> Service -> Repository -> Entity) mit DTO-Mapping.
+* **Design Patterns:** Einsatz des **Strategy Patterns** für flexible Habit-Frequenz-Logik.
 
-## :art: Features
 
-- Feature 1
-- Feature 2
-- Feature 3
-- A joke feature, maybe? :smile:
 
-## :package: Dependencies
+### Frontend (React)
+* **Library:** React 18
+* **Routing:** React Router 6
+* **State Management:** Hooks (`useState`, `useEffect`, `useMemo`, `useCallback`) und Custom Hooks für die Gamification-Logik.
+* **Styling:** Modularer CSS-Ansatz.
 
-- Dependency 1
-- Dependency 2
+---
 
-## :floppy_disk: Installation
+## 📦 Installation & Setup
 
-### :penguin: Linux
+### Voraussetzungen
+* Java 17 oder höher
+* Node.js & npm
+* Maven
 
-```bash
-# Your installation steps for Linux
-```
+### Backend starten
+1. Navigiere in den Ordner `backend`.
+2. Erstelle eine `application.properties` (falls nicht vorhanden).
+3. Starte die Anwendung:
+   ```bash
+   mvn spring-boot:run
 
-### :snail: Windows
+### Frontend starten
+1. Navigiere in den Ordner `frontend`.
+2. Installiere die Abhängigkeiten
+   ```
+   npm install
+   
+3. Erstelle eine `.env` Datei mit der Backend-URL:
+    ```
+    REACT_APP_BACKEND_URL=http://localhost:8080
+   
+4. Starte den Development-Server:
+    ```
+    npm start
 
-```powershell
-# Your installation steps for Windows
-```
+---
 
-### :apple: macOS
+## 📝 Dokumentation
 
-```zsh
-# Your installation steps for macOS
-```
+Das Projekt ist umfassend dokumentiert:
 
-## :hammer_and_wrench: Building
+- **Backend:** Javadoc für alle Klassen.
+- **Frontend:** JSDoc für alle React-Komponenten.
+- **API:** SpringDoc mittels Swagger-UI - REST-konforme Endpunkte für User, Habits und Tracking.
+    ```
+    http://localhost:8080/swagger-ui/index.html
+- **[Projektdokumentation](docs/00-table-of-contents.md)**
 
-### :penguin: Linux
+---
 
-```bash
-# Your build steps for Linux
-```
+## 👥 Mitwirkende
 
-### :snail: Windows
+- Jana Heinrich
+- Julian Beck
+- Ronaldo Da Ros
+- Harshenee Ganapandithan
+- Emma Guinaudeau
 
-```powershell
-# Your build steps for Windows
-```
-
-### :apple: macOS
-
-```zsh
-# Your build steps for macOS
-```
-
-## :rocket: Usage
-
-```bash
-# How to use the project, examples
-```
-
-## :handshake: Contributing
-
-Want to contribute? Awesome! :tada:
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to get started.
-
-### :file_folder: Project Structure
-
-```text
-my_project/                            # Root directory
-├── src/                               # Source code
-│   ├── main.py                        # Main application script
-│   └── utils/                         # Utility modules
-│       └── helper.py                  
-├── tests/                             # Test cases
-│   ├── unit_tests.py                 
-│   └── integration_tests.py           
-├── config/                            # Configuration files
-│   └── config.json                    
-├── data/                              # Data files (if applicable)
-│   └── sample_data.csv                
-├── docs/                              # Documentation
-│   ├── README.md                     
-│   └── CHANGELOG.md                   
-├── scripts/                           # Build or utility scripts
-│   └── setup.sh                       
-├── .gitignore                         # Files to ignore in git
-├── setup.py                           # Setup script for pip package
-├── requirements.txt                   # Required packages list
-└── README.md                          # Project description
-```
-
-Contributors:
-
-## :world_map: Roadmap
-
-See our [ROADMAP.md](ROADMAP.md) for the future plans for this project.
-
-## :book: Wiki
-
-Check out our [Wiki](your-wiki-link) for more in-depth details about this project.
-
-## :question: FAQ
-
-- **Question 1**
-  - Answer 1
-- **Question 2**
-  - Answer 2
-
-## :clap: Credits
-
-- Name 1
-- Name 2
-
-## :gift_heart: Donate
-
-If you found this project helpful, consider buying me a coffee (or tea):
-
-[![Donate](your-donate-link-here)](your-donate-link-here)
-
-## :scroll: License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-Made with :heart: and maybe some :tea: by [Your Name](your-profile-link).
+---
 
