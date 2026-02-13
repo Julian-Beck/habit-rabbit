@@ -14,6 +14,8 @@ import org.example.habitrabbit.Repositories.TrackerRepository;
 import org.example.habitrabbit.Repositories.UserRepository;
 import org.example.habitrabbit.Strategies.DailyStrategy;
 import org.example.habitrabbit.Strategies.WeeklyStrategy;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +39,8 @@ import java.util.Objects;
  */
 @Service
 public class TrackerService {
+
+    private static final Logger log = LoggerFactory.getLogger(TrackerService.class);
 
     private final TrackerRepository trackerRepository;
     private final HabitRepository habitRepository;
@@ -92,6 +96,7 @@ public class TrackerService {
      * <p>Business rules:</p>
      * <ul>
      *   <li>{@code userId} must be valid ({@code > 0}).</li>
+     *   <li>{@code habitId} must be valid ({@code > 0}).</li>
      *   <li>{@code date} must not be {@code null}.</li>
      *   <li>The habit must exist.</li>
      *   <li>The habit must belong to the requesting user.</li>
@@ -102,7 +107,7 @@ public class TrackerService {
      * @param userId  the authenticated user's id
      * @param date    the date to mark as done
      * @return the created {@link TrackerEntity} entry
-     * @throws ValidationException  if {@code userId} is invalid or {@code date} is {@code null}
+     * @throws ValidationException  if {@code userId} / {@code habitId} is invalid or {@code date} is {@code null}
      * @throws NotFoundException    if the habit does not exist
      * @throws ForbiddenException   if the habit is not owned by the user
      * @throws ConflictException    if the habit is already marked as done for the given date
@@ -112,9 +117,14 @@ public class TrackerService {
         if (userId <= 0) {
             throw new ValidationException("UserId must be valid");
         }
+        if (habitId <= 0) {
+            throw new ValidationException("HabitId must be valid");
+        }
         if (date == null) {
             throw new ValidationException("Date must not be null");
         }
+
+        log.info("Mark habit done habitId={} userId={} date={}", habitId, userId, date);
 
         HabitEntity habit = habitRepository.findById(habitId)
                 .orElseThrow(() -> new NotFoundException("Habit " + habitId + " not found"));
@@ -122,6 +132,7 @@ public class TrackerService {
         if (habit.getUser() == null ||
                 habit.getUser().getId() == null ||
                 !Objects.equals(habit.getUser().getId(), userId)) {
+            log.warn("Forbidden habit access habitId={} userId={}", habitId, userId);
             throw new ForbiddenException("Not owner of habit " + habitId);
         }
 
@@ -135,8 +146,11 @@ public class TrackerService {
         tracker.setUser(habit.getUser());
 
         try {
-            return trackerRepository.save(tracker);
+            TrackerEntity saved = trackerRepository.save(tracker);
+            log.info("Marked habit done habitId={} userId={} -> trackerId={}", habitId, userId, saved.getId());
+            return saved;
         } catch (Exception e) {
+            log.error("Failed to mark habit done habitId={} userId={} date={}", habitId, userId, date, e);
             throw new PersistenceException("Failed to mark habit " + habitId + " as done", e);
         }
     }
@@ -147,6 +161,7 @@ public class TrackerService {
      * <p>Business rules:</p>
      * <ul>
      *   <li>{@code userId} must be valid ({@code > 0}).</li>
+     *   <li>{@code habitId} must be valid ({@code > 0}).</li>
      *   <li>{@code date} must not be {@code null}.</li>
      *   <li>The habit must exist and belong to the requesting user.</li>
      *   <li>A tracker entry must exist for the given date.</li>
@@ -155,7 +170,7 @@ public class TrackerService {
      * @param habitId the habit id
      * @param userId  the authenticated user's id
      * @param date    the date to undo
-     * @throws ValidationException  if {@code userId} is invalid or {@code date} is {@code null}
+     * @throws ValidationException  if {@code userId} / {@code habitId} is invalid or {@code date} is {@code null}
      * @throws NotFoundException    if the habit does not exist or no done-entry exists for the date
      * @throws ForbiddenException   if the habit is not owned by the user
      * @throws PersistenceException if deletion fails
@@ -165,9 +180,14 @@ public class TrackerService {
         if (userId <= 0) {
             throw new ValidationException("UserId must be valid");
         }
+        if (habitId <= 0) {
+            throw new ValidationException("HabitId must be valid");
+        }
         if (date == null) {
             throw new ValidationException("Date must not be null");
         }
+
+        log.info("Undo habit done habitId={} userId={} date={}", habitId, userId, date);
 
         HabitEntity habit = habitRepository.findById(habitId)
                 .orElseThrow(() -> new NotFoundException("Habit " + habitId + " not found"));
@@ -175,6 +195,7 @@ public class TrackerService {
         if (habit.getUser() == null ||
                 habit.getUser().getId() == null ||
                 !Objects.equals(habit.getUser().getId(), userId)) {
+            log.warn("Forbidden habit access habitId={} userId={}", habitId, userId);
             throw new ForbiddenException("Not owner of habit " + habitId);
         }
 
@@ -184,7 +205,9 @@ public class TrackerService {
 
         try {
             trackerRepository.delete(tracker);
+            log.info("Undone habit done habitId={} userId={} -> ok", habitId, userId);
         } catch (Exception e) {
+            log.error("Failed to undo done-entry habitId={} userId={} date={}", habitId, userId, date, e);
             throw new PersistenceException("Failed to undo done-entry for habit " + habitId + " on " + date, e);
         }
     }
@@ -196,13 +219,16 @@ public class TrackerService {
      * @param userId  the authenticated user's id
      * @param date    the date to check
      * @return {@code true} if a done-entry exists for the given date, otherwise {@code false}
-     * @throws ValidationException if {@code userId} is invalid or {@code date} is {@code null}
+     * @throws ValidationException if {@code userId} / {@code habitId} is invalid or {@code date} is {@code null}
      * @throws NotFoundException   if the habit does not exist
      * @throws ForbiddenException  if the habit is not owned by the user
      */
     public boolean isHabitDoneOnDate(long habitId, long userId, LocalDate date) {
         if (userId <= 0) {
             throw new ValidationException("UserId must be valid");
+        }
+        if (habitId <= 0) {
+            throw new ValidationException("HabitId must be valid");
         }
         if (date == null) {
             throw new ValidationException("Date must not be null");
@@ -235,10 +261,13 @@ public class TrackerService {
             throw new ValidationException("UserId must be valid");
         }
 
+        log.debug("Count done entries userId={}", userId);
+
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 
         return user.getTrackerCount();
     }
 }
+
 

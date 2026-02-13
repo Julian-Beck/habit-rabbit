@@ -1,12 +1,16 @@
 package org.example.habitrabbit.Controllers;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import org.example.habitrabbit.DTOs.HabitCreateDTO;
 import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Services.CookieService;
 import org.example.habitrabbit.Services.HabitService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.example.habitrabbit.Exceptions.*;
 
@@ -22,7 +26,10 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/habit")
+@Validated
 public class HabitController {
+
+    private static final Logger log = LoggerFactory.getLogger(HabitController.class);
 
     private final HabitService habitService;
 
@@ -54,7 +61,10 @@ public class HabitController {
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
+        log.info("POST /api/habit/create userId={}", userId);
         HabitEntity created = habitService.create(userId, dto);
+        log.info("POST /api/habit/create userId={} -> created habitId={}", userId, created.getId());
+
         return ResponseEntity.status(201).body(created);
     }
 
@@ -72,11 +82,15 @@ public class HabitController {
     @GetMapping("/{habitId}")
     public ResponseEntity<HabitEntity> getById(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
-            @PathVariable Long habitId
+            @PathVariable @Min(1) Long habitId
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
-        return ResponseEntity.ok(habitService.getByIdForOwner(habitId, userId));
+        log.info("GET /api/habit/{} userId={}", habitId, userId);
+        HabitEntity habit = habitService.getByIdForOwner(habitId, userId);
+        log.info("GET /api/habit/{} userId={} -> ok", habitId, userId);
+
+        return ResponseEntity.ok(habit);
     }
 
     /**
@@ -96,7 +110,11 @@ public class HabitController {
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
-        return ResponseEntity.ok(habitService.getAllForUser(userId));
+        log.info("GET /api/habit/all userId={}", userId);
+        List<HabitEntity> habits = habitService.getAllForUser(userId);
+        log.info("GET /api/habit/all userId={} -> {} habits", userId, (habits == null ? 0 : habits.size()));
+
+        return ResponseEntity.ok(habits);
     }
 
     /**
@@ -113,11 +131,15 @@ public class HabitController {
     @GetMapping("/all/by-category/{categoryId}")
     public ResponseEntity<List<HabitEntity>> getAllByCategory(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
-            @PathVariable Long categoryId
+            @PathVariable @Min(1) Long categoryId
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
-        return ResponseEntity.ok(habitService.getAllForUserByCategory(userId, categoryId));
+        log.info("GET /api/habit/all/by-category/{} userId={}", categoryId, userId);
+        List<HabitEntity> habits = habitService.getAllForUserByCategory(userId, categoryId);
+        log.info("GET /api/habit/all/by-category/{} userId={} -> {} habits", categoryId, userId, (habits == null ? 0 : habits.size()));
+
+        return ResponseEntity.ok(habits);
     }
 
     /**
@@ -134,11 +156,14 @@ public class HabitController {
     @DeleteMapping("/{habitId}")
     public ResponseEntity<Void> delete(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
-            @PathVariable Long habitId
+            @PathVariable @Min(1) Long habitId
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
+        log.info("DELETE /api/habit/{} userId={}", habitId, userId);
         habitService.delete(habitId, userId);
+        log.info("DELETE /api/habit/{} userId={} -> deleted", habitId, userId);
+
         return ResponseEntity.noContent().build();
     }
 }

@@ -1,11 +1,15 @@
 package org.example.habitrabbit.Controllers;
 
+import jakarta.validation.constraints.Min;
 import org.example.habitrabbit.Entities.TrackerEntity;
 import org.example.habitrabbit.Services.CookieService;
 import org.example.habitrabbit.Services.TrackerService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -21,7 +25,10 @@ import java.time.LocalDate;
  */
 @RestController
 @RequestMapping("/api/tracker")
+@Validated
 public class TrackerController {
+
+    private static final Logger log = LoggerFactory.getLogger(TrackerController.class);
 
     private final TrackerService trackerService;
 
@@ -48,11 +55,13 @@ public class TrackerController {
     @PostMapping("/done/{habitId}")
     public ResponseEntity<String> markHabitAsDoneForToday(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
-            @PathVariable long habitId
+            @PathVariable @Min(1) long habitId
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
+        log.info("POST /api/tracker/done/{} userId={}", habitId, userId);
         TrackerEntity tracker = trackerService.markHabitAsDone(habitId, userId, LocalDate.now());
+        log.info("POST /api/tracker/done/{} userId={} -> created trackerId={}", habitId, userId, tracker.getId());
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body("Habit " + tracker.getHabit().getName() + " marked as done for today");
@@ -72,11 +81,13 @@ public class TrackerController {
     @PostMapping("/undo/{habitId}")
     public ResponseEntity<String> markHabitAsNotDoneForToday(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
-            @PathVariable long habitId
+            @PathVariable @Min(1) long habitId
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
+        log.info("POST /api/tracker/undo/{} userId={}", habitId, userId);
         trackerService.markHabitAsNotDone(habitId, userId, LocalDate.now());
+        log.info("POST /api/tracker/undo/{} userId={} -> ok", habitId, userId);
 
         return ResponseEntity.ok("Habit " + habitId + " is now not marked anymore");
     }
@@ -95,7 +106,9 @@ public class TrackerController {
     ) {
         long userId = CookieService.getInstance().requireUserId(cookieHeader);
 
+        log.info("GET /api/tracker/done/count userId={}", userId);
         long total = trackerService.countAllDoneEntriesForUser(userId);
+        log.info("GET /api/tracker/done/count userId={} -> {}", userId, total);
 
         return ResponseEntity.ok(total);
     }
@@ -113,11 +126,13 @@ public class TrackerController {
     @GetMapping("/done/{habitId}")
     public ResponseEntity<Boolean> getDoneForToday(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
-            @PathVariable long habitId
+            @PathVariable @Min(1) long habitId
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
+        log.info("GET /api/tracker/done/{} userId={}", habitId, userId);
         boolean isDoneToday = trackerService.isHabitDoneOnDate(habitId, userId, LocalDate.now());
+        log.info("GET /api/tracker/done/{} userId={} -> {}", habitId, userId, isDoneToday);
 
         return ResponseEntity.ok(isDoneToday);
     }

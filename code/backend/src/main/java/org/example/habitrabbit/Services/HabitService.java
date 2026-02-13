@@ -9,6 +9,8 @@ import org.example.habitrabbit.Exceptions.*;
 import org.example.habitrabbit.Repositories.CategoryRepository;
 import org.example.habitrabbit.Repositories.HabitRepository;
 import org.example.habitrabbit.Repositories.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -28,6 +30,8 @@ import java.util.Objects;
  */
 @Service
 public class HabitService {
+
+    private static final Logger log = LoggerFactory.getLogger(HabitService.class);
 
     private final HabitRepository habitRepository;
     private final CategoryRepository categoryRepository;
@@ -84,7 +88,10 @@ public class HabitService {
             throw new ValidationException("Name must not be blank");
         }
 
+        log.info("Create habit name='{}' userId={}", name, userId);
+
         if (habitRepository.existsByNameAndUser_Id(name, userId)) {
+            log.warn("Habit name conflict name='{}' userId={}", name, userId);
             throw new ConflictException("Habit name already exists");
         }
 
@@ -99,6 +106,7 @@ public class HabitService {
         if (category.getUser() == null
                 || category.getUser().getId() == null
                 || !Objects.equals(category.getUser().getId(), userId)) {
+            log.warn("Forbidden category access categoryId={} userId={}", categoryId, userId);
             throw new ForbiddenException("Not owner of category " + categoryId);
         }
 
@@ -114,8 +122,11 @@ public class HabitService {
         habit.setFrequency(freq);
 
         try {
-            return habitRepository.save(habit);
+            HabitEntity saved = habitRepository.save(habit);
+            log.info("Created habitId={} userId={}", saved.getId(), userId);
+            return saved;
         } catch (Exception e) {
+            log.error("Failed to create habit name='{}' userId={}", name, userId, e);
             throw new PersistenceException("Failed to create habit", e);
         }
     }
@@ -133,6 +144,8 @@ public class HabitService {
         if (habitId == null || habitId <= 0) throw new ValidationException("HabitId must be valid");
         if (userId == null || userId <= 0) throw new ValidationException("UserId must be valid");
 
+        log.debug("Load habitId={} for owner userId={}", habitId, userId);
+
         return habitRepository.findByIdAndUser_Id(habitId, userId)
                 .orElseThrow(() -> new NotFoundException("Habit " + habitId + " not found"));
     }
@@ -147,10 +160,16 @@ public class HabitService {
     public List<HabitEntity> getAllForUser(Long userId) {
         if (userId == null || userId <= 0) throw new ValidationException("UserId must be valid");
 
+        log.debug("Load all habits userId={}", userId);
+
         List<HabitEntity> habits = habitRepository.findAllByUser_Id(userId);
 
-        for (HabitEntity h : habits) {
-            h.setDoneForToday(trackerService.isHabitDone(h));
+        if (habits != null) {
+            for (HabitEntity h : habits) {
+                if (h != null) {
+                    h.setDoneForToday(trackerService.isHabitDone(h));
+                }
+            }
         }
 
         return habits;
@@ -166,11 +185,15 @@ public class HabitService {
      * @throws PersistenceException if deletion fails
      */
     public void delete(Long habitId, Long userId) {
+        log.info("Delete habitId={} userId={}", habitId, userId);
+
         HabitEntity habit = getByIdForOwner(habitId, userId);
 
         try {
             habitRepository.delete(habit);
+            log.info("Deleted habitId={} userId={} -> ok", habitId, userId);
         } catch (Exception e) {
+            log.error("Failed to delete habitId={} userId={}", habitId, userId, e);
             throw new PersistenceException("Failed to delete habit " + habitId, e);
         }
     }
@@ -189,19 +212,26 @@ public class HabitService {
         if (userId == null || userId <= 0) throw new ValidationException("UserId must be valid");
         if (categoryId == null || categoryId <= 0) throw new ValidationException("CategoryId must be valid");
 
+        log.debug("Load habits by category categoryId={} userId={}", categoryId, userId);
+
         CategoryEntity category = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new NotFoundException("Category " + categoryId + " not found"));
 
         if (category.getUser() == null
                 || category.getUser().getId() == null
                 || !Objects.equals(category.getUser().getId(), userId)) {
+            log.warn("Forbidden category access categoryId={} userId={}", categoryId, userId);
             throw new ForbiddenException("Not owner of category " + categoryId);
         }
 
         List<HabitEntity> habits = habitRepository.findAllByUser_IdAndCategory_Id(userId, categoryId);
 
-        for (HabitEntity h : habits) {
-            h.setDoneForToday(trackerService.isHabitDone(h));
+        if (habits != null) {
+            for (HabitEntity h : habits) {
+                if (h != null) {
+                    h.setDoneForToday(trackerService.isHabitDone(h));
+                }
+            }
         }
 
         return habits;

@@ -1,7 +1,8 @@
 package org.example.habitrabbit.Services;
 
 import org.example.habitrabbit.Exceptions.UnauthorizedException;
-import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Map;
 import java.util.UUID;
@@ -14,15 +15,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * Stores active sessions in-memory by mapping randomly generated cookie values
  * to authenticated user IDs.
  * </p>
- *
- * <p>
- * ⚠ Note: This implementation is not production-ready.
- * Sessions are lost on application restart and are not distributed.
- * </p>
  */
-@Service
 public class CookieService {
-    private static CookieService instance;
+
+    private static final Logger log = LoggerFactory.getLogger(CookieService.class);
+
+    private static final CookieService instance = new CookieService(); // thread-safe singleton
 
     private static final Map<String, Long> activeCookies = new ConcurrentHashMap<>();
 
@@ -35,7 +33,6 @@ public class CookieService {
      * @return the CookieService instance
      */
     public static CookieService getInstance() {
-        if (instance == null) instance = new CookieService();
         return instance;
     }
 
@@ -46,8 +43,15 @@ public class CookieService {
      * @return generated cookie value
      */
     public String createCookie(Long userId) {
+        if (userId == null || userId <= 0) {
+            throw new UnauthorizedException("Invalid userId for session creation.");
+        }
+
         String newCookie = UUID.randomUUID().toString();
         activeCookies.put(newCookie, userId);
+
+        log.debug("Session created for userId={}", userId);
+
         return newCookie;
     }
 
@@ -59,8 +63,16 @@ public class CookieService {
      */
     public boolean deleteCookie(String cookieHeader) {
         String cookieValue = getCookieValue(cookieHeader, "habitrabbit");
-        if (cookieValue == null) return false;
-        return activeCookies.remove(cookieValue) != null;
+        if (cookieValue == null) {
+            log.debug("Delete cookie requested but no habitrabbit cookie found.");
+            return false;
+        }
+
+        boolean removed = activeCookies.remove(cookieValue) != null;
+
+        log.debug("Session delete attempted: removed={}", removed);
+
+        return removed;
     }
 
     /**
@@ -83,9 +95,12 @@ public class CookieService {
      */
     public long requireUserId(String cookieHeader) {
         Long userId = getUserIdIfActive(cookieHeader);
+
         if (userId == null || userId <= 0) {
+            log.warn("Unauthorized access attempt - invalid or missing session.");
             throw new UnauthorizedException("Session invalid or missing.");
         }
+
         return userId;
     }
 
@@ -114,15 +129,19 @@ public class CookieService {
      * @return cookie value or null
      */
     private String getCookieValue(String cookieHeader, String cookieName) {
-        if (cookieHeader != null) {
-            String[] cookies = cookieHeader.split("; ");
-            for (String cookie : cookies) {
-                String[] cookieParts = cookie.split("=");
-                if (cookieParts[0].equals(cookieName)) {
-                    return cookieParts.length > 1 ? cookieParts[1] : null;
-                }
+        if (cookieHeader == null || cookieHeader.isBlank()) {
+            return null;
+        }
+
+        String[] cookies = cookieHeader.split(";");
+
+        for (String cookie : cookies) {
+            String trimmed = cookie.trim();
+            if (trimmed.startsWith(cookieName + "=")) {
+                return trimmed.substring((cookieName + "=").length());
             }
         }
+
         return null;
     }
 }

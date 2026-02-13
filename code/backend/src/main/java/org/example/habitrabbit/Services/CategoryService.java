@@ -8,6 +8,8 @@ import org.example.habitrabbit.Exceptions.NotFoundException;
 import org.example.habitrabbit.Exceptions.PersistenceException;
 import org.example.habitrabbit.Exceptions.ValidationException;
 import org.example.habitrabbit.Repositories.CategoryRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,6 +27,8 @@ import java.util.stream.Collectors;
  */
 @Service
 public class CategoryService {
+
+    private static final Logger log = LoggerFactory.getLogger(CategoryService.class);
 
     private final CategoryRepository categoryRepository;
 
@@ -48,6 +52,8 @@ public class CategoryService {
     public CategoryEntity getById(long id) {
         if (id <= 0) throw new ValidationException("CategoryId must be valid");
 
+        log.debug("Load category by id={}", id);
+
         return categoryRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Category " + id + " not found"));
     }
@@ -65,11 +71,14 @@ public class CategoryService {
     public CategoryEntity getByIdForOwner(long categoryId, long userId) {
         if (userId <= 0) throw new ValidationException("UserId must be valid");
 
+        log.debug("Load categoryId={} for owner userId={}", categoryId, userId);
+
         CategoryEntity entity = getById(categoryId);
 
         if (entity.getUser() == null
                 || entity.getUser().getId() == null
                 || !Objects.equals(entity.getUser().getId(), userId)) {
+            log.warn("Forbidden access to categoryId={} by userId={}", categoryId, userId);
             throw new ForbiddenException("Not owner of category " + categoryId);
         }
 
@@ -91,6 +100,8 @@ public class CategoryService {
     public CategoryEntity update(long categoryId, CategoryUpdateDTO dto, long userId) {
         if (userId <= 0) throw new ValidationException("UserId must be valid");
 
+        log.info("Update categoryId={} userId={}", categoryId, userId);
+
         CategoryEntity entity = getByIdForOwner(categoryId, userId);
 
         String trimmed = dto == null ? null : (dto.getName() == null ? null : dto.getName().trim());
@@ -101,8 +112,11 @@ public class CategoryService {
         entity.setName(trimmed);
 
         try {
-            return categoryRepository.save(entity);
+            CategoryEntity saved = categoryRepository.save(entity);
+            log.info("Updated categoryId={} userId={} -> ok", categoryId, userId);
+            return saved;
         } catch (Exception e) {
+            log.error("Failed to update categoryId={} userId={}", categoryId, userId, e);
             throw new PersistenceException("Failed to update category " + categoryId, e);
         }
     }
@@ -116,6 +130,8 @@ public class CategoryService {
      */
     public Set<CategoryEntity> getAllCategoriesForUser(long userId) {
         if (userId <= 0) throw new ValidationException("UserId must be valid");
+
+        log.debug("Load all categories for userId={}", userId);
 
         List<CategoryEntity> categories = categoryRepository.findAllByUser_Id(userId);
 
@@ -142,15 +158,21 @@ public class CategoryService {
             throw new ValidationException("Name must not be blank");
         }
 
+        log.info("Create category name='{}' userId={}", trimmed, userId);
+
         if (categoryRepository.existsByNameAndUser_Id(trimmed, userId)) {
+            log.warn("Category name conflict name='{}' userId={}", trimmed, userId);
             throw new ConflictException("Category name already exists");
         }
 
         CategoryEntity category = new CategoryEntity(trimmed, userId);
 
         try {
-            return categoryRepository.save(category);
+            CategoryEntity saved = categoryRepository.save(category);
+            log.info("Created categoryId={} userId={}", saved.getId(), userId);
+            return saved;
         } catch (Exception e) {
+            log.error("Failed to create category name='{}' userId={}", trimmed, userId, e);
             throw new PersistenceException("Failed to create category", e);
         }
     }
@@ -168,11 +190,15 @@ public class CategoryService {
     public void delete(long categoryId, long userId) {
         if (userId <= 0) throw new ValidationException("UserId must be valid");
 
+        log.info("Delete categoryId={} userId={}", categoryId, userId);
+
         CategoryEntity entity = getByIdForOwner(categoryId, userId);
 
         try {
             categoryRepository.delete(entity);
+            log.info("Deleted categoryId={} userId={} -> ok", categoryId, userId);
         } catch (Exception e) {
+            log.error("Failed to delete categoryId={} userId={}", categoryId, userId, e);
             throw new PersistenceException("Failed to delete category " + categoryId, e);
         }
     }

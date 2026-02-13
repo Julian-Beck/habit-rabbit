@@ -1,14 +1,18 @@
 package org.example.habitrabbit.Controllers;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import org.example.habitrabbit.DTOs.CategoryCreateDTO;
 import org.example.habitrabbit.DTOs.CategoryUpdateDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
 import org.example.habitrabbit.Exceptions.*;
 import org.example.habitrabbit.Services.CategoryService;
 import org.example.habitrabbit.Services.CookieService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Set;
@@ -23,7 +27,11 @@ import java.util.Set;
  */
 @RestController
 @RequestMapping("/api/category")
+@Validated
 public class CategoryController {
+
+    private static final Logger log = LoggerFactory.getLogger(CategoryController.class);
+
     private final CategoryService categoryService;
 
     /**
@@ -48,7 +56,10 @@ public class CategoryController {
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
+        log.info("GET /api/category/all userId={}", userId);
         Set<CategoryEntity> categories = categoryService.getAllCategoriesForUser(userId);
+        log.info("GET /api/category/all userId={} -> {} categories", userId, (categories == null ? 0 : categories.size()));
+
         return ResponseEntity.ok(categories);
     }
 
@@ -66,11 +77,15 @@ public class CategoryController {
     @GetMapping("/{categoryId}")
     public ResponseEntity<CategoryEntity> getCategoryById(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
-            @PathVariable Long categoryId
+            @PathVariable @Min(1) Long categoryId
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
-        return ResponseEntity.ok(categoryService.getByIdForOwner(categoryId, userId));
+        log.info("GET /api/category/{} userId={}", categoryId, userId);
+        CategoryEntity result = categoryService.getByIdForOwner(categoryId, userId);
+        log.info("GET /api/category/{} userId={} -> ok", categoryId, userId);
+
+        return ResponseEntity.ok(result);
     }
 
     /**
@@ -88,12 +103,15 @@ public class CategoryController {
     @PutMapping("/update/{categoryId}")
     public ResponseEntity<CategoryEntity> updateCategory(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
-            @PathVariable long categoryId,
+            @PathVariable @Min(1) long categoryId,
             @Valid @RequestBody CategoryUpdateDTO dto
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
+        log.info("PUT /api/category/update/{} userId={}", categoryId, userId);
         CategoryEntity updated = categoryService.update(categoryId, dto, userId);
+        log.info("PUT /api/category/update/{} userId={} -> ok", categoryId, userId);
+
         return ResponseEntity.ok(updated);
     }
 
@@ -114,7 +132,10 @@ public class CategoryController {
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
+        log.info("POST /api/category/create userId={}", userId);
         CategoryEntity created = categoryService.create(dto.getName(), userId);
+        log.info("POST /api/category/create userId={} -> created categoryId={}", userId, created.getId());
+
         return ResponseEntity.status(201).body(created);
     }
 
@@ -131,12 +152,14 @@ public class CategoryController {
     @DeleteMapping("/{categoryId}")
     public ResponseEntity<Void> deleteCategory(
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
-            @PathVariable long categoryId
+            @PathVariable @Min(1) long categoryId
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
+        log.info("DELETE /api/category/{} userId={}", categoryId, userId);
         categoryService.delete(categoryId, userId);
-        return ResponseEntity.noContent().build();
+        log.info("DELETE /api/category/{} userId={} -> deleted", categoryId, userId);
 
+        return ResponseEntity.noContent().build();
     }
 }
