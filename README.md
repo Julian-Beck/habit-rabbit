@@ -63,6 +63,8 @@ Das Projekt folgt einer sauberen Trennung von Frontend und Backend (Decoupled Ar
     ```
     npm start
 
+---
+
 ## 📝 Dokumentation
 
 Das Projekt ist umfassend dokumentiert:
@@ -74,6 +76,8 @@ Das Projekt ist umfassend dokumentiert:
     http://localhost:8080/swagger-ui/index.html
 - **[Projektdokumentation](docs/00-table-of-contents.md)**
 
+---
+
 ## 👥 Mitwirkende
 
 - Jana Heinrich
@@ -81,3 +85,6 @@ Das Projekt ist umfassend dokumentiert:
 - Ronaldo Da Ros
 - Harshenee Ganapandithan
 - Emma Guinaudeau
+
+---
+
