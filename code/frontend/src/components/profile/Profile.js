@@ -1,6 +1,17 @@
 import React, {useEffect, useState} from "react";
 import { useNavigate } from "react-router-dom";
 
+/**
+ * Component for displaying the user profile and managing account-level actions.
+ * * Features:
+ * - Displays the current username.
+ * - Handles user logout by clearing the session on the backend.
+ * - Provides a multi-step account deletion process with password confirmation.
+ * * @component
+ * @param {Object} props - Component properties.
+ * @param {Object} props.user - The user entity passed from the parent component.
+ * @returns {JSX.Element} The rendered Profile interface.
+ */
 const ProfileUI = ({user: propUser}) => {
     const [user, setUser] = useState(propUser);
 

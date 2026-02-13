@@ -1,4 +1,21 @@
+/**
+ * Service to handle new user registration.
+ * * This service interacts with the user registration endpoint of the backend.
+ * Upon successful registration, the backend typically prepares the user account
+ * for its first login or establishes a session.
+ */
 const RegisterService = {
+    /**
+     * Sends a registration request to the backend.
+     * * This method takes the user's desired credentials, stringifies them,
+     * and sends them via a POST request. It uses 'credentials: include' to
+     * ensure that the backend can set initial session cookies if necessary.
+     * * @async
+     * @param {string} username - The desired username for the new account.
+     * @param {string} password - The chosen password for the account.
+     * @throws {Error} If the server returns a non-OK status (e.g., 400 Bad Request, 409 Conflict).
+     * @returns {Promise<Object>} A promise that resolves to the newly created user data.
+     */
     register: async (username, password) => {
         try {
             let tmp = JSON.stringify({ username, password });
@@ -16,10 +33,10 @@ const RegisterService = {
             }
 
             const data = await response.json();
-            return data; // Handle the response data (e.g., token, user info)
+            return data;
         } catch (error) {
             console.error('Login failed:', error);
-            throw error; // Re-throw the error for further handling
+            throw error;
         }
     }
 }

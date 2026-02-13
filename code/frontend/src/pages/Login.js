@@ -2,7 +2,14 @@ import React, { useState } from 'react';
 import '../styles/login.css';
 import loginService from '../services/LoginService'
 import { useNavigate } from 'react-router-dom';
-
+/**
+ * Component for user authentication.
+ * * Provides a form for users to enter their credentials and log in to the application.
+ * It coordinates with the `loginService` for backend communication and handles
+ * navigation to the dashboard or registration page.
+ * * @component
+ * @returns {JSX.Element} The rendered login form and action buttons.
+ */
 const LoginUI = () => {    
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
@@ -15,11 +22,10 @@ const LoginUI = () => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        setStateMessage(null); // Reset error state
+        setStateMessage(null);
 
         try {
             const result = await loginService.login(username, password);
-            // Handle success
             console.log('Login Successful:', result);
             setStateMessage('Login Successful: ' + JSON.stringify(result))
             navigate('/');
@@ -30,7 +36,6 @@ const LoginUI = () => {
 
     const handleClickRegister = async (event) => {
         event.preventDefault();
-        // Route to register page
         navigate('/register');
     }
 
