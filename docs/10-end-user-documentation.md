@@ -11,11 +11,8 @@
 Um HabitRabbit nutzen zu können, musst du ein Konto erstellen:
 
 1. Klicke auf der Startseite auf Register.
-
 2. Wähle einen Benutzernamen und ein sicheres Passwort.
-
 3. Nach der Registrierung wirst du zum Login weitergeleitet.
-
 4. Melde dich mit deinen Zugangsdaten an, um dein persönliches Dashboard zu öffnen.
 
 ---
@@ -24,7 +21,6 @@ Um HabitRabbit nutzen zu können, musst du ein Konto erstellen:
 Dein Dashboard ist deine Kommandozentrale. Es ist in zwei Hauptbereiche unterteilt:
 
 - **Linke Seite:** Hier verwaltest du deine Gewohnheiten oder dein Profil und siehst deine gesamte Sammlung an freigeschalteten Rabbits, sowie dein aktuelles Level.
-
 - **Rechte Seite:** Hier siehst du deinen aktuell aktiven Rabbit und deinen Login-Streak (die Anzahl der aufeinanderfolgenden Tage, an denen du aktiv warst).
 
 ---
@@ -87,10 +83,6 @@ Im Bereich "Your Habit Rabbits" siehst du alle verfügbaren Belohnungen.
 ---
 
 ### Problemlösung (FAQ)
-
-#### Frage: Mein Fortschrittsbalken bewegt sich nicht.
-
-Antwort: Stelle sicher, dass du eingeloggt bist. Der Fortschritt wird nur gezählt, wenn du das Habit für den heutigen Tag (bei täglichen Habits) oder die aktuelle Woche (bei wöchentlichen Habits) zum ersten Mal abhakst.
 
 #### Frage: Warum ist mein Streak wieder bei 0?
 
