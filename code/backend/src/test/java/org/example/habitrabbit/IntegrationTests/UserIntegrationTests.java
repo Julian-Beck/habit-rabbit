@@ -91,12 +91,12 @@ public class UserIntegrationTests {
 
         //simulate delete request
         mockMvc.perform(delete("/api/user")
-                        .header("Cookie", "habitrabbit_fakeheader")
+                        .header("Cookie", "")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginInfo)))
                          .andExpect(status().isOk());
 
-        assertTrue(userRepository.findByName("Jana").isEmpty());
+        assertTrue(userRepository.findByName("Jana").isEmpty(),"user should be deleted");
     }
 
     @Test
