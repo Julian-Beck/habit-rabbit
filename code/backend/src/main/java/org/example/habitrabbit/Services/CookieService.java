@@ -1,6 +1,7 @@
 package org.example.habitrabbit.Services;
 
 import org.apache.catalina.User;
+import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 import java.util.HashSet;
