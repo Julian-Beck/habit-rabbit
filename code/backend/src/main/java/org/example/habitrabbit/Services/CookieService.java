@@ -1,27 +1,27 @@
 package org.example.habitrabbit.Services;
 
 import org.example.habitrabbit.Exceptions.UnauthorizedException;
+import org.springframework.stereotype.Service;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Simple in-memory session management service.
+ * Service responsible for managing session cookies and user authentication state.
  *
  * <p>
- * Stores active sessions by mapping randomly generated cookie values
+ * Stores active sessions in-memory by mapping randomly generated cookie values
  * to authenticated user IDs.
  * </p>
  *
  * <p>
- * This implementation is intended for demonstration purposes.
- * In production, a persistent and distributed session solution
- * (e.g. database, Redis, JWT) should be used.
+ * ⚠ Note: This implementation is not production-ready.
+ * Sessions are lost on application restart and are not distributed.
  * </p>
  */
+@Service
 public class CookieService {
-
     private static CookieService instance;
 
     private static final Map<String, Long> activeCookies = new ConcurrentHashMap<>();
@@ -35,9 +35,7 @@ public class CookieService {
      * @return the CookieService instance
      */
     public static CookieService getInstance() {
-        if (instance == null) {
-            instance = new CookieService();
-        }
+        if (instance == null) instance = new CookieService();
         return instance;
     }
 
@@ -128,4 +126,3 @@ public class CookieService {
         return null;
     }
 }
-
