@@ -1,10 +1,20 @@
 import React, { useState } from "react";
 import "../../styles/App.css";
+import "../../styles/index.css"
 import HabitModal from "./HabitModal";
 
 import { getAllCategories, createCategory } from "../../api/categories";
 import {createHabit} from "../../api/habits";
 
+/**
+ * A component that renders a button to trigger the creation of a new habit.
+ * It manages the state for the HabitModal, handles category fetching,
+ * and orchestrates the API calls for creating habits and categories.
+ * @component
+ * @param {Object} props - Component properties.
+ * @param {Function} [props.onHabitCreated] - Callback function triggered after a habit is successfully created to refresh the UI.
+ * @returns {JSX.Element} The CreateHabitButton component.
+ */
 function CreateHabitButton({ onHabitCreated }) {
   const [open, setOpen] = useState(false);
   const [categories, setCategories] = useState([]);
@@ -19,7 +29,7 @@ function CreateHabitButton({ onHabitCreated }) {
       const data = await getAllCategories();
       setCategories(Array.isArray(data) ? data : []);
     } catch (e) {
-      setCatError(e.message || "Kategorien konnten nicht geladen werden");
+      setCatError(e.message || "Category not found");
       setCategories([]);
     } finally {
       setCatLoading(false);
@@ -28,10 +38,10 @@ function CreateHabitButton({ onHabitCreated }) {
 
   return (
     <div>
-      <button onClick={openModalAndLoadCategories} style={{ marginTop: 16 }}>
+      <button className="button-19-small button-new-habit" onClick={openModalAndLoadCategories}>
         + New Habit
       </button>
-      {catLoading && <p style={{ marginTop: 8 }}>Lade Kategorien…</p>}
+      {catLoading && <p style={{ marginTop: 8 }}>Loading Categories…</p>}
       {catError && <p style={{ marginTop: 8 }}>{catError}</p>}
       <HabitModal
           isOpen={open}
