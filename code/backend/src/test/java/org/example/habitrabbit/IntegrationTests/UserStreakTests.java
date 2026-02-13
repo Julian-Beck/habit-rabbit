@@ -1,4 +1,4 @@
-package org.example.habitrabbit;
+package org.example.habitrabbit.IntegrationTests;
 
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Repositories.UserRepository;
