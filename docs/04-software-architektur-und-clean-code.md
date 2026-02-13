@@ -8,9 +8,11 @@ Das Klassendiagramm ist im Git-Repo unter [hier link einfügen](Link) abgelegt.
 
 ### SOLID-Prinzipien
 Die SOLID-Prinzipien werden in unserem Projekt angewandt.
+
 Siehe beispielsweise:
-- **Interfaces** wurden im Backend einmal für die Repositories verwendet, die das JPA-Repository erweitern und von den Services verwendet wurden, und zum anderen für die Umsetzung der unterschiedlichen Frequencies der Habits.
-- **Mehr Beispiele nennen**
+- **Interfaces** wurden im Backend einmal für die Repositories verwendet, die das JPA-Repository erweitern und von den Services verwendet wurden, und zum Anderen für die Umsetzung der unterschiedlichen Frequencies der Habits. 
+Dies erfüllt das Open-Closed Principle.
+- Anwendung des Single Responsibility Principle ist durch die klare Trennung der einzelnen Verantwortungen (User, Habit, etc.) erkennbar.
 
 ### Dokumentation des Codes
 
