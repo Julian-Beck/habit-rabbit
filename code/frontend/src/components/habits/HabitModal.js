@@ -1,5 +1,21 @@
 import React, { useEffect, useMemo, useState } from "react";
 
+/**
+ * A modal component for creating new habits and managing categories.
+ * * This component provides a multi-step form experience where users can:
+ * - Enter a habit name.
+ * - Select an existing category or create a new one on the fly.
+ * - Define the tracking frequency (Daily/Weekly).
+ * - Automatic alphabetization of categories and state cleanup on close.
+ * * @component
+ * @param {Object} props - Component properties.
+ * @param {boolean} props.isOpen - Controls whether the modal is visible.
+ * @param {Function} props.onClose - Callback to close the modal.
+ * @param {Array<Object>} [props.categories=[]] - List of available category objects ({id, name}).
+ * @param {Function} props.onSubmit - Callback function triggered when the form is submitted.
+ * @param {Function} props.onCreateCategory - Async callback to handle the creation of a new category.
+ * @returns {JSX.Element|null} The rendered modal or null if not open.
+ */
 export default function HabitModal({
                                      isOpen,
                                      onClose,
@@ -21,7 +37,6 @@ export default function HabitModal({
     );
   }, [categories]);
 
-  // Reset beim Öffnen
   useEffect(() => {
     if (!isOpen) return;
 
@@ -33,7 +48,6 @@ export default function HabitModal({
     setCategoryId("");
   }, [isOpen]);
 
-  // Default Kategorie setzen (erste alphabetisch)
   useEffect(() => {
     if (!isOpen) return;
 
