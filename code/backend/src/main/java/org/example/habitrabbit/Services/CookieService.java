@@ -1,42 +1,88 @@
 package org.example.habitrabbit.Services;
 
-import org.apache.catalina.User;
-
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
 import org.example.habitrabbit.Exceptions.UnauthorizedException;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Simple in-memory session management service.
+ *
+ * <p>
+ * Stores active sessions by mapping randomly generated cookie values
+ * to authenticated user IDs.
+ * </p>
+ *
+ * <p>
+ * This implementation is intended for demonstration purposes.
+ * In production, a persistent and distributed session solution
+ * (e.g. database, Redis, JWT) should be used.
+ * </p>
+ */
 public class CookieService {
+
     private static CookieService instance;
-    private static HashMap<String, Long> activeCookies;
+
+    private static final Map<String, Long> activeCookies = new ConcurrentHashMap<>();
+
     private CookieService() {
-        activeCookies = new HashMap<>();
     }
+
+    /**
+     * Returns the singleton instance of this service.
+     *
+     * @return the CookieService instance
+     */
     public static CookieService getInstance() {
-        if (instance == null) instance = new CookieService();
+        if (instance == null) {
+            instance = new CookieService();
+        }
         return instance;
     }
 
+    /**
+     * Creates a new session cookie for a user.
+     *
+     * @param userId the authenticated user ID
+     * @return generated cookie value
+     */
     public String createCookie(Long userId) {
         String newCookie = UUID.randomUUID().toString();
         activeCookies.put(newCookie, userId);
         return newCookie;
     }
 
-    public boolean deleteCookie(String cookie) {
-        String cookieValue = CookieService.getInstance().getCookieValue(cookie, "habitrabbit");
-        return activeCookies.remove(cookieValue)!=null;
+    /**
+     * Deletes an active session cookie.
+     *
+     * @param cookieHeader the raw HTTP Cookie header
+     * @return true if the session existed and was removed
+     */
+    public boolean deleteCookie(String cookieHeader) {
+        String cookieValue = getCookieValue(cookieHeader, "habitrabbit");
+        if (cookieValue == null) return false;
+        return activeCookies.remove(cookieValue) != null;
     }
 
+    /**
+     * Returns the user ID associated with a session cookie.
+     *
+     * @param cookieHeader raw HTTP Cookie header
+     * @return user ID or null if session does not exist
+     */
     public Long getUserIdIfActive(String cookieHeader) {
         String c = getCookieValue(cookieHeader, "habitrabbit");
-        if (c == null) return null;
-        return activeCookies.get(c); // null wenn nicht aktiv
+        return c == null ? null : activeCookies.get(c);
     }
 
+    /**
+     * Resolves and validates a session cookie.
+     *
+     * @param cookieHeader raw HTTP Cookie header
+     * @return authenticated user ID
+     * @throws UnauthorizedException if session is invalid or missing
+     */
     public long requireUserId(String cookieHeader) {
         Long userId = getUserIdIfActive(cookieHeader);
         if (userId == null || userId <= 0) {
@@ -45,11 +91,30 @@ public class CookieService {
         return userId;
     }
 
+    /**
+     * Generates a Set-Cookie header configuration string.
+     *
+     * @param cookie   cookie value
+     * @param path     cookie path
+     * @param httpOnly whether HttpOnly flag should be set
+     * @return formatted Set-Cookie header value
+     */
     public String getCookieConfiguration(String cookie, String path, boolean httpOnly) {
-        return String.format("habitrabbit=%s; Path=%s; %s; Max-Age=3600; SameSite=Strict",
-                cookie, path, httpOnly ? "HttpOnly; " : "");
+        return String.format(
+                "habitrabbit=%s; Path=%s; %s Max-Age=3600; SameSite=Strict",
+                cookie,
+                path,
+                httpOnly ? "HttpOnly;" : ""
+        );
     }
 
+    /**
+     * Extracts a named cookie value from a raw Cookie header.
+     *
+     * @param cookieHeader raw HTTP Cookie header
+     * @param cookieName   name of the cookie to extract
+     * @return cookie value or null
+     */
     private String getCookieValue(String cookieHeader, String cookieName) {
         if (cookieHeader != null) {
             String[] cookies = cookieHeader.split("; ");
@@ -63,3 +128,4 @@ public class CookieService {
         return null;
     }
 }
+

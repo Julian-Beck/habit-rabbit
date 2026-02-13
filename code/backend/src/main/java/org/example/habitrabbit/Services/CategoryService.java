@@ -2,7 +2,11 @@ package org.example.habitrabbit.Services;
 
 import org.example.habitrabbit.DTOs.CategoryUpdateDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
-import org.example.habitrabbit.Exceptions.*;
+import org.example.habitrabbit.Exceptions.ConflictException;
+import org.example.habitrabbit.Exceptions.ForbiddenException;
+import org.example.habitrabbit.Exceptions.NotFoundException;
+import org.example.habitrabbit.Exceptions.PersistenceException;
+import org.example.habitrabbit.Exceptions.ValidationException;
 import org.example.habitrabbit.Repositories.CategoryRepository;
 import org.springframework.stereotype.Service;
 
@@ -11,33 +15,82 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Service layer for managing {@link CategoryEntity} instances.
+ * <p>
+ * This service encapsulates validation, ownership checks, and persistence operations
+ * for categories. Domain-specific exceptions are thrown to be mapped to HTTP responses
+ * by the global exception handler.
+ * </p>
+ */
 @Service
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
 
+    /**
+     * Creates a new {@code CategoryService}.
+     *
+     * @param categoryRepository repository for category persistence and queries
+     */
     public CategoryService(CategoryRepository categoryRepository) {
         this.categoryRepository = categoryRepository;
     }
 
-    // Optional-Getter sind ok, aber nur wenn du sie intern nutzt.
-    // Für Controller/Business-Flow lieber getByIdForOwner / NotFound werfen.
+    /**
+     * Loads a category by its id.
+     *
+     * @param id the category id
+     * @return the category entity
+     * @throws ValidationException if {@code id <= 0}
+     * @throws NotFoundException if the category does not exist
+     */
     public CategoryEntity getById(long id) {
+        if (id <= 0) throw new ValidationException("CategoryId must be valid");
+
         return categoryRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Category " + id + " not found"));
     }
 
+    /**
+     * Loads a category by id and verifies that the given user is the owner.
+     *
+     * @param categoryId the category id
+     * @param userId the authenticated user's id
+     * @return the owned category entity
+     * @throws ValidationException if {@code categoryId <= 0} or {@code userId <= 0}
+     * @throws NotFoundException if the category does not exist
+     * @throws ForbiddenException if the category is not owned by the given user
+     */
     public CategoryEntity getByIdForOwner(long categoryId, long userId) {
+        if (userId <= 0) throw new ValidationException("UserId must be valid");
+
         CategoryEntity entity = getById(categoryId);
 
-        if (entity.getUser() == null || entity.getUser().getId() == null || !Objects.equals(entity.getUser().getId(), userId)) {
+        if (entity.getUser() == null
+                || entity.getUser().getId() == null
+                || !Objects.equals(entity.getUser().getId(), userId)) {
             throw new ForbiddenException("Not owner of category " + categoryId);
         }
 
         return entity;
     }
 
+    /**
+     * Updates the name of a category owned by the given user.
+     *
+     * @param categoryId the category id
+     * @param dto the update payload (must contain a non-blank name)
+     * @param userId the authenticated user's id
+     * @return the updated category entity
+     * @throws ValidationException if {@code categoryId <= 0}, {@code userId <= 0}, or name is blank
+     * @throws NotFoundException if the category does not exist
+     * @throws ForbiddenException if the category is not owned by the given user
+     * @throws PersistenceException if saving fails
+     */
     public CategoryEntity update(long categoryId, CategoryUpdateDTO dto, long userId) {
+        if (userId <= 0) throw new ValidationException("UserId must be valid");
+
         CategoryEntity entity = getByIdForOwner(categoryId, userId);
 
         String trimmed = dto == null ? null : (dto.getName() == null ? null : dto.getName().trim());
@@ -54,7 +107,16 @@ public class CategoryService {
         }
     }
 
+    /**
+     * Returns all categories belonging to a user.
+     *
+     * @param userId the authenticated user's id
+     * @return a set of categories (may be empty)
+     * @throws ValidationException if {@code userId <= 0}
+     */
     public Set<CategoryEntity> getAllCategoriesForUser(long userId) {
+        if (userId <= 0) throw new ValidationException("UserId must be valid");
+
         List<CategoryEntity> categories = categoryRepository.findAllByUser_Id(userId);
 
         return categories.stream()
@@ -62,7 +124,19 @@ public class CategoryService {
                 .collect(Collectors.toSet());
     }
 
+    /**
+     * Creates a new category for the given user.
+     *
+     * @param name the category name
+     * @param userId the authenticated user's id
+     * @return the created category entity
+     * @throws ValidationException if {@code userId <= 0} or {@code name} is blank
+     * @throws ConflictException if a category with the same name already exists for the user
+     * @throws PersistenceException if saving fails
+     */
     public CategoryEntity create(String name, long userId) {
+        if (userId <= 0) throw new ValidationException("UserId must be valid");
+
         String trimmed = name == null ? null : name.trim();
         if (trimmed == null || trimmed.isBlank()) {
             throw new ValidationException("Name must not be blank");
@@ -81,7 +155,19 @@ public class CategoryService {
         }
     }
 
+    /**
+     * Deletes a category owned by the given user.
+     *
+     * @param categoryId the category id
+     * @param userId the authenticated user's id
+     * @throws ValidationException if {@code categoryId <= 0} or {@code userId <= 0}
+     * @throws NotFoundException if the category does not exist
+     * @throws ForbiddenException if the category is not owned by the given user
+     * @throws PersistenceException if deletion fails
+     */
     public void delete(long categoryId, long userId) {
+        if (userId <= 0) throw new ValidationException("UserId must be valid");
+
         CategoryEntity entity = getByIdForOwner(categoryId, userId);
 
         try {

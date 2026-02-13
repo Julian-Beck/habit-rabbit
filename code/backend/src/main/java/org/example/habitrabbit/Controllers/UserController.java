@@ -1,30 +1,35 @@
 package org.example.habitrabbit.Controllers;
 
+import org.example.habitrabbit.DTOs.UpdatePasswordDTO;
 import org.example.habitrabbit.DTOs.UserLoginDTO;
 import org.example.habitrabbit.DTOs.UserRegisterDTO;
-import org.example.habitrabbit.DTOs.UpdatePasswordDTO;
 import org.example.habitrabbit.DTOs.UserUpdateDTO;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Services.CookieService;
 import org.example.habitrabbit.Services.UserService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 /**
  * REST controller for user management and authentication.
- * Handles registration, login/logout, profile updates, and session validation.
+ * Provides endpoints for registration, login/logout, account deletion, and profile updates.
+ * <p>
+ * Authentication is handled via a session cookie; the user id is derived by {@link CookieService}.
+ * Business rules and error handling are delegated to {@link UserService} (throws domain exceptions
+ * mapped by the global exception handler).
+ * </p>
  */
-@Controller
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
+
     private final UserService userService;
 
     /**
-     * Constructs the UserController with the required user service.
+     * Creates a new {@code UserController}.
      *
      * @param userService the service handling user business logic
      */
@@ -36,7 +41,10 @@ public class UserController {
      * Registers a new user in the system.
      *
      * @param dto the registration data transfer object
-     * @return the created UserEntity (with masked password), or 400 Bad Request if the username is not unique
+     * @return {@code 201 Created} with the created user (password masked)
+     * @throws org.example.habitrabbit.Exceptions.ValidationException if username/password are invalid
+     * @throws org.example.habitrabbit.Exceptions.ConflictException if the username already exists
+     * @throws org.example.habitrabbit.Exceptions.PersistenceException if persistence fails
      */
     @PostMapping("/register")
     public ResponseEntity<UserEntity> registerUser(@RequestBody UserRegisterDTO dto) {
@@ -46,12 +54,16 @@ public class UserController {
     }
 
     /**
-     * Deletes the currently authenticated user's account.
-     * Requires valid login credentials for confirmation.
+     * Deletes the currently authenticated user's account after confirming the password.
      *
-     * @param cookieHeader the session cookie header
-     * @param dto          login credentials for verification
-     * @return a success message or 400 Bad Request if authentication fails
+     * @param cookieHeader the HTTP {@code Cookie} header containing the session cookie
+     * @param dto login credentials used for confirmation (password)
+     * @return {@code 200 OK} with a success message
+     * @throws org.example.habitrabbit.Exceptions.UnauthorizedException if the session cookie is missing/invalid
+     * @throws org.example.habitrabbit.Exceptions.ValidationException if the request body/password is invalid
+     * @throws org.example.habitrabbit.Exceptions.UnauthorizedException if the password confirmation fails
+     * @throws org.example.habitrabbit.Exceptions.NotFoundException if the user does not exist
+     * @throws org.example.habitrabbit.Exceptions.PersistenceException if deletion fails
      */
     @DeleteMapping("")
     public ResponseEntity<String> deleteUser(
@@ -66,12 +78,13 @@ public class UserController {
         return ResponseEntity.ok("Deleted successfully!");
     }
 
-
     /**
-     * Authenticates a user and establishes a session.
+     * Authenticates a user and establishes a session by returning a {@code Set-Cookie} header.
      *
      * @param dto login credentials
-     * @return a success message with a Set-Cookie header, or 401 Unauthorized on invalid credentials
+     * @return {@code 200 OK} with a {@code Set-Cookie} header and a success message
+     * @throws org.example.habitrabbit.Exceptions.ValidationException if username/password are invalid
+     * @throws org.example.habitrabbit.Exceptions.UnauthorizedException if credentials are invalid
      */
     @PostMapping("/login")
     public ResponseEntity<String> login(@RequestBody UserLoginDTO dto) {
@@ -85,12 +98,11 @@ public class UserController {
                 .body("{\"content\":\"Login successful!\"}");
     }
 
-
     /**
      * Logs out the user by invalidating the session cookie.
      *
-     * @param cookieHeader the session cookie to be deleted
-     * @return a success message or BadRequest error message if the cookie was not found
+     * @param cookieHeader the HTTP {@code Cookie} header containing the session cookie
+     * @return {@code 200 OK} with a success message
      */
     @PostMapping("/logout")
     public ResponseEntity<String> logout(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
@@ -98,13 +110,17 @@ public class UserController {
         return ResponseEntity.ok("Logged out successfully!");
     }
 
-
     /**
      * Updates the password for the authenticated user.
      *
-     * @param cookie the session cookie
-     * @param dto    the password update details (old and new password)
-     * @return a success message or 401 Unauthorized on invalid credentials
+     * @param cookie the HTTP {@code Cookie} header containing the session cookie
+     * @param dto the password update details (old and new password)
+     * @return {@code 200 OK} with a success message
+     * @throws org.example.habitrabbit.Exceptions.UnauthorizedException if the session cookie is missing/invalid
+     * @throws org.example.habitrabbit.Exceptions.ValidationException if the new password is invalid
+     * @throws org.example.habitrabbit.Exceptions.NotFoundException if the user does not exist
+     * @throws org.example.habitrabbit.Exceptions.UnauthorizedException if the old password does not match
+     * @throws org.example.habitrabbit.Exceptions.PersistenceException if persistence fails
      */
     @PutMapping("/updatePassword")
     public ResponseEntity<String> updatePassword(
@@ -112,18 +128,19 @@ public class UserController {
             @RequestBody UpdatePasswordDTO dto
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
-        userService.updatePassword(userId, dto.getOldPassword(), dto.getNewPassword()); // void + exceptions
+        userService.updatePassword(userId, dto.getOldPassword(), dto.getNewPassword());
         return ResponseEntity.ok("Password updated successfully!");
     }
 
-
-
     /**
-     * Updates user profile information.
+     * Updates user profile information (e.g., description) for the authenticated user.
      *
-     * @param cookie the session cookie
-     * @param dto    the user update data
-     * @return the updated UserEntity (with masked password), or 401 Unauthorized
+     * @param cookie the HTTP {@code Cookie} header containing the session cookie
+     * @param dto the user update data
+     * @return {@code 200 OK} with the updated user (password masked)
+     * @throws org.example.habitrabbit.Exceptions.UnauthorizedException if the session cookie is missing/invalid
+     * @throws org.example.habitrabbit.Exceptions.NotFoundException if the user does not exist
+     * @throws org.example.habitrabbit.Exceptions.PersistenceException if persistence fails
      */
     @PutMapping("/update")
     public ResponseEntity<UserEntity> update(
@@ -131,38 +148,41 @@ public class UserController {
             @RequestBody UserUpdateDTO dto
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
+
         UserEntity updatedUser = userService.updateUser(userId, dto);
         updatedUser.setPasswordHash("***");
+
         return ResponseEntity.ok(updatedUser);
     }
 
-
     /**
      * Retrieves the profile data of the currently authenticated user.
-     * Also triggers an update of the user's habit streak.
+     * Also triggers an update of the user's login streak.
      *
-     * @param cookieHeader the session cookie header
-     * @return the UserEntity, 401 Unauthorized if session is invalid, or 404 if user not found
+     * @param cookieHeader the HTTP {@code Cookie} header containing the session cookie
+     * @return {@code 200 OK} with the user profile (password masked)
+     * @throws org.example.habitrabbit.Exceptions.UnauthorizedException if the session cookie is missing/invalid
+     * @throws org.example.habitrabbit.Exceptions.NotFoundException if the user does not exist
+     * @throws org.example.habitrabbit.Exceptions.PersistenceException if persistence fails
      */
     @GetMapping("")
     public ResponseEntity<UserEntity> getUser(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
         long userId = CookieService.getInstance().requireUserId(cookieHeader);
-        UserEntity user = userService.updateStreakWhenAppOpen(userId); // soll NotFound werfen
+
+        UserEntity user = userService.updateStreakWhenAppOpen(userId);
         user.setPasswordHash("***");
+
         return ResponseEntity.ok(user);
     }
 
     /**
      * Retrieves a list of all users in the system.
      *
-     * @return a list of all users or 400 Bad Request if the list is empty
+     * @return {@code 200 OK} with all users (may be empty)
      */
     @GetMapping("/all")
     public ResponseEntity<List<UserEntity>> getAllUsers() {
         List<UserEntity> users = userService.findAllUser();
-        if (!users.isEmpty()){
-            return ResponseEntity.ok(users);
-        }
-        return ResponseEntity.badRequest().build();
+        return ResponseEntity.ok(users);
     }
 }
