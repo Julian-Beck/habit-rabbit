@@ -11,6 +11,7 @@ import org.example.habitrabbit.Services.CookieService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -43,25 +44,19 @@ public class CategoryController {
         this.categoryService = categoryService;
     }
 
-    /**
-     * Retrieves all categories belonging to the authenticated user.
-     *
-     * @param cookie the session cookie containing authentication data
-     * @return HTTP 200 OK with the user's categories
-     * @throws UnauthorizedException if the session is invalid
-     */
+
     @GetMapping("/all")
     public ResponseEntity<Set<CategoryEntity>> getAllCategoriesForUser(
             @RequestHeader(HttpHeaders.COOKIE) String cookie
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
-        log.info("GET /api/category/all userId={}", userId);
-        Set<CategoryEntity> categories = categoryService.getAllCategoriesForUser(userId);
-        log.info("GET /api/category/all userId={} -> {} categories", userId, (categories == null ? 0 : categories.size()));
+        log.debug("GET /api/category/all userId={}", userId);
 
+        Set<CategoryEntity> categories = categoryService.getAllCategoriesForUser(userId);
         return ResponseEntity.ok(categories);
     }
+
 
     /**
      * Retrieves a specific category by its ID.
@@ -81,12 +76,12 @@ public class CategoryController {
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
-        log.info("GET /api/category/{} userId={}", categoryId, userId);
-        CategoryEntity result = categoryService.getByIdForOwner(categoryId, userId);
-        log.info("GET /api/category/{} userId={} -> ok", categoryId, userId);
+        log.debug("GET /api/category/{} userId={}", categoryId, userId);
 
+        CategoryEntity result = categoryService.getByIdForOwner(categoryId, userId);
         return ResponseEntity.ok(result);
     }
+
 
     /**
      * Updates an existing category of the authenticated user.
@@ -109,11 +104,11 @@ public class CategoryController {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
         log.info("PUT /api/category/update/{} userId={}", categoryId, userId);
-        CategoryEntity updated = categoryService.update(categoryId, dto, userId);
-        log.info("PUT /api/category/update/{} userId={} -> ok", categoryId, userId);
 
+        CategoryEntity updated = categoryService.update(categoryId, dto, userId);
         return ResponseEntity.ok(updated);
     }
+
 
     /**
      * Creates a new category for the authenticated user.
@@ -133,10 +128,10 @@ public class CategoryController {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
         log.info("POST /api/category/create userId={}", userId);
-        CategoryEntity created = categoryService.create(dto.getName(), userId);
-        log.info("POST /api/category/create userId={} -> created categoryId={}", userId, created.getId());
 
-        return ResponseEntity.status(201).body(created);
+        CategoryEntity created = categoryService.create(dto.getName(), userId);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     /**
@@ -157,8 +152,8 @@ public class CategoryController {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
         log.info("DELETE /api/category/{} userId={}", categoryId, userId);
+
         categoryService.delete(categoryId, userId);
-        log.info("DELETE /api/category/{} userId={} -> deleted", categoryId, userId);
 
         return ResponseEntity.noContent().build();
     }

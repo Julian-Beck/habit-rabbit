@@ -49,6 +49,21 @@ public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
             LocalDate completingDate
     );
 
+    Optional<TrackerEntity> findByHabit_IdAndHabit_User_IdAndCompletingDate(
+            Long habitId,
+            Long userId,
+            LocalDate completingDate
+    );
+
+    boolean existsByHabit_IdAndHabit_User_IdAndCompletingDate(
+            Long habitId,
+            Long userId,
+            LocalDate completingDate
+    );
+
+    long countByHabit_User_Id(Long userId);
+
+
     /**
      * Checks if any completion record exists for the given habit.
      *

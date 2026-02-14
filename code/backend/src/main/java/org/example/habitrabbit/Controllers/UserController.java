@@ -11,11 +11,13 @@ import org.example.habitrabbit.Services.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * REST controller for user management and authentication.
@@ -46,14 +48,16 @@ public class UserController {
      * @return the created UserEntity (with masked password)
      */
     @PostMapping("/register")
-    public ResponseEntity<UserEntity> registerUser(@Valid @RequestBody UserRegisterDTO dto) {
+    public ResponseEntity<UserEntity> registerUser(
+            @Valid @RequestBody UserRegisterDTO dto
+    ) {
         log.info("POST /api/user/register username={}", dto.getUsername());
 
         UserEntity user = userService.createUserIfUnique(dto);
+
         user.setPasswordHash("***");
 
-        log.info("User registered: userId={}", user.getId());
-        return ResponseEntity.status(201).body(user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 
     /**
@@ -63,19 +67,19 @@ public class UserController {
      * @return a success message with a Set-Cookie header
      */
     @PostMapping("/login")
-    public ResponseEntity<String> login(@Valid @RequestBody UserLoginDTO dto) {
+    public ResponseEntity<Map<String, String>> login(@Valid @RequestBody UserLoginDTO dto) {
         log.info("POST /api/user/login username={}", dto.getUsername());
 
         long userId = userService.tryLogin(dto.getUsername(), dto.getPassword());
 
         String cookie = CookieService.getInstance().createCookie(userId);
-        String cookieConfig = CookieService.getInstance().getCookieConfiguration(cookie, "/api/", false);
+        String cookieConfig = CookieService.getInstance().getCookieConfiguration(cookie, "/api/", true);
 
         log.info("User login successful: userId={}", userId);
 
         return ResponseEntity.ok()
-                .header("Set-Cookie", cookieConfig)
-                .body("{\"content\":\"Login successful!\"}");
+                .header(HttpHeaders.SET_COOKIE, cookieConfig)
+                .body(Map.of("content", "Login successful!"));
     }
 
     /**
@@ -85,15 +89,21 @@ public class UserController {
      * @return success message
      */
     @PostMapping("/logout")
-    public ResponseEntity<String> logout(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
+    public ResponseEntity<Map<String, String>> logout(
+            @RequestHeader(HttpHeaders.COOKIE) String cookieHeader
+    ) {
         long userId = CookieService.getInstance().requireUserId(cookieHeader);
 
         log.info("POST /api/user/logout userId={}", userId);
 
         CookieService.getInstance().deleteCookie(cookieHeader);
 
-        log.info("User logged out: userId={}", userId);
-        return ResponseEntity.ok("Logged out successfully!");
+        // Browser-Cookie invalidieren
+        String expiredCookie = "habitrabbit=; Path=/api/; Max-Age=0; HttpOnly; SameSite=Strict";
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, expiredCookie)
+                .body(Map.of("content", "Logged out successfully!"));
     }
 
     /**
@@ -116,9 +126,12 @@ public class UserController {
         userService.deleteUserWithPasswordConfirmation(userId, dto.getPassword());
         CookieService.getInstance().deleteCookie(cookieHeader);
 
-        log.info("User deleted: userId={}", userId);
+        // Browser-Cookie invalidieren
+        String expiredCookie = "habitrabbit=; Path=/api/; Max-Age=0; HttpOnly; SameSite=Strict";
 
-        return ResponseEntity.ok("Deleted successfully!");
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, expiredCookie)
+                .body("Deleted successfully!");
     }
 
     /**
@@ -139,7 +152,6 @@ public class UserController {
 
         userService.updatePassword(userId, dto.getOldPassword(), dto.getNewPassword());
 
-        log.info("Password updated: userId={}", userId);
         return ResponseEntity.ok("Password updated successfully!");
     }
 
@@ -160,9 +172,10 @@ public class UserController {
         log.info("PUT /api/user/update userId={}", userId);
 
         UserEntity updatedUser = userService.updateUser(userId, dto);
+
+        // Password niemals im Response zurückgeben
         updatedUser.setPasswordHash("***");
 
-        log.info("User updated: userId={}", userId);
         return ResponseEntity.ok(updatedUser);
     }
 
@@ -173,30 +186,18 @@ public class UserController {
      * @return user (password masked)
      */
     @GetMapping("")
-    public ResponseEntity<UserEntity> getUser(@RequestHeader(HttpHeaders.COOKIE) String cookieHeader) {
+    public ResponseEntity<UserEntity> getUser(
+            @RequestHeader(HttpHeaders.COOKIE) String cookieHeader
+    ) {
         long userId = CookieService.getInstance().requireUserId(cookieHeader);
 
-        log.info("GET /api/user userId={}", userId);
+        log.debug("GET /api/user userId={}", userId);
 
         UserEntity user = userService.updateStreakWhenAppOpen(userId);
+
+        // Password niemals im Response zurückgeben
         user.setPasswordHash("***");
 
-        log.info("GET /api/user userId={} -> ok", userId);
         return ResponseEntity.ok(user);
-    }
-
-    /**
-     * Retrieves a list of all users in the system.
-     *
-     * @return list of users (may be empty)
-     */
-    @GetMapping("/all")
-    public ResponseEntity<List<UserEntity>> getAllUsers() {
-        log.info("GET /api/user/all");
-
-        List<UserEntity> users = userService.findAllUser();
-
-        log.info("GET /api/user/all -> {} users", (users == null ? 0 : users.size()));
-        return ResponseEntity.ok(users);
     }
 }

@@ -32,11 +32,6 @@ public class TrackerController {
 
     private final TrackerService trackerService;
 
-    /**
-     * Creates a new {@code TrackerController}.
-     *
-     * @param trackerService the service containing business logic for habit progress
-     */
     public TrackerController(TrackerService trackerService) {
         this.trackerService = trackerService;
     }
@@ -60,8 +55,8 @@ public class TrackerController {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
         log.info("POST /api/tracker/done/{} userId={}", habitId, userId);
+
         TrackerEntity tracker = trackerService.markHabitAsDone(habitId, userId, LocalDate.now());
-        log.info("POST /api/tracker/done/{} userId={} -> created trackerId={}", habitId, userId, tracker.getId());
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body("Habit " + tracker.getHabit().getName() + " marked as done for today");
@@ -86,8 +81,8 @@ public class TrackerController {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
         log.info("POST /api/tracker/undo/{} userId={}", habitId, userId);
+
         trackerService.markHabitAsNotDone(habitId, userId, LocalDate.now());
-        log.info("POST /api/tracker/undo/{} userId={} -> ok", habitId, userId);
 
         return ResponseEntity.ok("Habit " + habitId + " is now not marked anymore");
     }
@@ -106,9 +101,9 @@ public class TrackerController {
     ) {
         long userId = CookieService.getInstance().requireUserId(cookieHeader);
 
-        log.info("GET /api/tracker/done/count userId={}", userId);
+        log.debug("GET /api/tracker/done/count userId={}", userId);
+
         long total = trackerService.countAllDoneEntriesForUser(userId);
-        log.info("GET /api/tracker/done/count userId={} -> {}", userId, total);
 
         return ResponseEntity.ok(total);
     }
@@ -130,9 +125,9 @@ public class TrackerController {
     ) {
         long userId = CookieService.getInstance().requireUserId(cookie);
 
-        log.info("GET /api/tracker/done/{} userId={}", habitId, userId);
+        log.debug("GET /api/tracker/done/{} userId={}", habitId, userId);
+
         boolean isDoneToday = trackerService.isHabitDoneOnDate(habitId, userId, LocalDate.now());
-        log.info("GET /api/tracker/done/{} userId={} -> {}", habitId, userId, isDoneToday);
 
         return ResponseEntity.ok(isDoneToday);
     }

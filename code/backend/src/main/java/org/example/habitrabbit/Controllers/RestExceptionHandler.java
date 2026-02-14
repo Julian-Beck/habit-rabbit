@@ -12,8 +12,10 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -160,28 +162,80 @@ public class RestExceptionHandler {
         return ResponseEntity.status(status).body(body);
     }
 
-    /**
-     * Handles missing required request headers (e.g. Cookie header).
-     *
-     * @param ex thrown when a required header is missing
-     * @return HTTP 400 with consistent error payload
-     */
-    @ExceptionHandler(MissingRequestHeaderException.class)
-    public ResponseEntity<ApiError> handleMissingHeader(MissingRequestHeaderException ex, HttpServletRequest request) {
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
         HttpStatus status = HttpStatus.BAD_REQUEST;
         String path = request.getRequestURI();
 
-        log.warn("Missing header {} - {}", path, ex.getHeaderName());
+        String name = ex.getName(); // Parametername
+        log.warn("Type mismatch {} - parameter '{}' value='{}'", path, name, ex.getValue());
 
         ApiError body = ApiError.of(
                 status.value(),
                 status.getReasonPhrase(),
-                "Missing required header: " + ex.getHeaderName(),
+                "Invalid parameter: " + name,
                 path
         );
 
         return ResponseEntity.status(status).body(body);
     }
+
+
+
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<ApiError> handleMissingHeader(MissingRequestHeaderException ex, HttpServletRequest request) {
+        String header = ex.getHeaderName();
+        String path = request.getRequestURI();
+
+        // Cookie fehlt = nicht eingeloggt => 401 (wie du es willst)
+        if ("Cookie".equalsIgnoreCase(header)) {
+            HttpStatus status = HttpStatus.UNAUTHORIZED;
+
+            log.warn("Missing auth header {} - {}", path, header);
+
+            ApiError body = ApiError.of(
+                    status.value(),
+                    status.getReasonPhrase(),
+                    "Session invalid or missing.",
+                    path
+            );
+
+            return ResponseEntity.status(status).body(body);
+        }
+
+        // andere Header fehlen => 400
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+
+        log.warn("Missing header {} - {}", path, header);
+
+        ApiError body = ApiError.of(
+                status.value(),
+                status.getReasonPhrase(),
+                "Missing required header: " + header,
+                path
+        );
+
+        return ResponseEntity.status(status).body(body);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiError> handleMissingParam(MissingServletRequestParameterException ex, HttpServletRequest request) {
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+        String path = request.getRequestURI();
+
+        log.warn("Missing request param {} - {}", path, ex.getParameterName());
+
+        ApiError body = ApiError.of(
+                status.value(),
+                status.getReasonPhrase(),
+                "Missing required parameter: " + ex.getParameterName(),
+                path
+        );
+
+        return ResponseEntity.status(status).body(body);
+    }
+
+
 
     /**
      * Fallback handler for all unexpected exceptions (500 Internal Server Error).

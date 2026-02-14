@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.List;
 
 /**
  * Service layer for user management and authentication.
@@ -40,32 +39,6 @@ public class UserService {
     @Autowired
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
-    }
-
-    /**
-     * Loads a user by id.
-     *
-     * @param userId the user id
-     * @return the user entity
-     * @throws NotFoundException if the user does not exist
-     */
-    public UserEntity findUserById(Long userId) {
-        if (userId == null || userId <= 0) {
-            throw new ValidationException("UserId must be valid");
-        }
-
-        return userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
-    }
-
-    /**
-     * Returns all users in the system.
-     *
-     * @return list of all users (may be empty)
-     */
-    public List<UserEntity> findAllUser() {
-        log.debug("Load all users");
-        return userRepository.findAll();
     }
 
     /**
@@ -115,34 +88,6 @@ public class UserService {
     }
 
     /**
-     * Deletes a user by id if the user exists.
-     *
-     * @param userId the user id
-     * @return the deleted user entity
-     * @throws NotFoundException if the user does not exist
-     * @throws PersistenceException if deletion fails
-     */
-    public UserEntity deleteUserIfExist(Long userId) {
-        if (userId == null || userId <= 0) {
-            throw new ValidationException("UserId must be valid");
-        }
-
-        log.info("Delete user userId={}", userId);
-
-        UserEntity user = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
-
-        try {
-            userRepository.delete(user);
-            log.info("Deleted user userId={} -> ok", userId);
-            return user;
-        } catch (Exception e) {
-            log.error("Failed to delete user userId={}", userId, e);
-            throw new PersistenceException("Failed to delete user " + userId, e);
-        }
-    }
-
-    /**
      * Authenticates a user by username and password.
      *
      * @param username the username
@@ -153,22 +98,25 @@ public class UserService {
      */
     public long tryLogin(String username, String password) {
         String name = username == null ? null : username.trim();
-        if (name == null || name.isBlank()) throw new ValidationException("Username must not be blank");
-        if (password == null || password.isBlank()) throw new ValidationException("Password must not be blank");
-
-        log.info("Login attempt username={}", name);
+        if (name == null || name.isBlank()) {
+            throw new ValidationException("Username must not be blank");
+        }
+        if (password == null || password.isBlank()) {
+            throw new ValidationException("Password must not be blank");
+        }
 
         UserEntity user = userRepository.findByName(name)
                 .orElseThrow(() -> new UnauthorizedException("Invalid credentials"));
 
-        if (user.getPasswordHash() == null || !user.getPasswordHash().equals(password)) {
+        String hash = user.getPasswordHash();
+        if (hash == null || !hash.equals(password)) {
             throw new UnauthorizedException("Invalid credentials");
         }
 
-        log.info("Login successful userId={}", user.getId());
-
+        log.info("Login ok userId={}", user.getId());
         return user.getId();
     }
+
 
     /**
      * Updates the password for an existing user.
@@ -181,8 +129,8 @@ public class UserService {
      * @throws UnauthorizedException if {@code oldPassword} is incorrect
      * @throws PersistenceException if persistence fails
      */
-    public void updatePassword(Long userId, String oldPassword, String newPassword) {
-        if (userId == null || userId <= 0) {
+    public void updatePassword(long userId, String oldPassword, String newPassword) {
+        if (userId < 1) {
             throw new ValidationException("UserId must be valid");
         }
         if (oldPassword == null || oldPassword.isBlank()) {
@@ -192,12 +140,11 @@ public class UserService {
             throw new ValidationException("New password must not be blank");
         }
 
-        log.info("Update password userId={}", userId);
-
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 
-        if (user.getPasswordHash() == null || !user.getPasswordHash().equals(oldPassword)) {
+        String hash = user.getPasswordHash();
+        if (hash == null || !hash.equals(oldPassword)) {
             throw new UnauthorizedException("Invalid credentials");
         }
 
@@ -205,11 +152,12 @@ public class UserService {
 
         try {
             userRepository.save(user);
-            log.info("Password updated userId={} -> ok", userId);
         } catch (Exception e) {
             log.error("Failed to update password userId={}", userId, e);
             throw new PersistenceException("Failed to update password", e);
         }
+
+        log.info("Password updated userId={}", userId);
     }
 
     /**
@@ -256,31 +204,33 @@ public class UserService {
      * @throws UnauthorizedException if the password does not match
      * @throws PersistenceException if deletion fails
      */
-    public void deleteUserWithPasswordConfirmation(Long userId, String password) {
-        if (userId == null || userId <= 0) {
+    public void deleteUserWithPasswordConfirmation(long userId, String password) {
+        if (userId < 1) {
             throw new ValidationException("UserId must be valid");
         }
         if (password == null || password.isBlank()) {
             throw new ValidationException("Password must not be blank");
         }
 
-        log.info("Delete user with confirmation userId={}", userId);
-
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 
-        if (user.getPasswordHash() == null || !user.getPasswordHash().equals(password)) {
+        String hash = user.getPasswordHash();
+        // KRITISCH: Negation
+        if (hash == null || !hash.equals(password)) {
             throw new UnauthorizedException("Invalid credentials");
         }
 
         try {
             userRepository.delete(user);
-            log.info("Deleted user userId={} -> ok", userId);
         } catch (Exception e) {
             log.error("Failed to delete user userId={}", userId, e);
-            throw new PersistenceException("Failed to delete user " + userId, e);
+            throw new PersistenceException("Failed to delete user", e);
         }
+
+        log.info("User deleted userId={}", userId);
     }
+
 
     /**
      * Updates the user's login streak when the app is opened.
@@ -305,6 +255,8 @@ public class UserService {
             throw new ValidationException("UserId must be valid");
         }
 
+        log.info("Update login streak userId={}", userId);
+
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 
@@ -312,6 +264,7 @@ public class UserService {
         LocalDate lastLogin = user.getLastLoginDate();
 
         if (lastLogin != null && lastLogin.equals(today)) {
+            log.info("Login streak unchanged userId={} (already logged today)", userId);
             return user;
         }
 
@@ -319,16 +272,18 @@ public class UserService {
             user.setLoginStreak(1);
         } else if (lastLogin.plusDays(1).equals(today)) {
             user.setLoginStreak(user.getLoginStreak() + 1);
-        } else if (!lastLogin.equals(today)) {
+        } else {
             user.setLoginStreak(0);
         }
 
         user.setLastLoginDate(today);
 
         try {
-            userRepository.save(user);
-            return user;
+            UserEntity saved = userRepository.save(user);
+            log.info("Login streak updated userId={} streak={}", userId, saved.getLoginStreak());
+            return saved;
         } catch (Exception e) {
+            log.error("Failed to update login streak userId={}", userId, e);
             throw new PersistenceException("Failed to update login streak for user " + userId, e);
         }
     }
