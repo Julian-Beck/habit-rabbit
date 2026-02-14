@@ -145,9 +145,18 @@ public class HabitIntegrationTests {
 
     @Test
     public void testGetHabitByCategory() throws Exception {
+        HabitEntity habitEntity = new HabitEntity();
+        habitEntity.setName("painting");
+        habitEntity.setUser(testUser);
+        habitEntity.setCategory(testCategory);
+        habitEntity.setFrequency(FrequencyOfHabit.WEEKLY);
+        habitRepository.save(habitEntity);
+
         mockMvc.perform(get("/api/habit/all/by-category/" + testCategory.getId())
                         .header("Cookie", cookieForAuthentification))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].name").value("painting"));
     }
 }
 
