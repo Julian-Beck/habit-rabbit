@@ -75,7 +75,6 @@ public class UserService {
         UserEntity user = new UserEntity();
         user.setName(name);
         user.setPasswordHash(password);
-        user.setDescription(dto.getDescription());
 
         try {
             UserEntity saved = userRepository.save(user);
@@ -181,8 +180,6 @@ public class UserService {
 
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
-
-        user.setDescription(dto.getDescription());
 
         try {
             UserEntity saved = userRepository.save(user);

@@ -19,14 +19,14 @@ const LoginUI = () => {
             setStateMessage("Login successful!");
             navigate("/");
         } catch (error) {
-            // apiFetch(ApiError) Support:
+
             if (error?.status === 401) {
                 setStateMessage("Login failed. Please check your credentials.");
                 return;
             }
 
             if (error?.status === 400 && error?.fieldErrors) {
-                // Optional: du könntest fieldErrors konkret anzeigen
+
                 setStateMessage("Please check your input.");
                 return;
             }

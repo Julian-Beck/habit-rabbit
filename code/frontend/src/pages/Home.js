@@ -78,12 +78,11 @@ function Home() {
         return () => ac.abort();
     }, [user, totalDone]);
 
-    //Loading
+
     if (user === undefined) {
         return <div>Loading...</div>;
     }
 
-    //Not logged in
     if (user === null) {
         return (
             <div style={{ padding: 16 }}>

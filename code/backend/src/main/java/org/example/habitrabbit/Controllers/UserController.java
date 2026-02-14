@@ -98,7 +98,6 @@ public class UserController {
 
         CookieService.getInstance().deleteCookie(cookieHeader);
 
-        // Browser-Cookie invalidieren
         String expiredCookie = "habitrabbit=; Path=/api/; Max-Age=0; HttpOnly; SameSite=Strict";
 
         return ResponseEntity.ok()
@@ -126,7 +125,6 @@ public class UserController {
         userService.deleteUserWithPasswordConfirmation(userId, dto.getPassword());
         CookieService.getInstance().deleteCookie(cookieHeader);
 
-        // Browser-Cookie invalidieren
         String expiredCookie = "habitrabbit=; Path=/api/; Max-Age=0; HttpOnly; SameSite=Strict";
 
         return ResponseEntity.ok()
@@ -173,7 +171,6 @@ public class UserController {
 
         UserEntity updatedUser = userService.updateUser(userId, dto);
 
-        // Password niemals im Response zurückgeben
         updatedUser.setPasswordHash("***");
 
         return ResponseEntity.ok(updatedUser);
@@ -195,7 +192,6 @@ public class UserController {
 
         UserEntity user = userService.updateStreakWhenAppOpen(userId);
 
-        // Password niemals im Response zurückgeben
         user.setPasswordHash("***");
 
         return ResponseEntity.ok(user);

@@ -1,5 +1,3 @@
-// src/api/client.js
-
 const API_BASE = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export class ApiError extends Error {
@@ -14,7 +12,6 @@ export class ApiError extends Error {
 }
 
 export async function apiFetch(path, options = {}) {
-    // Only set Content-Type when we actually send a body
     const headers = {
         ...(options.headers || {}),
     };
@@ -28,7 +25,6 @@ export async function apiFetch(path, options = {}) {
         ...options,
     });
 
-    // 204 => no body
     if (res.status === 204) return null;
 
     const contentType = res.headers.get("content-type") || "";
@@ -42,7 +38,6 @@ export async function apiFetch(path, options = {}) {
     }
 
     if (!res.ok) {
-        // Backend ApiError shape: { status, error, message, path, fieldErrors? }
         if (body && typeof body === "object") {
             throw new ApiError(body.message || body.error || `HTTP ${res.status}`, {
                 status: body.status ?? res.status,

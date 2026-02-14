@@ -82,7 +82,6 @@ public class CategoryController {
         return ResponseEntity.ok(result);
     }
 
-
     /**
      * Updates an existing category of the authenticated user.
      *
@@ -108,7 +107,6 @@ public class CategoryController {
         CategoryEntity updated = categoryService.update(categoryId, dto, userId);
         return ResponseEntity.ok(updated);
     }
-
 
     /**
      * Creates a new category for the authenticated user.

@@ -142,7 +142,7 @@ public class RestExceptionHandler {
     public ResponseEntity<ApiError> handleConstraintViolation(ConstraintViolationException ex, HttpServletRequest request) {
         Map<String, String> fieldErrors = new HashMap<>();
         for (ConstraintViolation<?> v : ex.getConstraintViolations()) {
-            // propertyPath contains something like: "getById.habitId"
+
             fieldErrors.put(v.getPropertyPath().toString(), v.getMessage());
         }
 
@@ -187,7 +187,7 @@ public class RestExceptionHandler {
         String header = ex.getHeaderName();
         String path = request.getRequestURI();
 
-        // Cookie fehlt = nicht eingeloggt => 401 (wie du es willst)
+        // Cookie fehlt = nicht eingeloggt => 401
         if ("Cookie".equalsIgnoreCase(header)) {
             HttpStatus status = HttpStatus.UNAUTHORIZED;
 
