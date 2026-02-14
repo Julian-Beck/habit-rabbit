@@ -1,42 +1,48 @@
-import React, { useState } from 'react';
-import '../styles/login.css';
-import loginService from '../services/LoginService'
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import "../styles/login.css";
+import loginService from "../services/LoginService";
+import { useNavigate } from "react-router-dom";
 
-const LoginUI = () => {    
-    const [username, setUsername] = useState('');
-    const [password, setPassword] = useState('');
-    const [stateMessage, setStateMessage] = useState('');
+const LoginUI = () => {
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+    const [stateMessage, setStateMessage] = useState("");
 
     const navigate = useNavigate();
 
-    console.log("API URL:", process.env.REACT_APP_BACKEND_URL);
-
-
     const handleSubmit = async (event) => {
         event.preventDefault();
-        setStateMessage(null); // Reset error state
+        setStateMessage("");
 
         try {
-            const result = await loginService.login(username, password);
-            // Handle success
-            console.log('Login Successful:', result);
-            setStateMessage('Login Successful: ' + JSON.stringify(result))
-            navigate('/');
+            await loginService.login(username, password);
+            setStateMessage("Login successful!");
+            navigate("/");
         } catch (error) {
-            setStateMessage('Login failed. Please check your credentials.');
+            // apiFetch(ApiError) Support:
+            if (error?.status === 401) {
+                setStateMessage("Login failed. Please check your credentials.");
+                return;
+            }
+
+            if (error?.status === 400 && error?.fieldErrors) {
+                // Optional: du könntest fieldErrors konkret anzeigen
+                setStateMessage("Please check your input.");
+                return;
+            }
+
+            setStateMessage(error?.message || "Login failed. Please try again.");
         }
     };
 
-    const handleClickRegister = async (event) => {
+    const handleClickRegister = (event) => {
         event.preventDefault();
-        // Route to register page
-        navigate('/register');
-    }
+        navigate("/register");
+    };
 
     return (
         <div>
-            <form class="bar" onSubmit={handleSubmit}>
+            <form className="bar" onSubmit={handleSubmit}>
                 <div>
                     <label>Username:</label>
                     <input
@@ -44,8 +50,9 @@ const LoginUI = () => {
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         required
-                        />
+                    />
                 </div>
+
                 <div>
                     <label>Password:</label>
                     <input
@@ -55,15 +62,17 @@ const LoginUI = () => {
                         required
                     />
                 </div>
-                <div class="flex-reverse">
+
+                <div className="flex-reverse">
                     <button type="submit">Login</button>
                     {stateMessage && <p>{stateMessage}</p>}
-                    <button onClick={handleClickRegister}>Register</button>
+                    <button type="button" onClick={handleClickRegister}>
+                        Register
+                    </button>
                 </div>
             </form>
         </div>
     );
-
 };
 
 export default LoginUI;

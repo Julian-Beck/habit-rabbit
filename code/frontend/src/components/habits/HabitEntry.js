@@ -2,6 +2,19 @@ import React, { useEffect, useState } from "react";
 import "../../styles/login.css";
 import "../../styles/index.css"
 
+/**
+ * Component representing a single row in the habit table.
+ * * Manages its own "done" state for the current day and handles interactions
+ * like checking/unchecking a habit and triggering deletion.
+ * * @component
+ * @param {Object} habit - The habit entity data.
+ * @param {number|string} habit.id - Unique ID of the habit.
+ * @param {string} habit.name - Name of the habit.
+ * @param {Object} [habit.category] - Category object associated with the habit.
+ * @param {string} habit.frequency - Frequency of the habit (e.g., "DAILY").
+ * @param {Function} onDelete - Callback function to handle habit deletion from the parent list.
+ * @returns {JSX.Element} A table row representing the habit.
+ */
 const HabitEntry = ({ habit, onDelete }) => {
     const [isDone, setIsDone] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -24,7 +37,6 @@ const HabitEntry = ({ habit, onDelete }) => {
                 setIsDone(false);
             }
         })();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [habit.id]);
 
     const markHabitAsDoneForToday = async () => {

@@ -1,42 +1,52 @@
-import React, { useState } from 'react';
-import "../styles/login.css"
-import registerService from '../services/RegisterService'
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import "../styles/login.css";
+import registerService from "../services/RegisterService";
+import { useNavigate } from "react-router-dom";
 
-function RegisterUI() {    
-    const [username, setUsername] = useState('');
-    const [password, setPassword] = useState('');
-    const [passwordDupliacte, setPasswordDuplicate] = useState('');
-    const [stateMessage, setStateMessage] = useState('');
+function RegisterUI() {
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+    const [passwordDuplicate, setPasswordDuplicate] = useState("");
+    const [stateMessage, setStateMessage] = useState("");
 
     const navigate = useNavigate();
 
     const handleClickAlreadyRegistered = (event) => {
-        // back to login page
-        navigate('/login');
-    }
+        event.preventDefault();
+        navigate("/login");
+    };
 
     const handleSubmit = async (event) => {
-        if (password !== passwordDupliacte) {
-            throw Error("Faulty password")
-        }
         event.preventDefault();
-        setStateMessage(null); // Reset error state
+        setStateMessage("");
+
+        if (password !== passwordDuplicate) {
+            setStateMessage("Passwords do not match.");
+            return;
+        }
 
         try {
-            const result = await registerService.register(username, password);
-            // Handle success
-            console.log('Registration successful:', result);
-            setStateMessage('Registration successful: ' + JSON.stringify(result))
-            navigate('/login')
+            await registerService.register(username, password);
+            setStateMessage("Registration successful!");
+            navigate("/login");
         } catch (error) {
-            setStateMessage('Registration failed. Please check your credentials.');
+            if (error?.status === 409) {
+                setStateMessage("Username already exists.");
+                return;
+            }
+
+            if (error?.status === 400 && error?.fieldErrors) {
+                setStateMessage("Please check your input.");
+                return;
+            }
+
+            setStateMessage(error?.message || "Registration failed. Please try again.");
         }
-    }
+    };
 
     return (
         <div>
-            <form class="bar" onSubmit={handleSubmit}>
+            <form className="bar" onSubmit={handleSubmit}>
                 <div>
                     <label>Username:</label>
                     <input
@@ -46,6 +56,7 @@ function RegisterUI() {
                         required
                     />
                 </div>
+
                 <div>
                     <label>Password:</label>
                     <input
@@ -55,23 +66,27 @@ function RegisterUI() {
                         required
                     />
                 </div>
+
                 <div>
                     <label>Password again:</label>
                     <input
                         type="password"
-                        value={passwordDupliacte}
+                        value={passwordDuplicate}
                         onChange={(e) => setPasswordDuplicate(e.target.value)}
                         required
                     />
                 </div>
-                <div class="flex-reverse">
+
+                <div className="flex-reverse">
                     <button type="submit">Register</button>
                     {stateMessage && <p>{stateMessage}</p>}
-                    <button onClick={handleClickAlreadyRegistered}>Already Registered</button>
+                    <button type="button" onClick={handleClickAlreadyRegistered}>
+                        Already Registered
+                    </button>
                 </div>
             </form>
         </div>
     );
-};
+}
 
 export default RegisterUI;

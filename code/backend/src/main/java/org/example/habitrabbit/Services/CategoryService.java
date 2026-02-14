@@ -2,84 +2,204 @@ package org.example.habitrabbit.Services;
 
 import org.example.habitrabbit.DTOs.CategoryUpdateDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
+import org.example.habitrabbit.Exceptions.ConflictException;
+import org.example.habitrabbit.Exceptions.ForbiddenException;
+import org.example.habitrabbit.Exceptions.NotFoundException;
+import org.example.habitrabbit.Exceptions.PersistenceException;
+import org.example.habitrabbit.Exceptions.ValidationException;
 import org.example.habitrabbit.Repositories.CategoryRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Service layer for managing {@link CategoryEntity} instances.
+ * <p>
+ * This service encapsulates validation, ownership checks, and persistence operations
+ * for categories. Domain-specific exceptions are thrown to be mapped to HTTP responses
+ * by the global exception handler.
+ * </p>
+ */
 @Service
 public class CategoryService {
 
+    private static final Logger log = LoggerFactory.getLogger(CategoryService.class);
+
     private final CategoryRepository categoryRepository;
 
+    /**
+     * Creates a new {@code CategoryService}.
+     *
+     * @param categoryRepository repository for category persistence and queries
+     */
     public CategoryService(CategoryRepository categoryRepository) {
         this.categoryRepository = categoryRepository;
     }
-    public Optional<CategoryEntity> findCategoryById(long id) {
-        return categoryRepository.findById(id);
-    }
-    public Optional<CategoryEntity> findCategoryByName(String name) {
-        return categoryRepository.findByName(name);
-    }
-    public CategoryEntity update(Long categoryId, CategoryUpdateDTO dto, Long userId) {
-        CategoryEntity entity = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
 
-        if (entity.getUser() == null || !Objects.equals(entity.getUser().getId(), userId)) {
-            throw new RuntimeException("Forbidden");
-        }
-        if (dto.getName() == null || dto.getName().isBlank()) {
-            throw new RuntimeException("Name must not be blank");
-        }
-        entity.setName(dto.getName().trim());
-        return categoryRepository.save(entity);
+    /**
+     * Loads a category by its id.
+     *
+     * @param id the category id
+     * @return the category entity
+     * @throws ValidationException if {@code id <= 0}
+     * @throws NotFoundException if the category does not exist
+     */
+    public CategoryEntity getById(long id) {
+        if (id <= 0) throw new ValidationException("CategoryId must be valid");
+
+        log.debug("Load category by id={}", id);
+
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Category " + id + " not found"));
     }
 
+    /**
+     * Loads a category by id and verifies that the given user is the owner.
+     *
+     * @param categoryId the category id
+     * @param userId the authenticated user's id
+     * @return the owned category entity
+     * @throws ValidationException if {@code categoryId <= 0} or {@code userId <= 0}
+     * @throws NotFoundException if the category does not exist
+     * @throws ForbiddenException if the category is not owned by the given user
+     */
+    public CategoryEntity getByIdForOwner(long categoryId, long userId) {
+        if (userId <= 0) throw new ValidationException("UserId must be valid");
+
+        log.debug("Load categoryId={} for owner userId={}", categoryId, userId);
+
+        CategoryEntity entity = getById(categoryId);
+
+        if (entity.getUser() == null
+                || entity.getUser().getId() == null
+                || !Objects.equals(entity.getUser().getId(), userId)) {
+            log.warn("Forbidden access to categoryId={} by userId={}", categoryId, userId);
+            throw new ForbiddenException("Not owner of category " + categoryId);
+        }
+
+        return entity;
+    }
+
+    /**
+     * Updates the name of a category owned by the given user.
+     *
+     * @param categoryId the category id
+     * @param dto the update payload (must contain a non-blank name)
+     * @param userId the authenticated user's id
+     * @return the updated category entity
+     * @throws ValidationException if {@code categoryId <= 0}, {@code userId <= 0}, or name is blank
+     * @throws NotFoundException if the category does not exist
+     * @throws ForbiddenException if the category is not owned by the given user
+     * @throws PersistenceException if saving fails
+     */
+    public CategoryEntity update(long categoryId, CategoryUpdateDTO dto, long userId) {
+        if (userId <= 0) throw new ValidationException("UserId must be valid");
+
+        log.info("Update categoryId={} userId={}", categoryId, userId);
+
+        CategoryEntity entity = getByIdForOwner(categoryId, userId);
+
+        String trimmed = dto == null ? null : (dto.getName() == null ? null : dto.getName().trim());
+        if (trimmed == null || trimmed.isBlank()) {
+            throw new ValidationException("Name must not be blank");
+        }
+
+        entity.setName(trimmed);
+
+        try {
+            CategoryEntity saved = categoryRepository.save(entity);
+            log.info("Updated categoryId={} userId={} -> ok", categoryId, userId);
+            return saved;
+        } catch (Exception e) {
+            log.error("Failed to update categoryId={} userId={}", categoryId, userId, e);
+            throw new PersistenceException("Failed to update category " + categoryId, e);
+        }
+    }
+
+    /**
+     * Returns all categories belonging to a user.
+     *
+     * @param userId the authenticated user's id
+     * @return a set of categories (may be empty)
+     * @throws ValidationException if {@code userId <= 0}
+     */
     public Set<CategoryEntity> getAllCategoriesForUser(long userId) {
-        List<CategoryEntity> category = categoryRepository.findAllByUser_Id(userId);
+        if (userId <= 0) throw new ValidationException("UserId must be valid");
 
-        return category.stream()
+        log.debug("Load all categories for userId={}", userId);
+
+        List<CategoryEntity> categories = categoryRepository.findAllByUser_Id(userId);
+
+        return categories.stream()
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
     }
 
+    /**
+     * Creates a new category for the given user.
+     *
+     * @param name the category name
+     * @param userId the authenticated user's id
+     * @return the created category entity
+     * @throws ValidationException if {@code userId <= 0} or {@code name} is blank
+     * @throws ConflictException if a category with the same name already exists for the user
+     * @throws PersistenceException if saving fails
+     */
     public CategoryEntity create(String name, long userId) {
+        if (userId <= 0) throw new ValidationException("UserId must be valid");
+
         String trimmed = name == null ? null : name.trim();
         if (trimmed == null || trimmed.isBlank()) {
-            throw new RuntimeException("Name must not be blank");
+            throw new ValidationException("Name must not be blank");
         }
 
+        log.info("Create category name='{}' userId={}", trimmed, userId);
+
         if (categoryRepository.existsByNameAndUser_Id(trimmed, userId)) {
-            throw new RuntimeException("Category name already exists");
+            log.warn("Category name conflict name='{}' userId={}", trimmed, userId);
+            throw new ConflictException("Category name already exists");
         }
 
         CategoryEntity category = new CategoryEntity(trimmed, userId);
-        return categoryRepository.save(category);
+
+        try {
+            CategoryEntity saved = categoryRepository.save(category);
+            log.info("Created categoryId={} userId={}", saved.getId(), userId);
+            return saved;
+        } catch (Exception e) {
+            log.error("Failed to create category name='{}' userId={}", trimmed, userId, e);
+            throw new PersistenceException("Failed to create category", e);
+        }
     }
 
+    /**
+     * Deletes a category owned by the given user.
+     *
+     * @param categoryId the category id
+     * @param userId the authenticated user's id
+     * @throws ValidationException if {@code categoryId <= 0} or {@code userId <= 0}
+     * @throws NotFoundException if the category does not exist
+     * @throws ForbiddenException if the category is not owned by the given user
+     * @throws PersistenceException if deletion fails
+     */
     public void delete(long categoryId, long userId) {
-        CategoryEntity entity = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
+        if (userId <= 0) throw new ValidationException("UserId must be valid");
 
-        if (entity.getUser() == null || !Objects.equals(entity.getUser().getId(), userId)) {
-            throw new RuntimeException("Forbidden");
+        log.info("Delete categoryId={} userId={}", categoryId, userId);
+
+        CategoryEntity entity = getByIdForOwner(categoryId, userId);
+
+        try {
+            categoryRepository.delete(entity);
+            log.info("Deleted categoryId={} userId={} -> ok", categoryId, userId);
+        } catch (Exception e) {
+            log.error("Failed to delete categoryId={} userId={}", categoryId, userId, e);
+            throw new PersistenceException("Failed to delete category " + categoryId, e);
         }
-
-        categoryRepository.delete(entity);
-    }
-
-    public CategoryEntity getByIdForOwner(Long categoryId, Long userId) {
-        CategoryEntity entity = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category %d not found".formatted(categoryId)));
-
-        if (entity.getUser() == null || !Objects.equals(entity.getUser().getId(), userId)) {
-            throw new RuntimeException("Forbidden");
-        }
-
-        return entity;
     }
 }
