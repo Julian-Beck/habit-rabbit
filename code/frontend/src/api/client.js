@@ -1,47 +1,62 @@
-/**
- * Base URL for the backend API, retrieved from environment variables.
- * @constant {string}
- */
-const API_BASE = `${process.env.REACT_APP_BACKEND_URL}/api`
+// src/api/client.js
 
-/**
- * A wrapper around the native Fetch API to handle boilerplate tasks for the HabitRabbit backend.
- * * Features:
- * - Automatically prepends the API base URL.
- * - Sets 'credentials: include' to ensure session cookies are sent with requests.
- * - Sets default 'Content-Type: application/json' headers.
- * - Handles HTTP errors by throwing an Exception with the response text.
- * - Parses JSON automatically, but falls back to plain text if the content type differs.
- * - Handles HTTP 204 (No Content) by returning null.
- *
- * @async
- * @param {string} path - The API endpoint path (e.g., "/category/all").
- * @param {Object} [options={}] - Additional fetch options (method, headers, body, etc.).
- * @throws {Error} Throws an error if the response status is not 'ok' (2xx).
- * @returns {Promise<any>} A promise that resolves to the parsed JSON body, plain text, or null.
- */
+const API_BASE = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+export class ApiError extends Error {
+    constructor(message, { status, path, fieldErrors, raw } = {}) {
+        super(message);
+        this.name = "ApiError";
+        this.status = status;
+        this.path = path;
+        this.fieldErrors = fieldErrors;
+        this.raw = raw; // original response body (string or object)
+    }
+}
+
 export async function apiFetch(path, options = {}) {
+    // Only set Content-Type when we actually send a body
+    const headers = {
+        ...(options.headers || {}),
+    };
+    if (options.body && !headers["Content-Type"]) {
+        headers["Content-Type"] = "application/json";
+    }
+
     const res = await fetch(`${API_BASE}${path}`, {
         credentials: "include",
-        headers: {
-            "Content-Type": "application/json",
-            ...(options.headers || {}),
-        },
+        headers,
         ...options,
     });
 
-    if (!res.ok) {
-        const text = await res.text().catch(() => "");
-        const msg = text || `HTTP ${res.status}`;
-        throw new Error(msg);
-    }
-
-    // 204 => no Body
+    // 204 => no body
     if (res.status === 204) return null;
 
     const contentType = res.headers.get("content-type") || "";
-    if (!contentType.includes("application/json")) {
-        return await res.text();
+    const isJson = contentType.includes("application/json");
+
+    let body;
+    if (isJson) {
+        body = await res.json().catch(() => null);
+    } else {
+        body = await res.text().catch(() => "");
     }
-    return await res.json();
+
+    if (!res.ok) {
+        // Backend ApiError shape: { status, error, message, path, fieldErrors? }
+        if (body && typeof body === "object") {
+            throw new ApiError(body.message || body.error || `HTTP ${res.status}`, {
+                status: body.status ?? res.status,
+                path: body.path,
+                fieldErrors: body.fieldErrors,
+                raw: body,
+            });
+        }
+
+        const msg =
+            typeof body === "string" && body.trim() ? body : `HTTP ${res.status}`;
+
+        throw new ApiError(msg, { status: res.status, raw: body });
+    }
+
+    return body;
 }
