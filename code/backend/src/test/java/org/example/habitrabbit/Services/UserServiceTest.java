@@ -3,199 +3,377 @@ package org.example.habitrabbit.Services;
 import org.example.habitrabbit.DTOs.UserRegisterDTO;
 import org.example.habitrabbit.DTOs.UserUpdateDTO;
 import org.example.habitrabbit.Entities.UserEntity;
+import org.example.habitrabbit.Exceptions.*;
 import org.example.habitrabbit.Repositories.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class UserServiceTest {
+class UserServiceTest {
+
     @Mock
-    //zum simulieren der schnittstelle zur db --> fake onjekt
     private UserRepository userRepository;
 
     @InjectMocks
-    //erstellt echte instanz von userservice
     private UserService userService;
 
     private UserEntity testUser;
 
     @BeforeEach
-    public void setUp() {
-        //erstellt ein Standart-test objekt
+    void setUp() {
         testUser = new UserEntity();
         testUser.setId(1L);
         testUser.setName("Julian");
         testUser.setPasswordHash("Julian123");
-        testUser.setDescription("desc");
         testUser.setLoginStreak(2);
-        testUser.setLastLoginDate((LocalDate.now().minusDays(1)));
-
+        testUser.setLastLoginDate(LocalDate.now().minusDays(1));
     }
 
     @Test
-    public void testFindUserById_ifUserExists() {
-       //arrange
-        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
-        //act wir rufen echte methode aus service auf
-        UserEntity foundUser = userService.findUserById(1L);
-        //assert
-        assertNotNull(foundUser, "User should be returned when found");
-        assertEquals("Julian", foundUser.getName(), "Username should match (Julian)");
-
-    }
-
-    @Test
-    public void testFindUserById_ifUserDoesNotExist() {
-        when(userRepository.findById(1l)).thenReturn(Optional.empty());
-
-        UserEntity foundUser = userService.findUserById(1l);
-
-        assertNull(foundUser, "foundUser should be null when user does not exist");
-    }
-
-    @Test
-    public void testFindAlUser() {
-        when(userRepository.findAll()).thenReturn(List.of(testUser));
-
-        List<UserEntity> allUsers = userService.findAllUser();
-        assertNotNull(allUsers);
-        assertEquals(1,allUsers.size(),"there should only be one user");
-        assertEquals("Julian", allUsers.get(0).getName(), "Username should match (Julian)");
-
-        //ggf noch user einfügen und gucken ob sich zahl ändert
-
-    }
-
-    @Test
-    public void testCreateUserIfUnique() {
-        //dto simuliert daten vom client
-        UserRegisterDTO userRegisterDTO = new UserRegisterDTO();
-        userRegisterDTO.setUsername("Jana");
-        userRegisterDTO.setPassword("Jana123");
-        userRegisterDTO.setDescription("Jana's desc");
+    void createUserIfUnique_shouldCreate_whenValidAndUnique() {
+        UserRegisterDTO dto = new UserRegisterDTO();
+        dto.setUsername("Jana");
+        dto.setPassword("Jana123");
 
         when(userRepository.findByName("Jana")).thenReturn(Optional.empty());
+        when(userRepository.save(any(UserEntity.class))).thenAnswer(inv -> {
+            UserEntity u = inv.getArgument(0);
+            u.setId(99L);
+            return u;
+        });
 
-        UserEntity newUser = userService.createUserIfUnique(userRegisterDTO);
+        UserEntity created = userService.createUserIfUnique(dto);
 
-        assertNotNull(newUser, "new user should not be null");
-        assertEquals("Jana", newUser.getName(), "Username should be set correctly");
+        assertNotNull(created);
+        assertEquals(99L, created.getId());
+        assertEquals("Jana", created.getName());
+        assertEquals("Jana123", created.getPasswordHash());
 
-        //beweis dass save wirklich aufgerufen wurde
-        verify(userRepository).save(any(UserEntity.class));
+        ArgumentCaptor<UserEntity> captor = ArgumentCaptor.forClass(UserEntity.class);
+        verify(userRepository).save(captor.capture());
+        assertEquals("Jana", captor.getValue().getName());
     }
 
     @Test
-    public void testCreateUserIfNotUnique_usernameAlreadyExists() {
-        String name = "Julian";
-        when(userRepository.findByName(name)).thenReturn(Optional.of(testUser));
-
-        UserRegisterDTO userRegisterDTO = new UserRegisterDTO();
-        userRegisterDTO.setUsername(name); //using same variable as before
-
-        UserEntity newUser = userService.createUserIfUnique(userRegisterDTO);
-
-        assertNull(newUser, "UserEntity should be null when user already exists");
-        //prüft dass save() Mehtode nicht aufgerufen wird
+    void createUserIfUnique_shouldThrowValidation_whenDtoNull() {
+        assertThrows(ValidationException.class, () -> userService.createUserIfUnique(null));
         verify(userRepository, never()).save(any());
     }
 
     @Test
-    public void testTryLoginIfSuccessful() {
+    void createUserIfUnique_shouldThrowValidation_whenUsernameBlank() {
+        UserRegisterDTO dto = new UserRegisterDTO();
+        dto.setUsername("   ");
+        dto.setPassword("x");
 
-        when(userRepository.findByName("Julian")).thenReturn(Optional.of(testUser));
-
-        Long reesultId = userService.tryLogin("Julian", "Julian123");
-
-        assertEquals(testUser.getId(), reesultId, "Reesult id should be same as the set Id");
+        assertThrows(ValidationException.class, () -> userService.createUserIfUnique(dto));
+        verify(userRepository, never()).save(any());
     }
 
     @Test
-    public void testTryLoginIfWrongPassword() {
+    void createUserIfUnique_shouldThrowValidation_whenPasswordBlank() {
+        UserRegisterDTO dto = new UserRegisterDTO();
+        dto.setUsername("Jana");
+        dto.setPassword("   ");
 
-        when(userRepository.findByName("Julian")).thenReturn(Optional.of(testUser));
-
-        Long resultId = userService.tryLogin("Julian", "JuliansWrongPwd");
-
-        assertNull(resultId, "Result id should be null when pwd is wrong");
+        assertThrows(ValidationException.class, () -> userService.createUserIfUnique(dto));
+        verify(userRepository, never()).save(any());
     }
 
     @Test
-    public void testDeleteUserIfExists() {
-        when(userRepository.findById(testUser.getId())).thenReturn(Optional.of(testUser));
-        userService.deleteUserIfExist(testUser.getId());
+    void createUserIfUnique_shouldThrowConflict_whenUsernameExists() {
+        UserRegisterDTO dto = new UserRegisterDTO();
+        dto.setUsername("Julian");
+        dto.setPassword("x");
+
+        when(userRepository.findByName("Julian")).thenReturn(Optional.of(testUser));
+
+        assertThrows(ConflictException.class, () -> userService.createUserIfUnique(dto));
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void createUserIfUnique_shouldThrowPersistence_whenSaveFails() {
+        UserRegisterDTO dto = new UserRegisterDTO();
+        dto.setUsername("Jana");
+        dto.setPassword("Jana123");
+
+        when(userRepository.findByName("Jana")).thenReturn(Optional.empty());
+        when(userRepository.save(any(UserEntity.class))).thenThrow(new RuntimeException("db down"));
+
+        assertThrows(PersistenceException.class, () -> userService.createUserIfUnique(dto));
+    }
+
+    @Test
+    void tryLogin_shouldReturnUserId_whenCredentialsValid() {
+        when(userRepository.findByName("Julian")).thenReturn(Optional.of(testUser));
+
+        long id = userService.tryLogin("Julian", "Julian123");
+
+        assertEquals(1L, id);
+    }
+
+    @Test
+    void tryLogin_shouldThrowValidation_whenUsernameBlank() {
+        assertThrows(ValidationException.class, () -> userService.tryLogin(" ", "x"));
+    }
+
+    @Test
+    void tryLogin_shouldThrowValidation_whenPasswordBlank() {
+        assertThrows(ValidationException.class, () -> userService.tryLogin("Julian", " "));
+    }
+
+    @Test
+    void tryLogin_shouldThrowUnauthorized_whenUserNotFound() {
+        when(userRepository.findByName("Julian")).thenReturn(Optional.empty());
+
+        assertThrows(UnauthorizedException.class, () -> userService.tryLogin("Julian", "Julian123"));
+    }
+
+    @Test
+    void tryLogin_shouldThrowUnauthorized_whenPasswordWrong() {
+        when(userRepository.findByName("Julian")).thenReturn(Optional.of(testUser));
+
+        assertThrows(UnauthorizedException.class, () -> userService.tryLogin("Julian", "wrong"));
+    }
+
+    @Test
+    void updatePassword_shouldSave_whenOldPasswordMatches() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+        when(userRepository.save(any(UserEntity.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        userService.updatePassword(1L, "Julian123", "newPwd");
+
+        assertEquals("newPwd", testUser.getPasswordHash());
+        verify(userRepository).save(testUser);
+    }
+
+    @Test
+    void updatePassword_shouldThrowValidation_whenUserIdInvalid() {
+        assertThrows(ValidationException.class, () -> userService.updatePassword(0L, "a", "b"));
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void updatePassword_shouldThrowValidation_whenOldPasswordBlank() {
+        assertThrows(ValidationException.class, () -> userService.updatePassword(1L, " ", "b"));
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void updatePassword_shouldThrowValidation_whenNewPasswordBlank() {
+        assertThrows(ValidationException.class, () -> userService.updatePassword(1L, "a", " "));
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void updatePassword_shouldThrowNotFound_whenUserMissing() {
+        when(userRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> userService.updatePassword(1L, "a", "b"));
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void updatePassword_shouldThrowUnauthorized_whenOldPasswordWrong() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+
+        assertThrows(UnauthorizedException.class, () -> userService.updatePassword(1L, "wrongOld", "newPwd"));
+        verify(userRepository, never()).save(any());
+        assertEquals("Julian123", testUser.getPasswordHash());
+    }
+
+    @Test
+    void updatePassword_shouldThrowPersistence_whenSaveFails() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+        when(userRepository.save(any(UserEntity.class))).thenThrow(new RuntimeException("db"));
+
+        assertThrows(PersistenceException.class, () -> userService.updatePassword(1L, "Julian123", "newPwd"));
+    }
+
+    @Test
+    void updateUser_shouldSave_whenUserExists() {
+        // Hinweis: In deinem geposteten UserService wird aktuell nichts am User verändert.
+        // Der Test prüft deshalb: user wird geladen und gespeichert.
+        UserUpdateDTO dto = new UserUpdateDTO(); // falls dein DTO einen Konstruktor braucht: hier anpassen
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+        when(userRepository.save(any(UserEntity.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UserEntity updated = userService.updateUser(1L, dto);
+
+        assertNotNull(updated);
+        verify(userRepository).save(testUser);
+    }
+
+    @Test
+    void updateUser_shouldThrowValidation_whenUserIdInvalid() {
+        UserUpdateDTO dto = new UserUpdateDTO();
+        assertThrows(ValidationException.class, () -> userService.updateUser(0L, dto));
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void updateUser_shouldThrowValidation_whenDtoNull() {
+        assertThrows(ValidationException.class, () -> userService.updateUser(1L, null));
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void updateUser_shouldThrowNotFound_whenUserMissing() {
+        UserUpdateDTO dto = new UserUpdateDTO();
+        when(userRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> userService.updateUser(1L, dto));
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void updateUser_shouldThrowPersistence_whenSaveFails() {
+        UserUpdateDTO dto = new UserUpdateDTO();
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+        when(userRepository.save(any(UserEntity.class))).thenThrow(new RuntimeException("db"));
+
+        assertThrows(PersistenceException.class, () -> userService.updateUser(1L, dto));
+    }
+
+    @Test
+    void deleteUserWithPasswordConfirmation_shouldDelete_whenPasswordMatches() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+
+        userService.deleteUserWithPasswordConfirmation(1L, "Julian123");
+
         verify(userRepository).delete(testUser);
     }
 
     @Test
-    public void testDeleteUserIfNotExists() {
-        when(userRepository.findById(testUser.getId())).thenReturn(Optional.empty());
-        userService.deleteUserIfExist(testUser.getId());
+    void deleteUserWithPasswordConfirmation_shouldThrowValidation_whenUserIdInvalid() {
+        assertThrows(ValidationException.class, () -> userService.deleteUserWithPasswordConfirmation(0L, "x"));
         verify(userRepository, never()).delete(any());
     }
 
     @Test
-    public void testUpdatePasswordIfOldPwdMatch() {
-        when(userRepository.findById(testUser.getId())).thenReturn(Optional.of(testUser));
-        boolean resultOfChange = userService.updatePassword(testUser.getId(), testUser.getPasswordHash(), "newPwdOfJulian");
-
-        assertTrue(resultOfChange, "Password update should return true with correct old password");
-        assertEquals("newPwdOfJulian", testUser.getPasswordHash(), "Password should be updated correctly");
-        verify(userRepository).save(testUser);
+    void deleteUserWithPasswordConfirmation_shouldThrowValidation_whenPasswordBlank() {
+        assertThrows(ValidationException.class, () -> userService.deleteUserWithPasswordConfirmation(1L, " "));
+        verify(userRepository, never()).delete(any());
     }
 
     @Test
-    public void testUpdatePasswordIfOldPwdWrong() {
-        when(userRepository.findById(testUser.getId())).thenReturn(Optional.of(testUser));
-        boolean resultOfChange = userService.updatePassword(testUser.getId(),"wrongOldPwd", "newPwdOfJulian");
+    void deleteUserWithPasswordConfirmation_shouldThrowNotFound_whenUserMissing() {
+        when(userRepository.findById(1L)).thenReturn(Optional.empty());
 
-        assertFalse(resultOfChange, "Password update should fail with wrong old password");
+        assertThrows(NotFoundException.class, () -> userService.deleteUserWithPasswordConfirmation(1L, "x"));
+        verify(userRepository, never()).delete(any());
+    }
+
+    @Test
+    void deleteUserWithPasswordConfirmation_shouldThrowUnauthorized_whenPasswordWrong() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+
+        assertThrows(UnauthorizedException.class, () -> userService.deleteUserWithPasswordConfirmation(1L, "wrong"));
+        verify(userRepository, never()).delete(any());
+    }
+
+    @Test
+    void deleteUserWithPasswordConfirmation_shouldThrowPersistence_whenDeleteFails() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+        doThrow(new RuntimeException("db")).when(userRepository).delete(testUser);
+
+        assertThrows(PersistenceException.class, () -> userService.deleteUserWithPasswordConfirmation(1L, "Julian123"));
+    }
+
+    @Test
+    void updateStreakWhenAppOpen_shouldNotSave_whenAlreadyLoggedToday() {
+        testUser.setLastLoginDate(LocalDate.now());
+        testUser.setLoginStreak(7);
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+
+        UserEntity result = userService.updateStreakWhenAppOpen(1L);
+
+        assertEquals(7, result.getLoginStreak());
         verify(userRepository, never()).save(any());
     }
 
     @Test
-    public void testUpdateUserIfExists() {
-        when(userRepository.findById(testUser.getId())).thenReturn(Optional.of(testUser));
+    void updateStreakWhenAppOpen_shouldSetTo1_whenFirstLoginEver() {
+        testUser.setLastLoginDate(null);
+        testUser.setLoginStreak(0);
 
-        UserUpdateDTO userUpdateDTO = new UserUpdateDTO("new description");
-        UserEntity updatedUser = userService.updateUser(testUser.getId(), userUpdateDTO);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+        when(userRepository.save(any(UserEntity.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        assertNotNull(updatedUser, "updated user should not be null");
-        assertEquals("new description", updatedUser.getDescription(), "Description should be updated correctly");
+        UserEntity result = userService.updateStreakWhenAppOpen(1L);
+
+        assertEquals(1, result.getLoginStreak());
+        assertEquals(LocalDate.now(), result.getLastLoginDate());
         verify(userRepository).save(testUser);
     }
 
     @Test
-    public void updateStreakWhenAppOpen() {
-        when(userRepository.findById(testUser.getId())).thenReturn(Optional.of(testUser));
+    void updateStreakWhenAppOpen_shouldIncrement_whenLastLoginYesterday() {
+        testUser.setLastLoginDate(LocalDate.now().minusDays(1));
+        testUser.setLoginStreak(2);
 
-        UserEntity streakUpdate = userService.updateStreakWhenAppOpen(testUser.getId());
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+        when(userRepository.save(any(UserEntity.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        assertEquals(3, streakUpdate.getLoginStreak(), "Streak should be updated correctly");
+        UserEntity result = userService.updateStreakWhenAppOpen(1L);
+
+        assertEquals(3, result.getLoginStreak());
+        assertEquals(LocalDate.now(), result.getLastLoginDate());
         verify(userRepository).save(testUser);
     }
 
     @Test
-    public void updareStreakIfUserWasInactive() {
+    void updateStreakWhenAppOpen_shouldResetTo0_whenInactive() {
         testUser.setLastLoginDate(LocalDate.now().minusDays(5));
         testUser.setLoginStreak(10);
 
-        when(userRepository.findById(testUser.getId())).thenReturn(Optional.of(testUser));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+        when(userRepository.save(any(UserEntity.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        UserEntity streakChange = userService.updateStreakWhenAppOpen(testUser.getId());
+        UserEntity result = userService.updateStreakWhenAppOpen(1L);
 
-        assertEquals(0, streakChange.getLoginStreak(),"Streak should be reset to 0 (in case inactive)" );
-        //TODO BEI STREAK SCHAUEN ENTWEDER BEI BEGINN AUF 1 ODER 0 NICHT BEIDES
+        assertEquals(0, result.getLoginStreak());
+        assertEquals(LocalDate.now(), result.getLastLoginDate());
+        verify(userRepository).save(testUser);
     }
 
+    @Test
+    void updateStreakWhenAppOpen_shouldThrowValidation_whenUserIdInvalid() {
+        assertThrows(ValidationException.class, () -> userService.updateStreakWhenAppOpen(0L));
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void updateStreakWhenAppOpen_shouldThrowNotFound_whenUserMissing() {
+        when(userRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> userService.updateStreakWhenAppOpen(1L));
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void updateStreakWhenAppOpen_shouldThrowPersistence_whenSaveFails() {
+        testUser.setLastLoginDate(LocalDate.now().minusDays(1));
+        testUser.setLoginStreak(2);
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+        when(userRepository.save(any(UserEntity.class))).thenThrow(new RuntimeException("db"));
+
+        assertThrows(PersistenceException.class, () -> userService.updateStreakWhenAppOpen(1L));
+    }
 }

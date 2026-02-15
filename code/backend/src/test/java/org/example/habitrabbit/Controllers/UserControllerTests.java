@@ -5,276 +5,278 @@ import org.example.habitrabbit.DTOs.UserLoginDTO;
 import org.example.habitrabbit.DTOs.UserRegisterDTO;
 import org.example.habitrabbit.DTOs.UserUpdateDTO;
 import org.example.habitrabbit.Entities.UserEntity;
-import org.example.habitrabbit.Repositories.UserRepository;
+import org.example.habitrabbit.Exceptions.ConflictException;
+import org.example.habitrabbit.Exceptions.UnauthorizedException;
 import org.example.habitrabbit.Services.CookieService;
 import org.example.habitrabbit.Services.UserService;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockedStatic;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class UserControllerTests {
-    /**
-     * Unit tests for usercontroller
-     * tests only the controller logic
-     * service is mocked
-     * cookie service is mocked statically
-     */
+class UserControllerTests {
 
     @Mock
     private UserService userService;
-    private MockedStatic<CookieService> cookieMock;
+
+    @Mock
     private CookieService cookieService;
 
     @InjectMocks
     private UserController userController;
 
-    @BeforeEach
-    public void setUp() {
-        cookieMock = mockStatic(CookieService.class);
-        cookieService = mock(CookieService.class);
-        cookieMock.when(CookieService::getInstance).thenReturn(cookieService);
-    }
+    @Test
+    void registerUser_shouldReturn201_andMaskPassword() {
+        UserRegisterDTO dto = new UserRegisterDTO();
+        dto.setUsername("Jana");
+        dto.setPassword("Jana123");
 
-    @AfterEach
-    public void tearDown() {
-        cookieMock.close();
+        UserEntity created = new UserEntity();
+        created.setName("Jana");
+        created.setPasswordHash("hashed");
+
+        when(userService.createUserIfUnique(dto)).thenReturn(created);
+
+        ResponseEntity<UserEntity> response = userController.registerUser(dto);
+
+        assertEquals(HttpStatus.CREATED.value(), response.getStatusCodeValue());
+        assertNotNull(response.getBody());
+        assertEquals("Jana", response.getBody().getName());
+        assertEquals("***", response.getBody().getPasswordHash(), "passwordHash must be masked");
+
+        verify(userService).createUserIfUnique(dto);
+        verifyNoInteractions(cookieService);
     }
 
     @Test
-    public void testRegisterUser_return200() {
-        UserRegisterDTO registerDTO = new UserRegisterDTO();
-        registerDTO.setUsername("Jana");
-        registerDTO.setPassword("Jana123");
+    void registerUser_shouldThrowConflict_whenUsernameExists() {
+        UserRegisterDTO dto = new UserRegisterDTO();
+        dto.setUsername("Jana");
+        dto.setPassword("Jana123");
 
-        UserEntity testUser = new UserEntity();
-        testUser.setName("Jana");
-        testUser.setPasswordHash("hashed_Jana123");
+        when(userService.createUserIfUnique(dto))
+                .thenThrow(new ConflictException("Username already exists"));
 
-        when(userService.createUserIfUnique(registerDTO)).thenReturn(testUser);
+        assertThrows(ConflictException.class, () -> userController.registerUser(dto));
 
-        ResponseEntity<UserEntity> response = userController.registerUser(registerDTO);
-
-        assertEquals(200, response.getStatusCodeValue(), "statuscode should be 200 OK if succesfully registered");
-        assertNotNull(response.getBody(), "response should not be null");
-        assertEquals("Jana", response.getBody().getName(), "username should be Jana");
-        assertEquals("***", response.getBody().getPasswordHash(), "password should be shown with **");
-
+        verify(userService).createUserIfUnique(dto);
+        verifyNoInteractions(cookieService);
     }
 
     @Test
-    public void testRegisterUser_return400() {
-        UserRegisterDTO registerDTO = new UserRegisterDTO();
-        when(userService.createUserIfUnique(registerDTO)).thenReturn(null);
-
-        ResponseEntity<UserEntity> response = userController.registerUser(registerDTO);
-
-        assertEquals(400, response.getStatusCodeValue(), "statuscode should be 400 if username not unique --> user coud not be created");
-
-    }
-
-    @Test
-    public void testDeleteUser_return200() {
-        UserLoginDTO loginDTO = new UserLoginDTO();
-        loginDTO.setUsername("Jana");
-        loginDTO.setPassword("Jana123");
-
-        UserEntity testUser = new UserEntity();
-
-        when(userService.tryLogin(loginDTO.getUsername(), loginDTO.getPassword())).thenReturn(1L);
-        when(userService.deleteUserIfExist(1L)).thenReturn(testUser);
-        when(cookieService.deleteCookie("cookie")).thenReturn(true);
-
-        ResponseEntity<String> response = userController.deleteUser("cookie", loginDTO);
-
-        assertEquals(200, response.getStatusCodeValue(), "statuscode sjould be 200");
-        assertEquals("Deleted successfully!", response.getBody());
-
-    }
-
-    @Test
-    public void testDeleteUser_return400() {
-        UserLoginDTO loginDTO = new UserLoginDTO();
-        loginDTO.setUsername("Jana");
-        loginDTO.setPassword("wrongPassword");
-
-        when(userService.tryLogin("Jana", "wrongPassword")).thenReturn(null);
-        ResponseEntity<String> response = userController.deleteUser("cookie", loginDTO);
-        assertEquals(400, response.getStatusCodeValue(), "statuscode should be 400 if authentification fails");
-    }
-
-
-    @Test
-    public void testLoginUser_return200AndCookie() {
-        UserLoginDTO loginDTO = new UserLoginDTO();
-        loginDTO.setUsername("Jana");
-        loginDTO.setPassword("Jana123");
+    void login_shouldReturn200_setCookie_andReturnContentMap() {
+        UserLoginDTO dto = new UserLoginDTO();
+        dto.setUsername("Jana");
+        dto.setPassword("Jana123");
 
         when(userService.tryLogin("Jana", "Jana123")).thenReturn(1L);
         when(cookieService.createCookie(1L)).thenReturn("abc");
-        when(cookieService.getCookieConfiguration("abc", "/api/", false)).thenReturn("habitrabbit=abc");
+        when(cookieService.getCookieConfiguration("abc", "/api/", true))
+                .thenReturn("habitrabbit=abc; Path=/api/; HttpOnly; SameSite=Strict");
 
-        ResponseEntity<String> response = userController.login(loginDTO);
+        ResponseEntity<Map<String, String>> response = userController.login(dto);
 
-        assertEquals(200, response.getStatusCodeValue(), "statuscode should be 200 OK if logged in successfully");
-        assertTrue(response.getHeaders().containsKey(HttpHeaders.SET_COOKIE), "setcookie header should beavailabe");
-        assertTrue(response.getBody().contains("Login successful"));
+        assertEquals(200, response.getStatusCodeValue());
+        assertTrue(response.getHeaders().containsKey(HttpHeaders.SET_COOKIE));
+        assertEquals("Login successful!", response.getBody().get("content"));
 
+        verify(userService).tryLogin("Jana", "Jana123");
+        verify(cookieService).createCookie(1L);
+        verify(cookieService).getCookieConfiguration("abc", "/api/", true);
     }
 
     @Test
-    public void testLoginUser_return401() {
-        UserLoginDTO loginDTO = new UserLoginDTO();
-        loginDTO.setUsername("Jana");
-        loginDTO.setPassword("wrongPassword");
+    void login_shouldThrowUnauthorized_whenCredentialsInvalid() {
+        UserLoginDTO dto = new UserLoginDTO();
+        dto.setUsername("Jana");
+        dto.setPassword("wrong");
 
-        when(userService.tryLogin("Jana", "wrongPassword")).thenReturn(null);
-        ResponseEntity<String> response = userController.login(loginDTO);
-        assertEquals(401, response.getStatusCodeValue(), "statuscode should be 401 if login failed");
-        assertTrue(response.getBody().contains("Invalid"));
+        when(userService.tryLogin("Jana", "wrong"))
+                .thenThrow(new UnauthorizedException("Invalid credentials"));
+
+        assertThrows(UnauthorizedException.class, () -> userController.login(dto));
+
+        verify(userService).tryLogin("Jana", "wrong");
+        verify(cookieService, never()).createCookie(anyLong());
+        verify(cookieService, never()).getCookieConfiguration(anyString(), anyString(), anyBoolean());
     }
 
     @Test
-    public void testLogoutUser_return200() {
-        when(cookieService.deleteCookie("cookie")).thenReturn(true);
-        ResponseEntity<String> response = userController.logout("cookie");
+    void logout_shouldReturn200_setExpiredCookie_andReturnContentMap() {
+        when(cookieService.requireUserId("cookie")).thenReturn(1L);
 
-        assertEquals(200, response.getStatusCodeValue(), "statuscode should be 200 OK");
-        assertEquals("Logged out successfully!", response.getBody(), "responce: user logged out successfully");
+        ResponseEntity<Map<String, String>> response = userController.logout("cookie");
+
+        assertEquals(200, response.getStatusCodeValue());
+        assertTrue(response.getHeaders().containsKey(HttpHeaders.SET_COOKIE));
+        assertEquals("Logged out successfully!", response.getBody().get("content"));
+
+        // controller should always call deleteCookie
+        verify(cookieService).requireUserId("cookie");
+        verify(cookieService).deleteCookie("cookie");
+        verifyNoInteractions(userService);
+
+        // optional: check the expired cookie pattern (not too strict)
+        String setCookie = response.getHeaders().getFirst(HttpHeaders.SET_COOKIE);
+        assertNotNull(setCookie);
+        assertTrue(setCookie.contains("Max-Age=0"));
     }
 
     @Test
-    public void testLogoutUser_return400() {
-        when(cookieService.deleteCookie("cookie")).thenReturn(false);
-        ResponseEntity<String> response = userController.logout("cookie");
+    void logout_shouldThrowUnauthorized_whenCookieInvalid() {
+        when(cookieService.requireUserId("cookie"))
+                .thenThrow(new UnauthorizedException("invalid session"));
 
-        assertEquals(400, response.getStatusCodeValue(), "statuscode should be 400 if cookie does not exists");
+        assertThrows(UnauthorizedException.class, () -> userController.logout("cookie"));
 
+        verify(cookieService).requireUserId("cookie");
+        verify(cookieService, never()).deleteCookie(anyString());
+        verifyNoInteractions(userService);
     }
 
     @Test
-    public void testUpdatePassword_return200() {
-        UpdatePasswordDTO updatePasswordDTO = new UpdatePasswordDTO();
-        updatePasswordDTO.setOldPassword("oldPwd");
-        updatePasswordDTO.setNewPassword("newPwd");
+    void deleteUser_shouldReturn200_setExpiredCookie_andReturnMessage() {
+        UserLoginDTO dto = new UserLoginDTO();
+        dto.setUsername("Jana"); // username not used in controller for delete
+        dto.setPassword("Jana123");
 
-        when(cookieService.getUserIdIfActive("cookie")).thenReturn(1L);
-        when(userService.updatePassword(1L, updatePasswordDTO.getOldPassword(), updatePasswordDTO.getNewPassword())).thenReturn(true);
+        when(cookieService.requireUserId("cookie")).thenReturn(1L);
 
-        ResponseEntity<String> response = userController.updatePassword("cookie", updatePasswordDTO);
+        ResponseEntity<String> response = userController.deleteUser("cookie", dto);
 
-        assertEquals(200, response.getStatusCodeValue(), "statuscode should be 200 OK if pwd could be changed");
+        assertEquals(200, response.getStatusCodeValue());
+        assertEquals("Deleted successfully!", response.getBody());
+        assertTrue(response.getHeaders().containsKey(HttpHeaders.SET_COOKIE));
 
+        verify(cookieService).requireUserId("cookie");
+        verify(userService).deleteUserWithPasswordConfirmation(1L, "Jana123");
+        verify(cookieService).deleteCookie("cookie");
+
+        String setCookie = response.getHeaders().getFirst(HttpHeaders.SET_COOKIE);
+        assertNotNull(setCookie);
+        assertTrue(setCookie.contains("Max-Age=0"));
     }
 
     @Test
-    public void testUpdatePassword_return401() {
-        UpdatePasswordDTO updatePasswordDTO = new UpdatePasswordDTO();
+    void deleteUser_shouldThrowUnauthorized_whenCookieInvalid() {
+        UserLoginDTO dto = new UserLoginDTO();
+        dto.setPassword("Jana123");
 
-        when(cookieService.getUserIdIfActive("cookie")).thenReturn(null);
+        when(cookieService.requireUserId("cookie"))
+                .thenThrow(new UnauthorizedException("invalid"));
 
-        ResponseEntity<String> response = userController.updatePassword("cookie", updatePasswordDTO);
+        assertThrows(UnauthorizedException.class, () -> userController.deleteUser("cookie", dto));
 
-        assertEquals(401, response.getStatusCodeValue(), "statuscode should be 401 if cookie is invalid");
-
+        verify(cookieService).requireUserId("cookie");
+        verify(userService, never()).deleteUserWithPasswordConfirmation(anyLong(), anyString());
+        verify(cookieService, never()).deleteCookie(anyString());
     }
 
     @Test
-    public void testUpdate_return200(){
-        UserUpdateDTO updateDTO = new UserUpdateDTO();
-        UserEntity updatedTestUser = new UserEntity();
-        updatedTestUser.setName("Jana2");
-        updatedTestUser.setPasswordHash("hashed_pwd");
+    void updatePassword_shouldReturn200_whenOk() {
+        UpdatePasswordDTO dto = new UpdatePasswordDTO();
+        dto.setOldPassword("oldPwd");
+        dto.setNewPassword("newPwd");
 
-        when(cookieService.getUserIdIfActive("cookie")).thenReturn(1L);
-        when(userService.updateUser(1L, updateDTO)).thenReturn(updatedTestUser);
+        when(cookieService.requireUserId("cookie")).thenReturn(1L);
 
-        ResponseEntity<UserEntity> response = userController.update("cookie", updateDTO);
+        ResponseEntity<String> response = userController.updatePassword("cookie", dto);
 
-        assertEquals(200, response.getStatusCodeValue(), "statuscode should be 200 OK");
-        assertEquals("***", response.getBody().getPasswordHash());
+        assertEquals(200, response.getStatusCodeValue());
+        assertEquals("Password updated successfully!", response.getBody());
+
+        verify(cookieService).requireUserId("cookie");
+        verify(userService).updatePassword(1L, "oldPwd", "newPwd");
+    }
+
+    @Test
+    void updatePassword_shouldThrowUnauthorized_whenCookieInvalid() {
+        UpdatePasswordDTO dto = new UpdatePasswordDTO();
+        dto.setOldPassword("oldPwd");
+        dto.setNewPassword("newPwd");
+
+        when(cookieService.requireUserId("cookie"))
+                .thenThrow(new UnauthorizedException("invalid"));
+
+        assertThrows(UnauthorizedException.class, () -> userController.updatePassword("cookie", dto));
+
+        verify(cookieService).requireUserId("cookie");
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    void update_shouldReturn200_andMaskPassword() {
+        UserUpdateDTO dto = new UserUpdateDTO();
+
+        UserEntity updated = new UserEntity();
+        updated.setName("Jana2");
+        updated.setPasswordHash("hashed_pwd");
+
+        when(cookieService.requireUserId("cookie")).thenReturn(1L);
+        when(userService.updateUser(1L, dto)).thenReturn(updated);
+
+        ResponseEntity<UserEntity> response = userController.update("cookie", dto);
+
+        assertEquals(200, response.getStatusCodeValue());
+        assertNotNull(response.getBody());
         assertEquals("Jana2", response.getBody().getName());
+        assertEquals("***", response.getBody().getPasswordHash(), "passwordHash must be masked");
 
+        verify(cookieService).requireUserId("cookie");
+        verify(userService).updateUser(1L, dto);
     }
 
     @Test
-    public void testUpdate_return401(){
-        UserUpdateDTO updateDTO = new UserUpdateDTO();
-        when(cookieService.getUserIdIfActive("cookie")).thenReturn(null);
+    void update_shouldThrowUnauthorized_whenCookieInvalid() {
+        UserUpdateDTO dto = new UserUpdateDTO();
 
-        ResponseEntity<UserEntity> response = userController.update("cookie", updateDTO);
+        when(cookieService.requireUserId("cookie"))
+                .thenThrow(new UnauthorizedException("invalid"));
 
-        assertEquals(401, response.getStatusCodeValue(),"statuscode should be 401 if cookie is invalid");
+        assertThrows(UnauthorizedException.class, () -> userController.update("cookie", dto));
 
+        verify(cookieService).requireUserId("cookie");
+        verifyNoInteractions(userService);
     }
 
-
     @Test
-    public void testGetUser_return200() {
-        UserEntity userEntity = new UserEntity();
-        userEntity.setName("Jana");
-        userEntity.setPasswordHash("hashed_Jana123");
+    void getUser_shouldReturn200_andMaskPassword() {
+        UserEntity user = new UserEntity();
+        user.setName("Jana");
+        user.setPasswordHash("hashed");
 
-        when(cookieService.getUserIdIfActive("cookie")).thenReturn(1L);
-        when(userService.updateStreakWhenAppOpen(1L)).thenReturn(userEntity);
+        when(cookieService.requireUserId("cookie")).thenReturn(1L);
+        when(userService.updateStreakWhenAppOpen(1L)).thenReturn(user);
 
         ResponseEntity<UserEntity> response = userController.getUser("cookie");
 
-        assertEquals(200, response.getStatusCodeValue(), "statuscode should be 200 OK when user found");
-        assertEquals("***", response.getBody().getPasswordHash(), "password should be shown with **");
+        assertEquals(200, response.getStatusCodeValue());
+        assertNotNull(response.getBody());
+        assertEquals("Jana", response.getBody().getName());
+        assertEquals("***", response.getBody().getPasswordHash(), "passwordHash must be masked");
 
+        verify(cookieService).requireUserId("cookie");
+        verify(userService).updateStreakWhenAppOpen(1L);
     }
 
     @Test
-    public void testGetUser_return401() {
-        when(cookieService.getUserIdIfActive("cookie")).thenReturn(null);
+    void getUser_shouldThrowUnauthorized_whenCookieInvalid() {
+        when(cookieService.requireUserId("cookie"))
+                .thenThrow(new UnauthorizedException("invalid"));
 
-        ResponseEntity<UserEntity> response = userController.getUser("cookie");
+        assertThrows(UnauthorizedException.class, () -> userController.getUser("cookie"));
 
-        assertEquals(401, response.getStatusCodeValue(), "statuscode should be 401 if cookie is invalid");
+        verify(cookieService).requireUserId("cookie");
+        verifyNoInteractions(userService);
     }
-
-    @Test
-    public void testGetUser_return404() {
-        when(cookieService.getUserIdIfActive("cookie")).thenReturn(1L);
-        when(userService.updateStreakWhenAppOpen(1L)).thenReturn(null);
-
-        ResponseEntity<UserEntity> response = userController.getUser("cookie");
-
-        assertEquals(404, response.getStatusCodeValue(), "statuscode should be 404 if cookie is invalid");
-
-    }
-
-    @Test
-    public void testGetAllUsers_return200() {
-        when(userService.findAllUser()).thenReturn(List.of(new UserEntity()));
-
-        ResponseEntity<List<UserEntity>> response = userController.getAllUsers();
-        assertEquals(200, response.getStatusCodeValue(), "Statuscode should be 200 if user exists");
-        assertFalse(response.getBody().isEmpty(), "response user list should not be empty");
-    }
-
-    @Test
-    public void testGetAllUsers_return400() {
-        when(userService.findAllUser()).thenReturn(List.of());
-
-        ResponseEntity<List<UserEntity>> response = userController.getAllUsers();
-        assertEquals(400, response.getStatusCodeValue(), "statuscode should be 400 if user exists");
-    }
-
 }

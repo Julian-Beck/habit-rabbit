@@ -1,9 +1,13 @@
 package org.example.habitrabbit.Services;
+
 import org.example.habitrabbit.DTOs.CategoryUpdateDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
 import org.example.habitrabbit.Entities.UserEntity;
+import org.example.habitrabbit.Exceptions.ConflictException;
+import org.example.habitrabbit.Exceptions.ForbiddenException;
+import org.example.habitrabbit.Exceptions.NotFoundException;
+import org.example.habitrabbit.Exceptions.ValidationException;
 import org.example.habitrabbit.Repositories.CategoryRepository;
-import org.example.habitrabbit.Repositories.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,23 +15,19 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Set;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
-
-import static java.nio.file.Files.delete;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class CategoryServiceTests {
+class CategoryServiceTests {
 
     @Mock
     private CategoryRepository categoryRepository;
-
-    @Mock
-    private UserRepository userRepository;
 
     @InjectMocks
     private CategoryService categoryService;
@@ -36,7 +36,7 @@ public class CategoryServiceTests {
     private CategoryEntity testCategory;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         testUser = new UserEntity();
         testUser.setId(1L);
         testUser.setName("Ronaldo");
@@ -48,160 +48,177 @@ public class CategoryServiceTests {
     }
 
     @Test
-    public void testCreateCategory_SUCCESSFULLY() {
+    void create_shouldReturnCreatedCategory_whenValid() {
+        when(categoryRepository.existsByNameAndUser_Id("sports", 1L)).thenReturn(false);
 
-        when(categoryRepository.existsByNameAndUser_Id(testCategory.getName(), testUser.getId())).thenReturn(false);
+        // wichtig: CategoryService baut new CategoryEntity(trimmed, userId)
+        // wir geben einfach irgendein Saved-Objekt zurück
         when(categoryRepository.save(any(CategoryEntity.class))).thenReturn(testCategory);
 
-        CategoryEntity result = categoryService.create((testCategory.getName()), testUser.getId());
+        CategoryEntity result = categoryService.create("sports", 1L);
 
-        assertNotNull(result, "Created category should not be null");
-        assertEquals("sports", result.getName(), "Category name should be sports");
-        assertEquals(testCategory.getId(), result.getId(), "Category id should 10L");
+        assertNotNull(result);
+        assertEquals("sports", result.getName());
+        assertEquals(10L, result.getId());
 
-        verify(categoryRepository, times(1)).save(any(CategoryEntity.class));
-    }
-
-//    @Test
-//    public void testCreateCategory_FAILED_userNotFound() {
-//
-//        when(userRepository.findById(testUser.getId())).thenReturn(Optional.empty());
-//
-//        RuntimeException runEx = assertThrows(RuntimeException.class,
-//                () -> categoryService.create(testUser.getId(), categoryDTO), "created category without user should throw exception");
-//
-//        assertTrue(runEx.getMessage().contains("User not found"));
-//        verify(categoryRepository.never()).save(any());
-//    }
-
-    @Test
-    public void testCreateCategory_FAILED_alreadyExists() {
-        when(categoryRepository.existsByNameAndUser_Id(testCategory.getName(), testUser.getId())).thenReturn(true);
-
-        RuntimeException runEx = assertThrows(RuntimeException.class, () -> categoryService.create((testCategory.getName()), testUser.getId()), "Category already exists --> exception");
-        assertEquals("Category name already exists", runEx.getMessage());
+        verify(categoryRepository).save(any(CategoryEntity.class));
     }
 
     @Test
-    public void getAllForUser_SUCCESSFULLY() {
-        when(categoryRepository.findAllByUser_Id(testUser.getId())).thenReturn(List.of(testCategory));
+    void create_shouldThrowValidation_whenUserIdInvalid() {
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> categoryService.create("sports", 0L));
+        assertEquals("UserId must be valid", ex.getMessage());
 
-        Set<CategoryEntity> catResult = categoryService.getAllCategoriesForUser(testUser.getId());
-
-        assertNotNull(catResult, "Category amount should not be null --> categories exist");
-        assertEquals(1, catResult.size(), "getAllCategoriesForUser should return 1");
-        assertTrue(catResult.contains(testCategory));
-    }
-
-
-    @Test
-    public void getCategoryByIdForOwner_SUCCESSFULLY() {
-        when(categoryRepository.findById(testCategory.getId())).thenReturn(Optional.of(testCategory));
-
-        CategoryEntity result = categoryService.getByIdForOwner(testCategory.getId(), testUser.getId());
-
-        assertNotNull(result, "getCategoryByIdForOwner should not be null");
-        assertEquals(testCategory.getId(), result.getId(), "Category id should match result");
-        assertEquals(testUser, result.getUser(), "Category should belongs to user with name Ronaldo");
-        verify(categoryRepository).findById(testCategory.getId());
-
+        verify(categoryRepository, never()).save(any());
     }
 
     @Test
-    public void getCategoryByIdForOwner_FAILED_categoryNotFound() {
-        when(categoryRepository.findById(testCategory.getId())).thenReturn(Optional.empty());
-        RuntimeException runEx = assertThrows(RuntimeException.class,
-                () -> categoryService.getByIdForOwner(testCategory.getId(), testUser.getId()),
-                "getByIdForOwner should throw exception");
+    void create_shouldThrowValidation_whenNameBlank() {
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> categoryService.create("   ", 1L));
+        assertEquals("Name must not be blank", ex.getMessage());
 
-        assertTrue(runEx.getMessage().contains("Category 10 not found"));
-
+        verify(categoryRepository, never()).save(any());
     }
 
     @Test
-    void getCategoryByIdForOwner_FAILED_forbidden() {
+    void create_shouldThrowConflict_whenNameAlreadyExists() {
+        when(categoryRepository.existsByNameAndUser_Id("sports", 1L)).thenReturn(true);
+
+        ConflictException ex = assertThrows(ConflictException.class,
+                () -> categoryService.create("sports", 1L));
+        assertEquals("Category name already exists", ex.getMessage());
+
+        verify(categoryRepository, never()).save(any());
+    }
+
+    @Test
+    void getAllCategoriesForUser_shouldReturnSet() {
+        when(categoryRepository.findAllByUser_Id(1L)).thenReturn(List.of(testCategory));
+
+        Set<CategoryEntity> result = categoryService.getAllCategoriesForUser(1L);
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertTrue(result.contains(testCategory));
+
+        verify(categoryRepository).findAllByUser_Id(1L);
+    }
+
+    @Test
+    void getAllCategoriesForUser_shouldThrowValidation_whenUserIdInvalid() {
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> categoryService.getAllCategoriesForUser(0L));
+        assertEquals("UserId must be valid", ex.getMessage());
+
+        verify(categoryRepository, never()).findAllByUser_Id(anyLong());
+    }
+
+    @Test
+    void getByIdForOwner_shouldReturnCategory_whenOwned() {
         when(categoryRepository.findById(10L)).thenReturn(Optional.of(testCategory));
 
-        RuntimeException runEx = assertThrows(RuntimeException.class,
-                () -> categoryService.getByIdForOwner(10L, 2L),
-                "unknown user shouldnt have access to category");
+        CategoryEntity result = categoryService.getByIdForOwner(10L, 1L);
 
-        assertEquals("Forbidden", runEx.getMessage());
+        assertNotNull(result);
+        assertEquals(10L, result.getId());
+        assertEquals(testUser.getId(), result.getUser().getId());
+
+        verify(categoryRepository).findById(10L);
     }
 
     @Test
-    public void deleteCategory_SUCCESSFULLY() {
-        when(categoryRepository.findById(testCategory.getId())).thenReturn(Optional.of(testCategory));
-        categoryService.delete(testCategory.getId(), testUser.getId());
+    void getByIdForOwner_shouldThrowNotFound_whenCategoryMissing() {
+        when(categoryRepository.findById(10L)).thenReturn(Optional.empty());
+
+        NotFoundException ex = assertThrows(NotFoundException.class,
+                () -> categoryService.getByIdForOwner(10L, 1L));
+        assertEquals("Category 10 not found", ex.getMessage());
+    }
+
+    @Test
+    void getByIdForOwner_shouldThrowForbidden_whenNotOwner() {
+        when(categoryRepository.findById(10L)).thenReturn(Optional.of(testCategory));
+
+        ForbiddenException ex = assertThrows(ForbiddenException.class,
+                () -> categoryService.getByIdForOwner(10L, 2L));
+        assertEquals("Not owner of category 10", ex.getMessage());
+    }
+
+    @Test
+    void delete_shouldDelete_whenOwned() {
+        when(categoryRepository.findById(10L)).thenReturn(Optional.of(testCategory));
+
+        categoryService.delete(10L, 1L);
+
         verify(categoryRepository).delete(testCategory);
-
     }
 
     @Test
-    public void deleteCategory_FAILED_catNotFound() {
-        when(categoryRepository.findById(testCategory.getId())).thenReturn(Optional.empty());
+    void delete_shouldThrowNotFound_whenMissing() {
+        when(categoryRepository.findById(10L)).thenReturn(Optional.empty());
 
-        RuntimeException runEx = assertThrows(RuntimeException.class,
-                () -> categoryService.delete(testCategory.getId(), testUser.getId()),
-                "deleting not existing vstegory should throw exception");
-
-        assertEquals("Category 10 not found", runEx.getMessage());
-        verify(categoryRepository, never()).delete(any());
-    }
-
-    @Test
-    public void deleteCategory_FAILED_forbidden() {
-        when(categoryRepository.findById(10L)).thenReturn(Optional.of(testCategory));
-
-        RuntimeException ex = assertThrows(RuntimeException.class,
-                () -> categoryService.delete(10L, 2L), "only user can delete categorys");
-
-        assertEquals("Forbidden", ex.getMessage());
+        NotFoundException ex = assertThrows(NotFoundException.class,
+                () -> categoryService.delete(10L, 1L));
+        assertEquals("Category 10 not found", ex.getMessage());
 
         verify(categoryRepository, never()).delete(any());
     }
 
     @Test
-    public void updateCategory_SUCCESSFULLY() {
-        CategoryUpdateDTO updateCatDTO = new CategoryUpdateDTO();
-        updateCatDTO.setName("housework");
+    void delete_shouldThrowForbidden_whenNotOwner() {
+        when(categoryRepository.findById(10L)).thenReturn(Optional.of(testCategory));
+
+        ForbiddenException ex = assertThrows(ForbiddenException.class,
+                () -> categoryService.delete(10L, 2L));
+        assertEquals("Not owner of category 10", ex.getMessage());
+
+        verify(categoryRepository, never()).delete(any());
+    }
+
+    @Test
+    void update_shouldUpdateName_whenValidAndOwned() {
+        CategoryUpdateDTO dto = new CategoryUpdateDTO();
+        dto.setName("housework");
 
         when(categoryRepository.findById(10L)).thenReturn(Optional.of(testCategory));
-        when(categoryRepository.save(any(CategoryEntity.class))).thenReturn(testCategory);
+        when(categoryRepository.save(any(CategoryEntity.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        CategoryEntity result = categoryService.update(testCategory.getId(),updateCatDTO, testUser.getId());
+        CategoryEntity result = categoryService.update(10L, dto, 1L);
 
-        assertNotNull(result, "updateCategory should not be null");
-        assertEquals("housework", result.getName(), "Category name should match result");
-        assertEquals(testCategory.getId(), result.getId(), "Category should belong to right User");
+        assertNotNull(result);
+        assertEquals("housework", result.getName());
+        assertEquals(10L, result.getId());
 
+        verify(categoryRepository).save(any(CategoryEntity.class));
     }
 
     @Test
-    public void updateCategory_FAILED_nameBlank() {
-        CategoryUpdateDTO updateCatDTO = new CategoryUpdateDTO();
-        updateCatDTO.setName("");
+    void update_shouldThrowValidation_whenNameBlank() {
+        CategoryUpdateDTO dto = new CategoryUpdateDTO();
+        dto.setName("   ");
 
-        when(categoryRepository.findById(testCategory.getId())).thenReturn(Optional.of(testCategory));
+        when(categoryRepository.findById(10L)).thenReturn(Optional.of(testCategory));
 
-        RuntimeException runEx = assertThrows(RuntimeException.class, ()
-        -> categoryService.update(testCategory.getId(),updateCatDTO, testUser.getId()),
-                "updateCategory should throw exception for empty name");
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> categoryService.update(10L, dto, 1L));
+        assertEquals("Name must not be blank", ex.getMessage());
 
-        assertEquals("Name must not be blank", runEx.getMessage());
-
+        verify(categoryRepository, never()).save(any());
     }
 
     @Test
-    public void updateCategory_FAILED_forbidden() {
-        CategoryUpdateDTO updateCatDTO = new CategoryUpdateDTO();
-        updateCatDTO.setName("cooking");
+    void update_shouldThrowForbidden_whenNotOwner() {
+        CategoryUpdateDTO dto = new CategoryUpdateDTO();
+        dto.setName("cooking");
 
-        when(categoryRepository.findById(testCategory.getId())).thenReturn(Optional.of(testCategory));
+        when(categoryRepository.findById(10L)).thenReturn(Optional.of(testCategory));
 
-        RuntimeException runEx = assertThrows(RuntimeException.class, () ->
-                categoryService.update(testCategory.getId(), updateCatDTO, 2L), "no acces for unnown user");
-        assertEquals("Forbidden", runEx.getMessage());
+        ForbiddenException ex = assertThrows(ForbiddenException.class,
+                () -> categoryService.update(10L, dto, 2L));
+        assertEquals("Not owner of category 10", ex.getMessage());
+
+        verify(categoryRepository, never()).save(any());
     }
 }
-
