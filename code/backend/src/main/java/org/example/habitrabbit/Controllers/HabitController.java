@@ -6,6 +6,7 @@ import org.example.habitrabbit.DTOs.HabitCreateDTO;
 import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Services.CookieService;
 import org.example.habitrabbit.Services.HabitService;
+import org.example.habitrabbit.Services.TrackerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -34,15 +35,17 @@ public class HabitController {
 
     private final HabitService habitService;
     private final CookieService cookieService;
+    private final TrackerService trackerService;
 
     /**
      * Constructs a new HabitController with the required service.
      *
      * @param habitService the service responsible for habit business logic
      */
-    public HabitController(HabitService habitService, CookieService cookieService) {
+    public HabitController(HabitService habitService, CookieService cookieService, TrackerService trackerService) {
         this.habitService = habitService;
         this.cookieService = cookieService;
+        this.trackerService = trackerService;
     }
 
     /**
@@ -167,6 +170,7 @@ public class HabitController {
 
         log.info("DELETE /api/habit/{} userId={}", habitId, userId);
 
+        trackerService.deleteAllForHabitAndUser(habitId, userId);
         habitService.delete(habitId, userId);
 
         return ResponseEntity.noContent().build();
