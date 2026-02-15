@@ -6,14 +6,21 @@ import io.swagger.v3.oas.models.info.License;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Spring configuration class for OpenAPI documentation.
+ *
+ * <p>
+ * Defines the metadata (title, description, version, license)
+ * for the generated OpenAPI specification used by Swagger UI.
+ * </p>
+ */
 @Configuration
 public class OpenApiConfig {
 
     /**
-     * Configures the metadata for the Swagger UI.
-     * @return an {@link OpenAPI} definition with project info.
-     * <p>The interactive API documentation is available at:
-     * <a href="http://localhost:8080/swagger-ui/index.html">Swagger UI</a></p>
+     * Creates the OpenAPI bean containing general API metadata.
+     *
+     * @return configured {@link OpenAPI} instance with project information
      */
     @Bean
     public OpenAPI habitRabbitOpenAPI() {
