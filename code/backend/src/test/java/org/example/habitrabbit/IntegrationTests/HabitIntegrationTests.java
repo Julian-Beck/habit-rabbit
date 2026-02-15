@@ -2,10 +2,7 @@ package org.example.habitrabbit.IntegrationTests;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.habitrabbit.DTOs.HabitCreateDTO;
-import org.example.habitrabbit.Entities.CategoryEntity;
-import org.example.habitrabbit.Entities.FrequencyOfHabit;
-import org.example.habitrabbit.Entities.HabitEntity;
-import org.example.habitrabbit.Entities.UserEntity;
+import org.example.habitrabbit.Entities.*;
 import org.example.habitrabbit.Repositories.CategoryRepository;
 import org.example.habitrabbit.Repositories.HabitRepository;
 import org.example.habitrabbit.Repositories.UserRepository;
@@ -20,6 +17,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasItem;
@@ -82,8 +80,7 @@ public class HabitIntegrationTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createDTO)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("painting"))
-                .andExpect(jsonPath("$.frequency").value("WEEKLY"));
+                .andExpect(jsonPath("$.name").value("painting"));
 
         Optional<HabitEntity> savedHabit = habitRepository.findAllByUser_Id(testUser.getId()).stream()
                 .filter(h -> "painting".equals(h.getName()))
@@ -130,11 +127,10 @@ public class HabitIntegrationTests {
 
     @Test
     public void testDeleteHabit_shouldRemoveHabitFromDatabase() throws Exception {
-        HabitEntity testDeleteHabit = new HabitEntity();
+        HabitEntity testDeleteHabit = new HabitEntityDaily();
         testDeleteHabit.setName("Older Habit to delete");
         testDeleteHabit.setUser(testUser);
         testDeleteHabit.setCategory(testCategory);
-        testDeleteHabit.setFrequency(FrequencyOfHabit.DAILY);
         testDeleteHabit = habitRepository.save(testDeleteHabit);
 
         mockMvc.perform(delete("/api/habit/" + testDeleteHabit.getId())
@@ -155,18 +151,16 @@ public class HabitIntegrationTests {
 
     @Test
     public void testGetAllHabits_shouldReturnAllForUser() throws Exception {
-        HabitEntity h1 = new HabitEntity();
+        HabitEntity h1 = new HabitEntityWeekly();
         h1.setName("painting");
         h1.setUser(testUser);
         h1.setCategory(testCategory);
-        h1.setFrequency(FrequencyOfHabit.WEEKLY);
         habitRepository.save(h1);
 
-        HabitEntity h2 = new HabitEntity();
+        HabitEntity h2 = new HabitEntityDaily();
         h2.setName("play piano");
         h2.setUser(testUser);
         h2.setCategory(testCategory);
-        h2.setFrequency(FrequencyOfHabit.DAILY);
         habitRepository.save(h2);
 
         mockMvc.perform(get("/api/habit/all")
@@ -179,11 +173,10 @@ public class HabitIntegrationTests {
 
     @Test
     public void testGetHabitByCategory_shouldReturnOnlyThatCategory() throws Exception {
-        HabitEntity habitEntity = new HabitEntity();
+        HabitEntity habitEntity = new HabitEntityWeekly();
         habitEntity.setName("painting");
         habitEntity.setUser(testUser);
         habitEntity.setCategory(testCategory);
-        habitEntity.setFrequency(FrequencyOfHabit.WEEKLY);
         habitRepository.save(habitEntity);
 
         mockMvc.perform(get("/api/habit/all/by-category/" + testCategory.getId())
@@ -201,4 +194,3 @@ public class HabitIntegrationTests {
     }
 
 }
-

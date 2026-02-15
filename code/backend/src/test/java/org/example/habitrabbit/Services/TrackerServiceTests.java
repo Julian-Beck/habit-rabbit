@@ -1,9 +1,6 @@
 package org.example.habitrabbit.Services;
 
-import org.example.habitrabbit.Entities.FrequencyOfHabit;
-import org.example.habitrabbit.Entities.HabitEntity;
-import org.example.habitrabbit.Entities.TrackerEntity;
-import org.example.habitrabbit.Entities.UserEntity;
+import org.example.habitrabbit.Entities.*;
 import org.example.habitrabbit.Exceptions.ConflictException;
 import org.example.habitrabbit.Exceptions.ForbiddenException;
 import org.example.habitrabbit.Exceptions.NotFoundException;
@@ -54,28 +51,12 @@ class TrackerServiceTests {
         user.setName("Emma");
         user.setHabits(new HashSet<>()); // important: getTrackerCount iterates habits
 
-        habit = new HabitEntity();
+        habit = new HabitEntityDaily();
         habit.setId(10L);
         habit.setName("work on SE3");
         habit.setUser(user);
-        habit.setFrequency(FrequencyOfHabit.DAILY);
 
         user.getHabits().add(habit);
-    }
-
-    @Test
-    void isHabitDone_shouldThrowValidation_whenHabitNull() {
-        ValidationException ex = assertThrows(
-                ValidationException.class,
-                () -> trackerService.isHabitDone(null)
-        );
-        assertEquals("Habit must not be null", ex.getMessage());
-    }
-
-    @Test
-    void isHabitDone_shouldReturnFalse_whenFrequencyUnsupportedOrNull() {
-        habit.setFrequency(null);
-        assertFalse(trackerService.isHabitDone(habit));
     }
 
     @Test
@@ -121,7 +102,7 @@ class TrackerServiceTests {
         UserEntity other = new UserEntity();
         other.setId(999L);
 
-        HabitEntity foreignHabit = new HabitEntity();
+        HabitEntity foreignHabit = new HabitEntityDaily();
         foreignHabit.setId(10L);
         foreignHabit.setUser(other);
 
@@ -255,7 +236,7 @@ class TrackerServiceTests {
         UserEntity other = new UserEntity();
         other.setId(999L);
 
-        HabitEntity foreignHabit = new HabitEntity();
+        HabitEntity foreignHabit = new HabitEntityDaily();
         foreignHabit.setId(10L);
         foreignHabit.setUser(other);
 

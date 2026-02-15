@@ -80,9 +80,9 @@ const HabitEntry = ({ habit, onDelete, onHabitChecked}) => {
         }
     };
 
-    const formatFrequency = (frequency) => {
-        if (!frequency) return "";
-        return frequency.charAt(0) + frequency.slice(1).toLowerCase();
+    const formatFrequency = (type) => {
+        if (!type) return "";
+        return type.charAt(0) + type.slice(1).toLowerCase();
     };
 
     const handleDeleteClick = async () => {
@@ -103,7 +103,7 @@ const HabitEntry = ({ habit, onDelete, onHabitChecked}) => {
         <tr className="habits-entry">
             <td>{habit.name}</td>
             <td>{habit.category?.name || "-"}</td>
-            <td>{formatFrequency(habit.frequency)}</td>
+            <td>{formatFrequency(habit.type)}</td>
             <td>
                 <input type="checkbox" checked={!!isDone} onChange={handleChange} />
             </td>

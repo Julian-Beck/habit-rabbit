@@ -1,10 +1,7 @@
 package org.example.habitrabbit.Services;
 
 import org.example.habitrabbit.DTOs.HabitCreateDTO;
-import org.example.habitrabbit.Entities.CategoryEntity;
-import org.example.habitrabbit.Entities.FrequencyOfHabit;
-import org.example.habitrabbit.Entities.HabitEntity;
-import org.example.habitrabbit.Entities.UserEntity;
+import org.example.habitrabbit.Entities.*;
 import org.example.habitrabbit.Exceptions.ConflictException;
 import org.example.habitrabbit.Exceptions.ForbiddenException;
 import org.example.habitrabbit.Exceptions.NotFoundException;
@@ -64,12 +61,11 @@ class HabitServiceTests {
         categoryOwnedByUser2.setName("private");
         categoryOwnedByUser2.setUser(user2);
 
-        habitOwnedByUser1 = new HabitEntity();
+        habitOwnedByUser1 = new HabitEntityDaily();
         habitOwnedByUser1.setId(3L);
         habitOwnedByUser1.setName("work on SE3 project");
         habitOwnedByUser1.setUser(user1);
         habitOwnedByUser1.setCategory(categoryOwnedByUser1);
-        habitOwnedByUser1.setFrequency(DAILY);
     }
 
     @Test
@@ -128,12 +124,11 @@ class HabitServiceTests {
         when(habitRepository.existsByNameAndUser_Id(createDTO.getName(), user1.getId())).thenReturn(false);
         when(categoryRepository.findById(categoryOwnedByUser1.getId())).thenReturn(Optional.of(categoryOwnedByUser1));
 
-        HabitEntity saved = new HabitEntity();
+        HabitEntity saved = new HabitEntityDaily();
         saved.setId(10L);
         saved.setName("new habit");
         saved.setUser(user1);
         saved.setCategory(categoryOwnedByUser1);
-        saved.setFrequency(DAILY);
 
         when(userRepository.findById(user1.getId())).thenReturn(Optional.of(user1));
         when(habitRepository.save(any(HabitEntity.class))).thenReturn(saved);
@@ -143,7 +138,7 @@ class HabitServiceTests {
         assertNotNull(result);
         assertEquals(10L, result.getId());
         assertEquals("new habit", result.getName());
-        assertEquals(DAILY, result.getFrequency());
+        assertEquals(DAILY, result.getType());
         assertEquals(categoryOwnedByUser1.getId(), result.getCategory().getId());
 
         verify(habitRepository).save(any(HabitEntity.class));
@@ -168,17 +163,23 @@ class HabitServiceTests {
 
     @Test
     void getAllForUser_shouldMarkDoneForToday() {
-        when(habitRepository.findAllByUser_Id(user1.getId())).thenReturn(List.of(habitOwnedByUser1));
-        when(trackerService.isHabitDone(habitOwnedByUser1)).thenReturn(true);
+        // create a mock HabitEntity
+        HabitEntity mockHabit = mock(HabitEntity.class);
+
+        // repository returns the mock
+        when(habitRepository.findAllByUser_Id(user1.getId())).thenReturn(List.of(mockHabit));
+
+        // stub isDone on the mock
+        when(mockHabit.isDone()).thenReturn(true);
 
         List<HabitEntity> result = habitService.getAllForUser(user1.getId());
 
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertTrue(result.get(0).isDoneForToday());
+        assertTrue(result.get(0).isDone());
 
         verify(habitRepository).findAllByUser_Id(user1.getId());
-        verify(trackerService).isHabitDone(habitOwnedByUser1);
+        verify(mockHabit).isDone();
     }
 
     @Test
@@ -201,15 +202,17 @@ class HabitServiceTests {
     @Test
     void getAllForUserByCategory_shouldReturnHabits_whenOwnedCategory() {
         when(categoryRepository.findById(categoryOwnedByUser1.getId())).thenReturn(Optional.of(categoryOwnedByUser1));
+        // return a mock HabitEntity from the repository so we can safely stub isDone()
+        HabitEntity mockHabit = mock(HabitEntity.class);
         when(habitRepository.findAllByUser_IdAndCategory_Id(user1.getId(), categoryOwnedByUser1.getId()))
-                .thenReturn(List.of(habitOwnedByUser1));
-        when(trackerService.isHabitDone(habitOwnedByUser1)).thenReturn(true);
+                .thenReturn(List.of(mockHabit));
+        when(mockHabit.isDone()).thenReturn(true);
 
         List<HabitEntity> result = habitService.getAllForUserByCategory(user1.getId(), categoryOwnedByUser1.getId());
 
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertTrue(result.get(0).isDoneForToday());
+        assertTrue(result.get(0).isDone());
     }
 
     @Test

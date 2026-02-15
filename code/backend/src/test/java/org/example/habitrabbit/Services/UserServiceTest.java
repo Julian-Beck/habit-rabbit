@@ -4,7 +4,9 @@ import org.example.habitrabbit.DTOs.UserRegisterDTO;
 import org.example.habitrabbit.DTOs.UserUpdateDTO;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Exceptions.*;
+import org.example.habitrabbit.Repositories.TrackerRepository;
 import org.example.habitrabbit.Repositories.UserRepository;
+import org.example.habitrabbit.Repositories.HabitRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,6 +27,12 @@ class UserServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private TrackerRepository trackerRepository;
+
+    @Mock
+    private HabitRepository habitRepository;
 
     @InjectMocks
     private UserService userService;
@@ -252,6 +260,9 @@ class UserServiceTest {
     @Test
     void deleteUserWithPasswordConfirmation_shouldDelete_whenPasswordMatches() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+        // ensure void repository methods do not throw (Mockito mocks do nothing by default, but be explicit)
+        doNothing().when(trackerRepository).deleteAllByUserId(1L);
+        doNothing().when(habitRepository).deleteAllByUserId(1L);
 
         userService.deleteUserWithPasswordConfirmation(1L, "Julian123");
 
