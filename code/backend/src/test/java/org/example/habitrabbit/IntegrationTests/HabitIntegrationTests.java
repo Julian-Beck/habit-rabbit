@@ -51,6 +51,9 @@ public class HabitIntegrationTests {
     private CategoryRepository categoryRepository;
 
     @Autowired
+    private CookieService cookieService;
+
+    @Autowired
     private ObjectMapper objectMapper;
 
     private UserEntity testUser;
@@ -72,7 +75,7 @@ public class HabitIntegrationTests {
         testCategory = categoryRepository.save(testCategory);
 
         //prepare for authentification
-        String rawToken = CookieService.getInstance().createCookie(testUser.getId());
+        String rawToken = cookieService.createCookie(testUser.getId());
         cookieForAuthentification = "habitrabbit=" + rawToken;
 
     }

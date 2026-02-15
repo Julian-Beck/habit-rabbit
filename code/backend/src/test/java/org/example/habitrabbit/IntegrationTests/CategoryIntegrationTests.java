@@ -45,6 +45,9 @@ public class CategoryIntegrationTests {
     private UserRepository userRepository;
 
     @Autowired
+    private CookieService cookieService;
+
+    @Autowired
     private ObjectMapper objectMapper;
 
     private UserEntity testUser;
@@ -52,6 +55,8 @@ public class CategoryIntegrationTests {
 
     @BeforeEach
     public void setUp() {
+        categoryRepository.deleteAll();
+        userRepository.deleteAll();
         //user as owner of categories
         testUser = new UserEntity();
         testUser.setName("Ronaldo");
@@ -59,7 +64,7 @@ public class CategoryIntegrationTests {
         testUser = userRepository.save(testUser);
 
         //cookie so controller lets us in
-        String rawToken = CookieService.getInstance().createCookie(testUser.getId());
+        String rawToken = cookieService.createCookie(testUser.getId());
         cookieForAuthentication = "habitrabbit=" + rawToken;
     }
 
@@ -77,7 +82,7 @@ public class CategoryIntegrationTests {
 
         boolean exists = categoryRepository.findAll().stream()
                 .anyMatch(c -> c.getName().equals("studies") && c.getUser().getId().equals(testUser.getId()));
-        assertTrue(exists, "Category should have been safed correctly into database.");
+        assertTrue(exists, "Category should have been safed correctly into database for test user.");
     }
 
     @Test
@@ -95,9 +100,9 @@ public class CategoryIntegrationTests {
                 .andExpect(jsonPath("$[0].name").value("studies"));
 
         boolean exists = categoryRepository.findAll().stream()
-                .anyMatch(c -> c.getName().equals("studies") && c.getUser().getId() == testUser.getId());
+                .anyMatch(c -> c.getName().equals("studies") && c.getUser().getId().equals(testUser.getId()));
 
-        assertTrue(exists, "Category studies should exist for test user");
+        assertTrue(exists, "Category " +testUser.getCategories() +"should exist for test user");
     }
 
     @Test
@@ -118,8 +123,8 @@ public class CategoryIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("updated category name"));
 
-        CategoryEntity updatedCategory = categoryRepository.findById(categoryEntity.getId()).get();
-        assertEquals("updated category name", updatedCategory.getName(), "category name should be updated");
+        CategoryEntity updatedCategory = categoryRepository.findById(categoryEntity.getId()).orElseThrow();
+        assertEquals("updated category name", updatedCategory.getName(), "category name should be updated in DB");
     }
 
 
@@ -135,7 +140,7 @@ public class CategoryIntegrationTests {
                 .andExpect(status().isNoContent());
 
         assertTrue(categoryRepository.findById(testCategory.getId()).isEmpty(),
-                "Category should be removed from database and not exsist");
+                "Category should be removed from database and not exsist after delete");
 
     }
 }
