@@ -4,8 +4,8 @@
 Package-Struktur ist vorhanden. Dokumentation dieser siehe ADR im Wiki mit der **ID 009**.
 
 ### Klassendiagramm
-Das Klassendiagramm ist im Git-Repo unter [hier link einfügen](Link) abgelegt.
-
+Das Frontend-Klassendiagramm ist im Git-Repo [hier](images/frontend-UML.drawio.png) abgelegt.
+Das Backend-Klassendiagramm ist im Git-Repo [hier](images/backend-uml.png) abgelegt.
 ### SOLID-Prinzipien
 Die SOLID-Prinzipien werden in unserem Projekt angewandt.
 
