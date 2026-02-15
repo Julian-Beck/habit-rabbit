@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, {useEffect, useState} from "react";
 import { useRabbitProgress } from "../../services/RabbitLevelService";
 /**
  * A progress bar component that visualizes the user's journey to the next rabbit unlock.
@@ -10,7 +10,16 @@ import { useRabbitProgress } from "../../services/RabbitLevelService";
  * @returns {JSX.Element} A UI section containing level info, a progress bar, and unlock requirements.
  */
 function ProgressBar({totalDone: done}) {
-    const { count, level, progressToNext, nextUnlockAt, error } = useRabbitProgress(done);
+    const { level, progressToNext, nextUnlockAt, error } = useRabbitProgress(done);
+
+    const [lastLevel, setLastLevel] = useState(level);
+
+    useEffect(() => {
+        if (level > lastLevel && lastLevel !== undefined) {
+            alert(`🎉 Congratulations! You have reached Level ${level}! 🐰`);
+        }
+        setLastLevel(level);
+    }, [level, lastLevel]);
 
     return (
         <div>
