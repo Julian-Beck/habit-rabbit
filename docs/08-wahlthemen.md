@@ -9,6 +9,12 @@ Obwohl der HTTP-Request auf der untersten Ebene ein "Request-Response"-Paar ist,
 
 Es wird das REST-Prinzip über HTTP genutzt. Da Netzwerkverzögerungen und Server-Rechenzeiten variieren, ist eine synchrone Kopplung (bei der das Programm während des Wartens anhält) in modernen Web-Apps nicht mehr vertretbar.
 
+#### Synchronität im Backend
+
+Wir haben uns für ein synchrones Backend entschieden, weil der Code dadurch viel einfacher zu schreiben und zu verstehen ist. 
+Man kann Fehler leichter finden, weil alles logisch nacheinander abläuft und wir haben keine Probleme mit der Datenbank, da die Transaktionen immer sicher in einem Rutsch durchlaufen. 
+Für unsere App reicht das völlig aus und spart uns unnötig komplizierte Logik.
+
 #### Endpoint-Dokumentation
 Sie finden die Endpoint-Dokumentation, nach Starten des Backends, unter dieser URL:
     
