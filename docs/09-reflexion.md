@@ -56,3 +56,24 @@ jedes Detail sofort vollständig zu durchdringen. Der Fokus sollte hier klar auf
 
 ### Emma Guinaudeau
 <img src="./images/Rabbit_Emma.png" width="80" height="100" alt="Rabbit_Emma">
+
+### Das habe ich gelernt
+
+Im Verlauf des Projekts habe ich mein bisheriges Wissen aus den Vorlesungen und früheren Projekten deutlich vertiefen und erweitern können. Viele Konzepte waren mir grundsätzlich schon bekannt, aber ich habe sie vorher meistens in vereinfachteren Kontexten angewendet. Dieses Projekt hat mir gezeigt, wie anspruchsvoll es wird, sobald mehrere Komponenten, Technologien und Teammitglieder zusammenkommen.
+
+Eine zentrale Erkenntnis war für mich, wie wichtig Struktur und Planung bei größeren Softwareprojekten sind. Ich habe gelernt, Zusammenhänge besser zu erkennen und Entscheidungen bewusster zu treffen.
+
+Durch dieses Projekt konnte ich einen deutlich besseren Gesamtüberblick über den Softwareentwicklungsprozess gewinnen. Von der Konzeption über Architekturentscheidungen bis hin zu Testing und Dokumentation habe ich gemerkt, wie wichtig das Zusammenspiel aller Phasen ist. Ich denke inzwischen stärker in Systemen und weniger nur in einzelnen Klassen oder Funktionen.
+
+### Schwierigkeiten
+
+Herausfordernd war für mich weniger das grundsätzliche Verständnis der Technologien, sondern vielmehr die Kombination aus Umfang, Detailtiefe und Zeitdruck. Rückblickend hätte ich mir meine Zeit besser einteilen und bestimmte Aufgaben früher angehen sollen. Gerade komplexere Themen benötigen mehr Einarbeitung, als man zunächst denkt. Für zukünftige Projekte möchte ich daher früher Zwischenziele definieren und mir realistische Zeitpuffer setzen.
+
+
+### Wo sehe ich noch Lücken?
+
+Vor allem im Bereich Architektur auf höherer Ebene und bei langfristigen Designentscheidungen möchte ich noch sicherer werden. Hier fehlt mir teilweise noch die Erfahrung, um verschiedene Lösungsansätze schnell gegeneinander abzuwägen.
+
+### Fazit
+
+Insgesamt hat das Projekt mein Verständnis für professionelle Softwareentwicklung deutlich geschärft und mir gezeigt, worauf es in größeren Projekten wirklich ankommt.
