@@ -54,17 +54,14 @@ export function getRabbitLevelFromCount(count) {
  * @returns {Object} Progress data including count, level, progressToNext (%), nextUnlockAt, and error.
  */
 export function useRabbitProgress(done) {
-    const [count, setCount] = useState(done);
     const [level, setLevel] = useState(0);
     const [error, setError] = useState("");
 
     useEffect(() => {
         try {
             setError("");
-            setCount(done)
-            setLevel(getRabbitLevelFromCount(count));
+            setLevel(getRabbitLevelFromCount(done));
         } catch (e) {
-            setCount(0);
             setLevel(0);
             setError(e.message || "Could not load progress");
         }
@@ -78,8 +75,8 @@ export function useRabbitProgress(done) {
         ? 100
         : Math.min(
             100,
-            Math.max(0, ((count - prevUnlockAt) / (nextUnlockAt - prevUnlockAt)) * 100)
+            Math.max(0, ((done - prevUnlockAt) / (nextUnlockAt - prevUnlockAt)) * 100)
         );
 
-    return { count, level, progressToNext, nextUnlockAt, error };
+    return { done, level, progressToNext, nextUnlockAt, error };
 }
