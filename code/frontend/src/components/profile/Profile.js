@@ -26,23 +26,9 @@ const ProfileUI = ({user: propUser}) => {
     const [confirmData, setConfirmData] = useState({ username: "", password: "" });
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-
     useEffect(() => {
         setUser(propUser);
     }, [propUser]);
-
-    const logout = async () => {
-        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/user/logout`, {
-            method: "POST",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-        });
-
-        const text = await res.text();
-        if (!res.ok) throw new Error(text || res.statusText);
-        return text;
-    };
-
 
     const handleClickLogout = async (event) => {
         event.preventDefault();
