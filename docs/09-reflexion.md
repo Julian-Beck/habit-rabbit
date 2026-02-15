@@ -32,5 +32,19 @@ Heute würde ich mich erst Step-by-Step in eine neue Anwendung einarbeiten, anst
 ### Harshenee Ganapandithan
 <img src="./images/Rabbit_Harshenee.png" width="80" height="100" alt="Rabbit_Harshenee">
 
+Durch das SE3 Projekt konnte ich viel Neues im Bereich der **Backend-Entwicklung** und **Logik Umsetzung** gelernt.
+Darunter fällt unter anderem:
+- **Architektur und Strukturierung um Backend**
+  Ich habe gelernt, wie man ein Projekt durch die Trennung von DTOs, Entities und Services professionell strukturiert. Die Architektur und das Schichtenmodell sorgen für eine gute Struktur, sodass der Code auch bei
+  steigender Komplexität wartbar und übersichtlich bleibt
+- **Vertieftes Systemverständnis durch Testing**
+Durch das Schreiben von Unit Tests und Integrationtests habe ich die Abläufe im Backend erst richtig durchdringen können. Die Tests haben mir gezeigt, wie die einzelnen Komponenten richtig zusammenarbeiten und funktionieren
+
+**Lesson Learned:**
+-**Testing**
+
+
+
+
 ### Emma Guinaudeau
 <img src="./images/Rabbit_Emma.png" width="80" height="100" alt="Rabbit_Emma">
