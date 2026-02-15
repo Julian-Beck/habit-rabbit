@@ -2,6 +2,7 @@
 stages:
   - build
   - test
+  - package
   - release
 
 variables:
@@ -50,5 +51,33 @@ backend_test:
     paths:
       - code/backend/target/surefire-reports/
     expire_in: 1w
-  rules:
-    - if: '$CI_COMMIT_BRANCH =~ /^(develop|main)$/'
+#  rules:
+#    - if: '$CI_COMMIT_BRANCH =~ /^(develop|main)$/'
+
+backend_package:
+  stage: package
+  image: maven:3.9-eclipse-temurin-21
+  script:
+    - "echo 'Starting Package Stage'"
+    - "mvn package"
+  only:
+    refs:
+      - main
+  artifacts:
+    paths:
+      - target/Dann *.jar
+    expire_in: 2 days
+
+backend_release-container-tag:
+  stage: release
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [ "" ]
+  script:
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}"
+      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}:test"
+#  rules:
+#    - if: $CI_COMMIT_TAG
+
