@@ -1,9 +1,12 @@
 package org.example.habitrabbit.Services;
 
+import jakarta.transaction.Transactional;
 import org.example.habitrabbit.DTOs.UserRegisterDTO;
 import org.example.habitrabbit.DTOs.UserUpdateDTO;
 import org.example.habitrabbit.Entities.UserEntity;
 import org.example.habitrabbit.Exceptions.*;
+import org.example.habitrabbit.Repositories.HabitRepository;
+import org.example.habitrabbit.Repositories.TrackerRepository;
 import org.example.habitrabbit.Repositories.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +33,8 @@ public class UserService {
     private static final Logger log = LoggerFactory.getLogger(UserService.class);
 
     private final UserRepository userRepository;
+    private final TrackerRepository trackerRepository;
+    private final HabitRepository habitRepository;
 
     /**
      * Creates a new {@code UserService}.
@@ -37,8 +42,10 @@ public class UserService {
      * @param userRepository repository for user persistence and queries
      */
     @Autowired
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, TrackerRepository trackerRepository, HabitRepository habitRepository) {
         this.userRepository = userRepository;
+        this.trackerRepository = trackerRepository;
+        this.habitRepository = habitRepository;
     }
 
     /**
@@ -201,6 +208,7 @@ public class UserService {
      * @throws UnauthorizedException if the password does not match
      * @throws PersistenceException if deletion fails
      */
+    @Transactional
     public void deleteUserWithPasswordConfirmation(long userId, String password) {
         if (userId < 1) {
             throw new ValidationException("UserId must be valid");
@@ -218,6 +226,8 @@ public class UserService {
         }
 
         try {
+            trackerRepository.deleteAllByUserId(userId);
+            habitRepository.deleteAllByUserId(userId);
             userRepository.delete(user);
         } catch (Exception e) {
             log.error("Failed to delete user userId={}", userId, e);
