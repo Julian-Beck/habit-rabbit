@@ -48,20 +48,18 @@ public class CookieService {
      * Deletes an active session cookie.
      *
      * @param cookieHeader the raw HTTP Cookie header
-     * @return true if the session existed and was removed
      */
-    public boolean deleteCookie(String cookieHeader) {
+    public void deleteCookie(String cookieHeader) {
         String cookieValue = getCookieValue(cookieHeader, "habitrabbit");
         if (cookieValue == null) {
             log.debug("Delete cookie requested but no habitrabbit cookie found.");
-            return false;
+            return;
         }
 
         boolean removed = activeCookies.remove(cookieValue) != null;
 
         log.debug("Session delete attempted: removed={}", removed);
 
-        return removed;
     }
 
     /**

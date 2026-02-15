@@ -126,15 +126,7 @@ public class TrackerService {
 
         log.info("Mark habit done habitId={} userId={} date={}", habitId, userId, date);
 
-        HabitEntity habit = habitRepository.findById(habitId)
-                .orElseThrow(() -> new NotFoundException("Habit " + habitId + " not found"));
-
-        if (habit.getUser() == null ||
-                habit.getUser().getId() == null ||
-                !Objects.equals(habit.getUser().getId(), userId)) {
-            log.warn("Forbidden habit access habitId={} userId={}", habitId, userId);
-            throw new ForbiddenException("Not owner of habit " + habitId);
-        }
+        HabitEntity habit = getHabitForOwner(habitId, userId);
 
         if (trackerRepository.existsByHabitAndCompletingDate(habit, date)) {
             throw new ConflictException("Habit " + habitId + " already marked as done for " + date);
@@ -189,15 +181,7 @@ public class TrackerService {
 
         log.info("Undo habit done habitId={} userId={} date={}", habitId, userId, date);
 
-        HabitEntity habit = habitRepository.findById(habitId)
-                .orElseThrow(() -> new NotFoundException("Habit " + habitId + " not found"));
-
-        if (habit.getUser() == null ||
-                habit.getUser().getId() == null ||
-                !Objects.equals(habit.getUser().getId(), userId)) {
-            log.warn("Forbidden habit access habitId={} userId={}", habitId, userId);
-            throw new ForbiddenException("Not owner of habit " + habitId);
-        }
+        HabitEntity habit = getHabitForOwner(habitId, userId);
 
         TrackerEntity tracker = trackerRepository
                 .findByHabitAndCompletingDate(habit, date)
@@ -268,6 +252,20 @@ public class TrackerService {
 
         return user.getTrackerCount();
     }
+    private HabitEntity getHabitForOwner(long habitId, long userId) {
+        HabitEntity habit = habitRepository.findById(habitId)
+                .orElseThrow(() -> new NotFoundException("Habit " + habitId + " not found"));
+
+        if (habit.getUser() == null ||
+                habit.getUser().getId() == null ||
+                !Objects.equals(habit.getUser().getId(), userId)) {
+            log.warn("Forbidden habit access habitId={} userId={}", habitId, userId);
+            throw new ForbiddenException("Not owner of habit " + habitId);
+        }
+
+        return habit;
+    }
+
 }
 
 

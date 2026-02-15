@@ -100,15 +100,8 @@ public class HabitService {
             throw new ValidationException("CategoryId must be valid");
         }
 
-        CategoryEntity category = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new NotFoundException("Category " + categoryId + " not found"));
+        CategoryEntity category = getCategoryForOwner(categoryId, userId);
 
-        if (category.getUser() == null
-                || category.getUser().getId() == null
-                || !Objects.equals(category.getUser().getId(), userId)) {
-            log.warn("Forbidden category access categoryId={} userId={}", categoryId, userId);
-            throw new ForbiddenException("Not owner of category " + categoryId);
-        }
 
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
@@ -126,9 +119,10 @@ public class HabitService {
             log.info("Created habitId={} userId={}", saved.getId(), userId);
             return saved;
         } catch (Exception e) {
-            log.error("Failed to create habit name='{}' userId={}", name, userId, e);
+            log.error("Failed to create habit name='{}' userId={}: {}", name, userId, e.getMessage());
             throw new PersistenceException("Failed to create habit", e);
         }
+
     }
 
     /**
@@ -193,7 +187,7 @@ public class HabitService {
             habitRepository.delete(habit);
             log.info("Deleted habitId={} userId={} -> ok", habitId, userId);
         } catch (Exception e) {
-            log.error("Failed to delete habitId={} userId={}", habitId, userId, e);
+            log.error("Failed to delete habitId={} userId={}: {}", habitId, userId, e.getMessage());
             throw new PersistenceException("Failed to delete habit " + habitId, e);
         }
     }
@@ -214,15 +208,8 @@ public class HabitService {
 
         log.debug("Load habits by category categoryId={} userId={}", categoryId, userId);
 
-        CategoryEntity category = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new NotFoundException("Category " + categoryId + " not found"));
+        CategoryEntity category = getCategoryForOwner(categoryId, userId);
 
-        if (category.getUser() == null
-                || category.getUser().getId() == null
-                || !Objects.equals(category.getUser().getId(), userId)) {
-            log.warn("Forbidden category access categoryId={} userId={}", categoryId, userId);
-            throw new ForbiddenException("Not owner of category " + categoryId);
-        }
 
         List<HabitEntity> habits = habitRepository.findAllByUser_IdAndCategory_Id(userId, categoryId);
 
@@ -236,4 +223,17 @@ public class HabitService {
 
         return habits;
     }
+    private CategoryEntity getCategoryForOwner(Long categoryId, Long userId) {
+        CategoryEntity category = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new NotFoundException("Category " + categoryId + " not found"));
+
+        if (category.getUser() == null
+                || category.getUser().getId() == null
+                || !Objects.equals(category.getUser().getId(), userId)) {
+            throw new ForbiddenException("Not owner of category " + categoryId);
+        }
+
+        return category;
+    }
+
 }
