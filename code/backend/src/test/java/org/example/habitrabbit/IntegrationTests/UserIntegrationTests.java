@@ -41,14 +41,6 @@ public class UserIntegrationTests {
     @Autowired private HabitRepository habitRepository;
     @Autowired private CategoryRepository categoryRepository;
 
-    @BeforeEach
-    void setUp() {
-        trackerRepository.deleteAll();
-        habitRepository.deleteAll();
-        categoryRepository.deleteAll();
-        userRepository.deleteAll();
-    }
-
 
     private String cookieForUser(long userId) {
         String rawToken = cookieService.createCookie(userId);

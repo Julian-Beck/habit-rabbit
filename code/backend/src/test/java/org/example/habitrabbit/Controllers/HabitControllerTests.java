@@ -3,9 +3,12 @@ package org.example.habitrabbit.Controllers;
 import org.example.habitrabbit.DTOs.HabitCreateDTO;
 import org.example.habitrabbit.Entities.FrequencyOfHabit;
 import org.example.habitrabbit.Entities.HabitEntity;
+import org.example.habitrabbit.Entities.HabitEntityDaily;
 import org.example.habitrabbit.Exceptions.UnauthorizedException;
+import org.example.habitrabbit.Repositories.TrackerRepository;
 import org.example.habitrabbit.Services.CookieService;
 import org.example.habitrabbit.Services.HabitService;
+import org.example.habitrabbit.Services.TrackerService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -30,6 +33,9 @@ public class HabitControllerTests {
      */
 
     @Mock
+    private TrackerService trackerService;
+
+    @Mock
     private HabitService habitService;
 
     @Mock
@@ -48,7 +54,7 @@ public class HabitControllerTests {
                         FrequencyOfHabit.DAILY
                 );
 
-        HabitEntity habitEntity = new HabitEntity();
+        HabitEntity habitEntity = new HabitEntityDaily();
         habitEntity.setName("work on SE3 project");
 
         when(cookieService.requireUserId("cookie")).thenReturn(1L);
@@ -84,7 +90,7 @@ public class HabitControllerTests {
 
     @Test
     public void testGetById_return200() {
-        HabitEntity habitEntity = new HabitEntity();
+        HabitEntity habitEntity = new HabitEntityDaily();
         habitEntity.setName("work on SE3 project");
 
         when(cookieService.requireUserId("cookie")).thenReturn(1L);
@@ -112,7 +118,7 @@ public class HabitControllerTests {
 
     @Test
     public void testGetAll_return200() {
-        HabitEntity habitEntity = new HabitEntity();
+        HabitEntity habitEntity = new HabitEntityDaily();
 
         when(cookieService.requireUserId("cookie")).thenReturn(1L);
         when(habitService.getAllForUser(1L)).thenReturn(List.of(habitEntity));
@@ -139,7 +145,7 @@ public class HabitControllerTests {
 
     @Test
     public void testGetAllByCategory_return200() {
-        HabitEntity habitEntity = new HabitEntity();
+        HabitEntity habitEntity = new HabitEntityDaily();
 
         when(cookieService.requireUserId("cookie")).thenReturn(1L);
         when(habitService.getAllForUserByCategory(1L, 10L)).thenReturn(List.of(habitEntity));
@@ -167,6 +173,7 @@ public class HabitControllerTests {
     @Test
     public void testDelete_return204() {
         when(cookieService.requireUserId("cookie")).thenReturn(1L);
+        doNothing().when(trackerService).deleteAllForHabitAndUser(3L, 1L);
 
         ResponseEntity<Void> response = habitController.delete("cookie", 3L);
 

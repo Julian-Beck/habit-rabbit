@@ -1,10 +1,7 @@
 package org.example.habitrabbit.Services;
 
 import org.example.habitrabbit.DTOs.HabitCreateDTO;
-import org.example.habitrabbit.Entities.CategoryEntity;
-import org.example.habitrabbit.Entities.FrequencyOfHabit;
-import org.example.habitrabbit.Entities.HabitEntity;
-import org.example.habitrabbit.Entities.UserEntity;
+import org.example.habitrabbit.Entities.*;
 import org.example.habitrabbit.Exceptions.*;
 import org.example.habitrabbit.Repositories.CategoryRepository;
 import org.example.habitrabbit.Repositories.HabitRepository;
@@ -106,13 +103,10 @@ public class HabitService {
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 
-        HabitEntity habit = new HabitEntity();
+        HabitEntity habit = dto.getFrequency() == FrequencyOfHabit.DAILY ? new HabitEntityDaily() : new HabitEntityWeekly();
         habit.setUser(user);
         habit.setName(name);
         habit.setCategory(category);
-
-        FrequencyOfHabit freq = dto.getFrequency() != null ? dto.getFrequency() : FrequencyOfHabit.DAILY;
-        habit.setFrequency(freq);
 
         try {
             HabitEntity saved = habitRepository.save(habit);
@@ -156,17 +150,7 @@ public class HabitService {
 
         log.debug("Load all habits userId={}", userId);
 
-        List<HabitEntity> habits = habitRepository.findAllByUser_Id(userId);
-
-        if (habits != null) {
-            for (HabitEntity h : habits) {
-                if (h != null) {
-                    h.setDoneForToday(trackerService.isHabitDone(h));
-                }
-            }
-        }
-
-        return habits;
+        return habitRepository.findAllByUser_Id(userId);
     }
 
     /**
@@ -205,23 +189,11 @@ public class HabitService {
     public List<HabitEntity> getAllForUserByCategory(Long userId, Long categoryId) {
         if (userId == null || userId <= 0) throw new ValidationException("UserId must be valid");
         if (categoryId == null || categoryId <= 0) throw new ValidationException("CategoryId must be valid");
+        getCategoryForOwner(categoryId, userId);
 
         log.debug("Load habits by category categoryId={} userId={}", categoryId, userId);
 
-        CategoryEntity category = getCategoryForOwner(categoryId, userId);
-
-
-        List<HabitEntity> habits = habitRepository.findAllByUser_IdAndCategory_Id(userId, categoryId);
-
-        if (habits != null) {
-            for (HabitEntity h : habits) {
-                if (h != null) {
-                    h.setDoneForToday(trackerService.isHabitDone(h));
-                }
-            }
-        }
-
-        return habits;
+        return habitRepository.findAllByUser_IdAndCategory_Id(userId, categoryId);
     }
 
     /**

@@ -64,38 +64,6 @@ public class TrackerService {
     }
 
     /**
-     * Determines whether a habit is currently considered "done" according to its configured frequency.
-     *
-     * <p>
-     * Delegates the calculation to a frequency-specific strategy implementation.
-     * Unsupported or missing frequencies result in {@code false}.
-     * </p>
-     *
-     * <p>Supported frequencies:</p>
-     * <ul>
-     *   <li>{@link FrequencyOfHabit#DAILY}</li>
-     *   <li>{@link FrequencyOfHabit#WEEKLY}</li>
-     * </ul>
-     *
-     * @param habit the habit to check
-     * @return {@code true} if the habit is considered done according to its frequency, otherwise {@code false}
-     * @throws ValidationException if {@code habit} is {@code null}
-     */
-    public boolean isHabitDone(HabitEntity habit) {
-        if (habit == null) {
-            throw new ValidationException("Habit must not be null");
-        }
-
-        if (habit.getFrequency() == FrequencyOfHabit.DAILY) {
-            return new DailyStrategy().isDone(habit, trackerRepository);
-        } else if (habit.getFrequency() == FrequencyOfHabit.WEEKLY) {
-            return new WeeklyStrategy().isDone(habit, trackerRepository);
-        }
-
-        return false;
-    }
-
-    /**
      * Marks a habit as done for a given date.
      *
      * <p>Business rules:</p>
