@@ -75,7 +75,7 @@ backend_release-container-tag:
     entrypoint: [ "" ]
   script:
     - /kaniko/executor
-      --context "${CI_PROJECT_DIR}"
+      --context "${CI_PROJECT_DIR}/code/backend"
       --dockerfile "${CI_PROJECT_DIR}/code/backend/Dockerfile"
       --destination "${CI_REGISTRY_IMAGE}:test"
 #  rules:
