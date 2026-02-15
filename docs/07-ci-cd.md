@@ -25,30 +25,49 @@
     - Image: node (node:18)
     - Script: `npm ci --legacy-peer-deps=true` und `npm run build` in `code/frontend`
     - Artefakt: `code/frontend/build` (statische Produktionsdateien)
+    - Zweck: Erzeugt Build-Verzeichnis für nachfolgende frontend_package stage
 
 - backend_test (Stage: **test**)
     - Image: maven (maven:3.9.3-eclipse-temurin-17)
     - Script: `mvn -f code/backend -B test`
     - Reports: JUnit XML (z. B. `code/backend/target/surefire-reports/*.xml`)
-    - Bedingung: wird nur ausgeführt, nach commit auf `develop` oder `main`
+    - Bedingung: wird nur ausgeführt bei commit auf `develop` oder `main`
 
-- package (Stage: **package**)
+- backend_package (Stage: **package**)
     - Image: maven (maven:3.9-eclipse-temurin-21)
     - Script: `mvn package`
-    - Läuft in der Regel nur auf `main` und erzeugt final paketierte Artefakte
+    - Regel: Wird nur bei commits ausgeführt wenn diese einen Tag haben
 
-- release-container-tag (Stage: **release**)
+- frontend_package (Stage: **package**)
+  - Image: node (node:18)
+  - Dependencies: `frontend_build` (lädt das `build`-Artefakt der Build-Stage)
+  - Script: erzeugt ein komprimiertes Tarball `code/frontend/build.tar.gz` aus `code/frontend/build`
+    - Zweck: ein einzelnes, portables Artefakt, das von Release-Jobs oder dem Backend (zum Einbetten statischer Dateien) verwendet werden kann
+  - Artefakt: `code/frontend/build.tar.gz`
+  - Regel: Wird nur bei commits ausgeführt wenn diese einen Tag haben
+
+- backend_release-container-tag (Stage: **release**)
     - Läuft nur für Tag-Pipelines (`CI_COMMIT_TAG` gesetzt)
     - Baut und pusht ein Container-Image (aktuell mit Kaniko)
     - Wichtige Flags: `--context`, `--dockerfile` und `--destination ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}`
+    - Regel: Wird nur bei commits ausgeführt wenn diese einen Tag haben
+
+- frontend_release-container-tag (Stage: **release**)
+  - Image: Kaniko Executor (z. B. `gcr.io/kaniko-project/executor`)
+  - Dependencies: `frontend_package` (holt `build.tar.gz`)
+  - Script: entpackt `build.tar.gz` in `code/frontend` (falls vorhanden) und führt Kaniko aus:
+    - `--context ${CI_PROJECT_DIR}/code/frontend`
+    - `--dockerfile ${CI_PROJECT_DIR}/code/frontend/Dockerfile`
+    - `--destination ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}`
+  - Regel: Wird nur bei commits ausgeführt wenn diese einen Tag haben
 
 ## Wichtige CI-Variablen, Cache & Artefakte
 
 - Variablen, die in Jobs verwendet werden:
-    - `CI_PROJECT_DIR`
-    - `CI_COMMIT_TAG`
-    - `CI_COMMIT_BRANCH`
-    - `CI_REGISTRY_IMAGE`
+    - `CI_PROJECT_DIR` — Absoluter Pfad zum ausgecheckten Projektverzeichnis auf dem Runner (Arbeitsverzeichnis).
+    - `CI_COMMIT_TAG` — Der Git-Tag-Name, der die Pipeline ausgelöst hat. Ist nur bei Tag-Pipelines gesetzt; leer in Branch-Pipelines.
+    - `CI_COMMIT_BRANCH` — Der Branch-Name der aktuellen Pipeline (z. B. `main` oder `develop`). Bei Tag-Pipelines ist diese Variable häufig leer.
+    - `CI_REGISTRY_IMAGE` — Vordefinierter Pfad in der GitLab-Registry für dieses Projekt.
 
 - MAVEN_OPTS häufig gesetzt auf: `-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository`
     - Vorteil: Maven-Abhängigkeiten im Projektcaching halten
@@ -86,4 +105,12 @@ mvn -f ../code/backend test
 cd ../code/frontend
 npm ci --legacy-peer-deps=true
 npm run build
+```
+
+- Frontend packaging:
+
+```bash
+cd code/frontend
+tar -czf build.tar.gz build
+ls -lh build.tar.gz
 ```
