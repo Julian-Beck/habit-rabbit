@@ -39,7 +39,7 @@ public class UserEntity {
      * {@link JsonManagedReference} handles the parent side of the relationship.
      */
     @JsonManagedReference("user-habits")
-    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private Set<HabitEntity> habits = new HashSet<>();
 
     /**
@@ -47,7 +47,7 @@ public class UserEntity {
      * Managed as a Set to prevent duplicate category entries.
      */
     @JsonManagedReference("user-categories")
-    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private Set<CategoryEntity> categories = new HashSet<>();
 
     /**

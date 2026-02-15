@@ -60,7 +60,7 @@ public class HabitEntity {
      * {@link JsonManagedReference} allows serializing the tracking history.
      */
     @JsonManagedReference
-    @OneToMany(mappedBy = "habit")
+    @OneToMany(mappedBy = "habit", cascade = CascadeType.ALL)
     private List<TrackerEntity> trackers;
 
     /**
