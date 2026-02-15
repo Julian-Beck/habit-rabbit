@@ -1,4 +1,4 @@
-import { apiFetch } from "../api/client";
+import { apiFetch } from "./client";
 
 const LoginService = {
     login: async (username, password) => {

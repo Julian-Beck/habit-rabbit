@@ -1,4 +1,4 @@
-import { apiFetch } from "../api/client";
+import { apiFetch } from "./client";
 
 /**
  * Service to handle deletion of user.

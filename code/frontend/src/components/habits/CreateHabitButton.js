@@ -3,8 +3,8 @@ import "../../styles/App.css";
 import "../../styles/index.css"
 import HabitModal from "./HabitModal";
 
-import { getAllCategories, createCategory } from "../../api/categories";
-import {createHabit} from "../../api/habits";
+import { getAllCategories, createCategory } from "../../services/categories";
+import {createHabit} from "../../services/habits";
 
 /**
  * A component that renders a button to trigger the creation of a new habit.

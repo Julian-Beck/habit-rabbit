@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import HabitEntry from "./HabitEntry";
 import CreateHabitButton from "./CreateHabitButton";
-import { deleteHabit } from "../../api/habits";
+import { deleteHabit } from "../../services/habits";
 import "../../styles/table.css";
 import "../../styles/index.css"
 
