@@ -68,6 +68,32 @@ backend_package:
       - code/backend/target/*.jar
     expire_in: 2 days
 
+
+frontend_package:
+  stage: package
+  image: node:18
+  dependencies:
+    - frontend_build
+  script:
+    - "echo 'Starting Frontend Package Stage'"
+    - |
+      if [ -d "$CI_PROJECT_DIR/code/frontend/build" ]; then
+        cd "$CI_PROJECT_DIR/code/frontend"
+        # create a compressed tarball of the production build
+        tar -czf build.tar.gz build
+      else
+        echo "error: build directory not found. Ensure 'frontend_build' ran successfully and produced code/frontend/build"
+        exit 1
+      fi
+  artifacts:
+    paths:
+      - code/frontend/build.tar.gz
+    expire_in: 2 days
+#  rules:
+#    - if: '$CI_COMMIT_BRANCH == "main"'
+#      when: always
+#    - when: never
+
 backend_release-container-tag:
   stage: release
   image:
@@ -75,9 +101,34 @@ backend_release-container-tag:
     entrypoint: [ "" ]
   script:
     - /kaniko/executor
-      --context "${CI_PROJECT_DIR}/code/backend"
-      --dockerfile "${CI_PROJECT_DIR}/code/backend/Dockerfile"
+      --context "{CI_PROJECT_DIR}/code/backend" 
+      --dockerfile "{CI_PROJECT_DIR}/code/backend/Dockerfile"
       --destination "${CI_REGISTRY_IMAGE}:test"
-#  rules:
-#    - if: $CI_COMMIT_TAG
 
+
+frontend_release-container-tag:
+  stage: release
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [ "" ]
+  dependencies:
+    - frontend_package
+  script:
+    - "echo 'Starting Frontend Release (Kaniko) - extracting frontend artifact and building image'"
+    - |
+      # If the frontend package artifact exists (build.tar.gz), extract it into the frontend folder
+      if [ -f "$CI_PROJECT_DIR/code/frontend/build.tar.gz" ]; then
+        mkdir -p "$CI_PROJECT_DIR/code/frontend"
+        tar -xzf "$CI_PROJECT_DIR/code/frontend/build.tar.gz" -C "$CI_PROJECT_DIR/code/frontend"
+      fi
+    - |
+      # Run Kaniko to build and push the frontend image. Use the Git tag as image tag (CI_COMMIT_TAG).
+      /kaniko/executor \
+        --context "${CI_PROJECT_DIR}/code/frontend" \
+        --dockerfile "${CI_PROJECT_DIR}/code/frontend/Dockerfile" \
+        --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}" \
+        --verbosity=info
+#  rules:
+#    - if: '$CI_COMMIT_TAG'
+#      when: always
+#    - when: never
