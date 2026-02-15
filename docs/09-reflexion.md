@@ -26,6 +26,18 @@ Heute würde ich mich erst Step-by-Step in eine neue Anwendung einarbeiten, anst
 ### Julian Beck
 <img src="./images/Rabbit_Julian.png" width="80" height="100" alt="Rabbit_Julian">
 
+Im Projekt haben wir insgesamt eine sehr gute Vorplanung geleistet. Durch die strukturierte Vorbereitung konnten wir viele potenzielle Probleme bereits im Vorfeld erkennen und vermeiden, was den Entwicklungsprozess deutlich effizienter gemacht hat.
+
+Allerdings haben wir bei der Konzeptionierung der Tracker-Klasse einige Fehlentscheidungen getroffen. Bestimmte Designentscheidungen erwiesen sich im späteren Verlauf als unflexibel beziehungsweise nicht ausreichend durchdacht. Die notwendigen Anpassungen haben uns rückblickend viel zusätzliche Zeit und Arbeit gekostet.
+
+Zudem haben wir relativ früh mit der Cookie-Implementierung begonnen. Dadurch mussten wir bereits in einer frühen Entwicklungsphase konsequent überall an die Verwendung der Tokens denken, was den Workflow teilweise unnötig kompliziert und etwas umständlich gemacht hat.
+
+Positiv hervorzuheben ist die Auswahl der Bibliotheken. Diese waren gut gewählt, haben zuverlässig funktioniert und die Arbeit damit hat insgesamt viel Spaß gemacht.
+
+Unser Zeitmanagement war insgesamt in Ordnung, hätte jedoch an manchen Stellen strukturierter und vorausschauender sein können.
+
+Für zukünftige Projekte nehmen wir mit, zentrale Architekturentscheidungen noch sorgfältiger zu validieren und technische Features erst dann zu integrieren, wenn ihre Einbindung den Entwicklungsprozess nicht unnötig erschwert.
+
 ### Ronaldo Da Ros
 <img src="./images/Rabbit_Ronaldo.png" width="80" height="100" alt="Rabbit_Ronaldo">
 
