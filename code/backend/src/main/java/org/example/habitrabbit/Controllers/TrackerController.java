@@ -31,9 +31,12 @@ public class TrackerController {
     private static final Logger log = LoggerFactory.getLogger(TrackerController.class);
 
     private final TrackerService trackerService;
+    private final CookieService cookieService;
 
-    public TrackerController(TrackerService trackerService) {
+
+    public TrackerController(TrackerService trackerService, CookieService cookieService) {
         this.trackerService = trackerService;
+        this.cookieService = cookieService;
     }
 
     /**
@@ -52,7 +55,8 @@ public class TrackerController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @PathVariable @Min(1) long habitId
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
+
 
         log.info("POST /api/tracker/done/{} userId={}", habitId, userId);
 
@@ -78,7 +82,8 @@ public class TrackerController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @PathVariable @Min(1) long habitId
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
+
 
         log.info("POST /api/tracker/undo/{} userId={}", habitId, userId);
 
@@ -99,7 +104,8 @@ public class TrackerController {
     public ResponseEntity<Long> getTotalDoneCount(
             @RequestHeader(HttpHeaders.COOKIE) String cookieHeader
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookieHeader);
+        long userId = cookieService.requireUserId(cookieHeader);
+
 
         log.debug("GET /api/tracker/done/count userId={}", userId);
 
@@ -123,7 +129,7 @@ public class TrackerController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @PathVariable @Min(1) long habitId
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
 
         log.debug("GET /api/tracker/done/{} userId={}", habitId, userId);
 

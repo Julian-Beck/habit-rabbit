@@ -33,14 +33,16 @@ public class HabitController {
     private static final Logger log = LoggerFactory.getLogger(HabitController.class);
 
     private final HabitService habitService;
+    private final CookieService cookieService;
 
     /**
      * Constructs a new HabitController with the required service.
      *
      * @param habitService the service responsible for habit business logic
      */
-    public HabitController(HabitService habitService) {
+    public HabitController(HabitService habitService, CookieService cookieService) {
         this.habitService = habitService;
+        this.cookieService = cookieService;
     }
 
     /**
@@ -60,7 +62,8 @@ public class HabitController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @Valid @RequestBody HabitCreateDTO dto
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
+
 
         log.info("POST /api/habit/create userId={}", userId);
 
@@ -68,7 +71,6 @@ public class HabitController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
-
 
     /**
      * Retrieves a specific habit by its ID.
@@ -86,14 +88,14 @@ public class HabitController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @PathVariable @Min(1) Long habitId
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
+
 
         log.debug("GET /api/habit/{} userId={}", habitId, userId);
 
         HabitEntity habit = habitService.getByIdForOwner(habitId, userId);
         return ResponseEntity.ok(habit);
     }
-
 
     /**
      * Retrieves all habits of the authenticated user.
@@ -110,14 +112,14 @@ public class HabitController {
     public ResponseEntity<List<HabitEntity>> getAll(
             @RequestHeader(HttpHeaders.COOKIE) String cookie
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
+
 
         log.debug("GET /api/habit/all userId={}", userId);
 
         List<HabitEntity> habits = habitService.getAllForUser(userId);
         return ResponseEntity.ok(habits);
     }
-
 
     /**
      * Retrieves all habits of the authenticated user filtered by category.
@@ -135,7 +137,8 @@ public class HabitController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @PathVariable @Min(1) Long categoryId
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
+
 
         log.debug("GET /api/habit/all/by-category/{} userId={}", categoryId, userId);
 
@@ -159,7 +162,8 @@ public class HabitController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @PathVariable @Min(1) Long habitId
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
+
 
         log.info("DELETE /api/habit/{} userId={}", habitId, userId);
 

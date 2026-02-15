@@ -34,29 +34,29 @@ public class CategoryController {
     private static final Logger log = LoggerFactory.getLogger(CategoryController.class);
 
     private final CategoryService categoryService;
+    private final CookieService cookieService;
 
     /**
      * Constructs a new CategoryController with the required service.
      *
      * @param categoryService the service responsible for category business logic
      */
-    public CategoryController(CategoryService categoryService) {
+    public CategoryController(CategoryService categoryService, CookieService cookieService) {
         this.categoryService = categoryService;
+        this.cookieService = cookieService;
     }
-
 
     @GetMapping("/all")
     public ResponseEntity<Set<CategoryEntity>> getAllCategoriesForUser(
             @RequestHeader(HttpHeaders.COOKIE) String cookie
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
 
         log.debug("GET /api/category/all userId={}", userId);
 
         Set<CategoryEntity> categories = categoryService.getAllCategoriesForUser(userId);
         return ResponseEntity.ok(categories);
     }
-
 
     /**
      * Retrieves a specific category by its ID.
@@ -74,14 +74,13 @@ public class CategoryController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @PathVariable @Min(1) Long categoryId
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
 
         log.debug("GET /api/category/{} userId={}", categoryId, userId);
 
         CategoryEntity result = categoryService.getByIdForOwner(categoryId, userId);
         return ResponseEntity.ok(result);
     }
-
 
     /**
      * Updates an existing category of the authenticated user.
@@ -101,14 +100,14 @@ public class CategoryController {
             @PathVariable @Min(1) long categoryId,
             @Valid @RequestBody CategoryUpdateDTO dto
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
+
 
         log.info("PUT /api/category/update/{} userId={}", categoryId, userId);
 
         CategoryEntity updated = categoryService.update(categoryId, dto, userId);
         return ResponseEntity.ok(updated);
     }
-
 
     /**
      * Creates a new category for the authenticated user.
@@ -125,7 +124,7 @@ public class CategoryController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @Valid @RequestBody CategoryCreateDTO dto
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
 
         log.info("POST /api/category/create userId={}", userId);
 
@@ -149,7 +148,7 @@ public class CategoryController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @PathVariable @Min(1) long categoryId
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
 
         log.info("DELETE /api/category/{} userId={}", categoryId, userId);
 
