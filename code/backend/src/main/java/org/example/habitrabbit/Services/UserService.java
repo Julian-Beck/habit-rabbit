@@ -213,7 +213,6 @@ public class UserService {
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 
         String hash = user.getPasswordHash();
-        // KRITISCH: Negation
         if (hash == null || !hash.equals(password)) {
             throw new UnauthorizedException("Invalid credentials");
         }
