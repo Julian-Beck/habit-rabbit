@@ -44,6 +44,28 @@ Für zukünftige Projekte nehmen wir mit, zentrale Architekturentscheidungen noc
 ### Harshenee Ganapandithan
 <img src="./images/Rabbit_Harshenee.png" width="80" height="100" alt="Rabbit_Harshenee">
 
+Durch das SE3 Projekt konnte ich viel Neues im Bereich der **Backend-Entwicklung** und **Logik Umsetzung** gelernt.
+Darunter fällt unter anderem:
+- **Architektur und Strukturierung um Backend**
+  Ich habe gelernt, wie man ein Projekt durch die Trennung von DTOs, Entities und Services professionell strukturiert. Die Architektur und das Schichtenmodell sorgen für eine gute Struktur, sodass der Code auch bei
+  steigender Komplexität wartbar und übersichtlich bleibt
+- **Vertieftes Systemverständnis durch Testing**
+  Durch das Schreiben von Unit- und Integrationstests habe ich die Backend-Abläufe erst richtig durchdrungen. Ich habe gelernt, wie man 
+  Abhängigkeiten mittels Mocking isoliert oder Komponenten für Systemtests direkt einbindet
+
+**Lesson Learned:**
+-**Zeitmanagement**
+Trotz frühem Start sorgten viele anderen Faktoren (wie andere Module) am Ende für Zeitdruck. In Zukunft würde ich mir die Zeit und die Aufgaben besser einteilen wollen,
+damit man nicht zu viel auf einmal machen muss.
+-**Einarbeitung in neue Technologien:**
+Die Arbeit mit Spring Boot und React ohne nennenswerte Vorerfahrung war sehr zeitintensiv. 
+Für die Zukunft habe ich gelernt, mir feste Einarbeitungsphasen einzuplanen, anstatt zu versuchen,
+jedes Detail sofort vollständig zu durchdringen. Der Fokus sollte hier klar auf der produktiven Anwendbarkeit liegen.
+
+
+
+
+
 ### Emma Guinaudeau
 <img src="./images/Rabbit_Emma.png" width="80" height="100" alt="Rabbit_Emma">
 
