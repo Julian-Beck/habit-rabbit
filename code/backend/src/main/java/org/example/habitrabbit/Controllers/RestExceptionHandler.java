@@ -31,9 +31,12 @@ import java.util.Map;
  * <p>Response body format (always JSON):</p>
  * <pre>
  * {
- *   "error": "message",
  *   "status": 400,
- *   "fieldErrors": { "field": "reason" } // optional
+ *   "error": "Bad Request",
+ *   "message": "Validation failed",
+ *   "path": "/api/habit/create",
+ *   "timestamp": "2026-02-15T12:34:56Z",
+ *   "fieldErrors": { "name": "must not be blank" }
  * }
  * </pre>
  */
@@ -54,8 +57,9 @@ public class RestExceptionHandler {
      *     <li>{@link PersistenceException} → 500 Internal Server Error</li>
      * </ul>
      *
-     * @param ex the thrown {@link AppException}
-     * @return response containing mapped HTTP status and error message
+     * @param ex      the thrown {@link AppException}
+     * @param request current HTTP request used to extract the request path
+     * @return response containing mapped HTTP status and a consistent {@link ApiError} payload
      */
     @ExceptionHandler(AppException.class)
     public ResponseEntity<ApiError> handleApp(AppException ex, HttpServletRequest request) {
@@ -82,6 +86,7 @@ public class RestExceptionHandler {
     /**
      * Handles DTO validation errors triggered by {@code @Valid} (400 Bad Request).
      *
+     * @param request current HTTP request used to extract the request path
      * @param ex validation exception thrown by Spring
      * @return response containing a generic message and per-field error details
      */
@@ -111,6 +116,7 @@ public class RestExceptionHandler {
     /**
      * Handles invalid or missing JSON request bodies (400 Bad Request).
      *
+     * @param request current HTTP request used to extract the request path
      * @param ex thrown when the request body cannot be parsed
      * @return response with a generic message (no internal details leaked)
      */
@@ -135,6 +141,7 @@ public class RestExceptionHandler {
      * Handles bean validation errors not covered by {@code @Valid} on request bodies,
      * e.g. violations on {@code @PathVariable} / {@code @RequestParam} like {@code @Min(1)}.
      *
+     * @param request current HTTP request used to extract the request path
      * @param ex validation exception thrown by bean validation
      * @return HTTP 400 with a consistent error payload
      */
@@ -164,6 +171,14 @@ public class RestExceptionHandler {
         return ResponseEntity.status(status).body(body);
     }
 
+    /**
+     * Handles type mismatches for request parameters and path variables (400 Bad Request),
+     * e.g. when a non-numeric value is provided for a numeric parameter.
+     *
+     * @param ex      type mismatch exception
+     * @param request current HTTP request used to extract the request path
+     * @return HTTP 400 with a message referencing the invalid parameter name
+     */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
         HttpStatus status = HttpStatus.BAD_REQUEST;
@@ -182,6 +197,18 @@ public class RestExceptionHandler {
         return ResponseEntity.status(status).body(body);
     }
 
+    /**
+     * Handles missing required request headers.
+     *
+     * <p>
+     * If the missing header is {@code Cookie}, the request is treated as an authentication failure
+     * and returns 401 Unauthorized. All other missing headers result in 400 Bad Request.
+     * </p>
+     *
+     * @param ex      missing header exception
+     * @param request current HTTP request used to extract the request path
+     * @return HTTP 401 for missing authentication cookie, otherwise HTTP 400
+     */
     @ExceptionHandler(MissingRequestHeaderException.class)
     public ResponseEntity<ApiError> handleMissingHeader(MissingRequestHeaderException ex, HttpServletRequest request) {
         String header = ex.getHeaderName();
@@ -216,6 +243,13 @@ public class RestExceptionHandler {
         return ResponseEntity.status(status).body(body);
     }
 
+    /**
+     * Handles missing required query parameters (400 Bad Request).
+     *
+     * @param ex      missing parameter exception
+     * @param request current HTTP request used to extract the request path
+     * @return HTTP 400 with a message referencing the missing parameter name
+     */
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ApiError> handleMissingParam(MissingServletRequestParameterException ex, HttpServletRequest request) {
         HttpStatus status = HttpStatus.BAD_REQUEST;
@@ -240,6 +274,7 @@ public class RestExceptionHandler {
      * Prevents internal implementation details from leaking to the client.
      * </p>
      *
+     * @param request current HTTP request used to extract the request path
      * @param ex unexpected exception
      * @return HTTP 500 with a generic message
      */
