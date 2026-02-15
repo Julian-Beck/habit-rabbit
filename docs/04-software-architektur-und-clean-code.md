@@ -13,6 +13,19 @@ Siehe beispielsweise:
 - **Interfaces** wurden im Backend einmal für die Repositories verwendet, die das JPA-Repository erweitern und von den Services verwendet wurden, und zum Anderen für die Umsetzung der unterschiedlichen Frequencies der Habits. 
 Dies erfüllt das Open-Closed Principle.
 - Anwendung des Single Responsibility Principle ist durch die klare Trennung der einzelnen Verantwortungen (User, Habit, etc.) erkennbar.
+- Die **Austauschbarkeit im Frontend** wird durch die Components gewährleistet, die in den Pages wiederverwendet werden können.
+
+### Architekturmuster
+In unserem Projekt lassen sich drei grundlegende Architekturmuster definieren:
+
+- **Decoupled Architecture** (Entkoppelte Client-Server-Architektur):
+Das Backend und Frontend sind voneinander unabhängig und kommunizieren über die REST-API.
+Theoretisch könnte man so das Frontend durch eine Mobile App austauschen und das Backend würde unabhängig von der jeweiligen Frontend-Umsetzung funktionieren.
+- **Layered Architecture** (Schichtenmodell) im Backend:
+In unserem Backend wird die Logikschicht (Service-Klassen) von den Controllern (Endpunkte) und den Repositories (DB-Zugriff) unterschieden.
+- **Container-Component-Pattern** im Frontend:
+Die pages fungieren als Container, die die Components beeinhalten / verwenden, die Components sind somit projektweit wiederverwendbar.
+
 
 ### Dokumentation des Codes
 

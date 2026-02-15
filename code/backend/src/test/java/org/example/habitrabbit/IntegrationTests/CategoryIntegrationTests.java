@@ -81,6 +81,47 @@ public class CategoryIntegrationTests {
     }
 
     @Test
+    public void testCreateCategory_withoutAuthentication_returnsUnauthorized() throws Exception {
+        CategoryCreateDTO createDTO = new CategoryCreateDTO();
+        createDTO.setName("unauthorized category");
+
+        mockMvc.perform(post("/api/category/create")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(createDTO)))
+                .andExpect(status().isUnauthorized());
+    }
+    @Test
+    public void testCreateCategory_blankName_returnsBadRequestWMessage() throws Exception {
+        CategoryCreateDTO createDTO = new CategoryCreateDTO();
+        createDTO.setName("  "); //empty name
+
+        mockMvc.perform(post("/api/category/create")
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(createDTO)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.name").value("must not be blank"));
+    }
+    @Test
+    public void testCreateCategory_nameAlreadyExists_returnsConflict() throws Exception {
+        CategoryEntity existing = new CategoryEntity();
+        existing.setName("Duplicate");
+        existing.setUser(testUser);
+        categoryRepository.save(existing);
+
+        CategoryCreateDTO createDTO = new CategoryCreateDTO();
+        createDTO.setName("Duplicate");
+
+        mockMvc.perform(post("/api/category/create")
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(createDTO)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Category name already exists"));
+    }
+
+
+    @Test
     public void testGetAllCategory_returnsUserCategoriesThatAlreadyExist() throws Exception {
         CategoryEntity categoryEntity = new CategoryEntity();
         categoryEntity.setName("studies");
@@ -100,6 +141,15 @@ public class CategoryIntegrationTests {
                         && testUser.getId().equals(c.getUser().getId()));
         assertTrue(exists, "Category should exist for test user");
     }
+
+    @Test
+    public void testGetAllCategory_whenNoneExist_returnsEmptyList() throws Exception {
+        mockMvc.perform(get("/api/category/all")
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
+
 
     @Test
     public void testUpdateCategory() throws Exception {
@@ -123,6 +173,42 @@ public class CategoryIntegrationTests {
     }
 
     @Test
+    public void testUpdateCategory_notFound_returnsNotFound() throws Exception {
+        CategoryUpdateDTO updateDto = new CategoryUpdateDTO();
+        updateDto.setName("new name");
+
+        mockMvc.perform(put("/api/category/update/999")
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateDto)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void testUpdatedCategory_notOwnedByUser_returnsForbidden() throws Exception {
+        UserEntity otherUser = new UserEntity();
+        otherUser.setName("Julian");
+        otherUser.setPasswordHash("Julian123");
+        otherUser = userRepository.save(otherUser);
+
+        CategoryEntity category = new CategoryEntity();
+        category.setName("PrivateCategory");
+        category.setUser(otherUser);
+        category = categoryRepository.save(category);
+
+        CategoryUpdateDTO updateDto = new CategoryUpdateDTO();
+        updateDto.setName("Hacked");
+
+        mockMvc.perform(put("/api/category/update/" + category.getId())
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateDto)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("Not owner of category " + category.getId()));
+    }
+
+
+    @Test
     public void testDeleteCategory_removeCategoryFromDB() throws Exception {
         CategoryEntity testCategory = new CategoryEntity();
         testCategory.setName("Older Category to delete");
@@ -135,6 +221,30 @@ public class CategoryIntegrationTests {
 
         assertTrue(categoryRepository.findById(testCategory.getId()).isEmpty(),
                 "Category should be removed from database and not exist after delete");
+    }
+
+    @Test
+    public void testDeleteCategory_returnsNotFound() throws Exception {
+        mockMvc.perform(delete("/api/category/999999")
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void testDeleteCategory_otherUserCategory_returnsForbidden() throws Exception {
+        UserEntity otherUser = new UserEntity();
+        otherUser.setName("Julian");
+        otherUser.setPasswordHash("Julian123");
+        otherUser = userRepository.save(otherUser);
+
+        CategoryEntity category = new CategoryEntity();
+        category.setName("foreign category delete");
+        category.setUser(otherUser);
+        category = categoryRepository.save(category);
+
+        mockMvc.perform(delete("/api/category/" + category.getId())
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
+                .andExpect(status().isForbidden());
     }
 }
 

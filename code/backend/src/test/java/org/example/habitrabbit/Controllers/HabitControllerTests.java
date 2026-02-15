@@ -54,10 +54,9 @@ public class HabitControllerTests {
         when(cookieService.requireUserId("cookie")).thenReturn(1L);
         when(habitService.create(1L, habitCreateDTO)).thenReturn(habitEntity);
 
-        ResponseEntity<HabitEntity> response =
-                habitController.create("cookie", habitCreateDTO);
+        ResponseEntity<HabitEntity> response = habitController.create("cookie", habitCreateDTO);
 
-        assertEquals(201, response.getStatusCodeValue());
+        assertEquals(201, response.getStatusCodeValue(),"habit was created successfully");
         assertNotNull(response.getBody());
         assertEquals("work on SE3 project", response.getBody().getName());
 
@@ -65,7 +64,7 @@ public class HabitControllerTests {
     }
 
     @Test
-    void testCreateHabit_shouldThrowUnauthorized() {
+    public void testCreateHabit_shouldThrowUnauthorized() {
 
         HabitCreateDTO createDTO =
                 new HabitCreateDTO(

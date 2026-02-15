@@ -30,64 +30,37 @@ function Home() {
     const [totalDone, setTotalDone] = useState(undefined);
     const [error, setError] = useState("");
 
-    // AI generated: memory leak fixed with AbortControllor
-    useEffect(() => {
-        const ac = new AbortController();
-
-        (async () => {
-            setError("");
+        const fetchAllData = async (signal) => {
             try {
                 const base = process.env.REACT_APP_BACKEND_URL || "";
                 const res = await fetch(`${base}/api/user`, {
                     method: "GET",
                     credentials: "include",
-                    signal: ac.signal,
+                    signal: signal,
                 });
 
-                console.log("GET /api/user status:", res.status);
-
-                if (ac.signal.aborted) return;
-
-                if (res.status === 401 || res.status === 403) {
+                if (res.ok) {
+                    const data = await res.json();
+                    setUser(data);
+                } else if (res.status === 401 || res.status === 403) {
                     setUser(null);
-                    return;
                 }
 
-                if (!res.ok) {
-                    // Read body if available for more details
-                    let body = "";
-                    try { body = await res.text(); } catch {}
-                    setUser(null);
-                    setError(`Request failed: ${res.status} ${body}`);
-                    return;
-                }
-
-                const data = await res.json();
-                if (!ac.signal.aborted) setUser(data);
-            } catch (e) {
-                if (ac.signal.aborted) return;
-                console.error("GET /api/user failed:", e);
-                setUser(null);
-                setError("Backend not reachable or request failed.");
-            }
-        })();
-
-        (async () => {
-            try {
                 const count = await getTotalDoneCount();
-                if (!ac.signal.aborted) setTotalDone(Number.isFinite(count) ? count : 0);
+                setTotalDone(Number.isFinite(count) ? count : 0);
             } catch (e) {
-                if (!ac.signal.aborted) setTotalDone(0);
+                if (e.name !== 'AbortError') setUser(null);
             }
-        })();
+        };
 
-        return () => ac.abort();
-    }, [user, totalDone]);
+        useEffect(() => {
+            const ac = new AbortController();
+            fetchAllData(ac.signal);
+            return () => ac.abort();
+        }, []);
 
+        if (user === undefined) return <div>Loading...</div>;
 
-    if (user === undefined) {
-        return <div>Loading...</div>;
-    }
 
     if (user === null) {
         return (
@@ -105,7 +78,7 @@ function Home() {
 
             <div className="main-content-layout">
                 <div className="left-column">
-                    <Navbar user={user} />
+                    <Navbar user={user} onDataChanged={() => fetchAllData()} />
                     <h3>Your Habit Rabbits</h3>
                     <RewardStrip totalDone={totalDone}/>
 

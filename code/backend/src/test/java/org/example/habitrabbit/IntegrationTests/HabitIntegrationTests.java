@@ -82,7 +82,8 @@ public class HabitIntegrationTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createDTO)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("painting"));
+                .andExpect(jsonPath("$.name").value("painting"))
+                .andExpect(jsonPath("$.frequency").value("WEEKLY"));
 
         Optional<HabitEntity> savedHabit = habitRepository.findAllByUser_Id(testUser.getId()).stream()
                 .filter(h -> "painting".equals(h.getName()))
@@ -91,6 +92,41 @@ public class HabitIntegrationTests {
         assertTrue(savedHabit.isPresent(), "The habit should be stored in the database.");
         assertEquals("painting", savedHabit.get().getName(), "The stored habit name should be painting.");
     }
+
+    @Test
+    public void testCreateHabit_withoutCookie_shouldReturnUnauthorized() throws Exception {
+        HabitCreateDTO createDTO = new HabitCreateDTO("painting", testCategory.getId(), FrequencyOfHabit.WEEKLY);
+
+        mockMvc.perform(post("/api/habit/create")
+                        //request without cookie
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(createDTO)))
+                .andExpect(status().isUnauthorized());
+    }
+
+
+    @Test
+    public void testCreateHabit_withCategoryFromAnotherUser_shouldReturnForbidden() throws Exception {
+        // another User
+        UserEntity otherUser = new UserEntity();
+        otherUser.setName("Jana");
+        otherUser.setPasswordHash("Jana123");
+        otherUser = userRepository.save(otherUser);
+
+        CategoryEntity otherCategory = new CategoryEntity();
+        otherCategory.setName("ForeignCategory");
+        otherCategory.setUser(otherUser);
+        otherCategory = categoryRepository.save(otherCategory);
+
+        HabitCreateDTO createDTO = new HabitCreateDTO("painting", otherCategory.getId(), FrequencyOfHabit.WEEKLY);
+
+        mockMvc.perform(post("/api/habit/create")
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(createDTO)))
+                .andExpect(status().isForbidden());
+    }
+
 
     @Test
     public void testDeleteHabit_shouldRemoveHabitFromDatabase() throws Exception {
@@ -107,6 +143,14 @@ public class HabitIntegrationTests {
 
         assertTrue(habitRepository.findById(testDeleteHabit.getId()).isEmpty(),
                 "Habit should be removed from DB and not exist.");
+    }
+
+    @Test
+    public void testDeleteHabit_returnNotFound() throws Exception {
+        mockMvc.perform(delete("/api/habit/999999")
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
+                .andExpect(status().isNotFound());
+
     }
 
     @Test
@@ -148,5 +192,13 @@ public class HabitIntegrationTests {
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[*].name", hasItem("painting")));
     }
+
+    @Test
+    public void testGetHabitByCategory_nonExistingCategory_shouldReturnNotFound() throws Exception {
+        mockMvc.perform(get("/api/habit/all/by-category/9999")
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
+                .andExpect(status().isNotFound());
+    }
+
 }
 
