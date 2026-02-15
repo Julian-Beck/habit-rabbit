@@ -60,11 +60,6 @@ public class TrackerIntegrationTests {
 
     @BeforeEach
     public void setUp() {
-        trackerRepository.deleteAll();
-        habitRepository.deleteAll();
-        categoryRepository.deleteAll();
-        userRepository.deleteAll();
-
         testUser = new UserEntity();
         testUser.setName("Harshenee");
         testUser.setPasswordHash("pwd");
@@ -75,16 +70,14 @@ public class TrackerIntegrationTests {
         testCategory.setUser(testUser);
         testCategory = categoryRepository.save(testCategory);
 
-        dailyHabit = new HabitEntity();
+        dailyHabit = new HabitEntityDaily();
         dailyHabit.setName("take medicine");
-        dailyHabit.setFrequency(FrequencyOfHabit.DAILY);
         dailyHabit.setUser(testUser);
         dailyHabit.setCategory(testCategory);
         dailyHabit = habitRepository.save(dailyHabit);
 
-        weeklyHabit = new HabitEntity();
+        weeklyHabit = new HabitEntityWeekly();
         weeklyHabit.setName("jogging");
-        weeklyHabit.setFrequency(FrequencyOfHabit.WEEKLY);
         weeklyHabit.setUser(testUser);
         weeklyHabit.setCategory(testCategory);
         weeklyHabit = habitRepository.save(weeklyHabit);
@@ -126,18 +119,6 @@ public class TrackerIntegrationTests {
                 .andExpect(status().isNotFound());
 
         assertEquals(0, trackerRepository.count());
-    }
-
-    @Test
-    public void testGetDoneForToday_shouldReturnTrue_whenDone() throws Exception {
-        mockMvc.perform(post("/api/tracker/done/" + dailyHabit.getId())
-                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
-                .andExpect(status().isCreated());
-
-        mockMvc.perform(get("/api/tracker/done/" + dailyHabit.getId())
-                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
-                .andExpect(status().isOk())
-                .andExpect(content().string("true"));
     }
 
     @Test

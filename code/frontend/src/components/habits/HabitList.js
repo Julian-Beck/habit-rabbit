@@ -79,7 +79,7 @@ const HabitList = ({ habits: propHabits , onHabitChecked: onHabitChecked}) => {
         }
 
         if (frequencyFilter !== "ALL") {
-            list = list.filter((h) => h?.frequency === frequencyFilter);
+            list = list.filter((h) => h?.type === frequencyFilter);
         }
 
         list.sort((a, b) => (a?.name || "").localeCompare(b?.name || ""));

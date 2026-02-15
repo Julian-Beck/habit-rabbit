@@ -1,6 +1,7 @@
 package org.example.habitrabbit.Controllers;
 
 import org.example.habitrabbit.Entities.HabitEntity;
+import org.example.habitrabbit.Entities.HabitEntityDaily;
 import org.example.habitrabbit.Entities.TrackerEntity;
 import org.example.habitrabbit.Exceptions.UnauthorizedException;
 import org.example.habitrabbit.Services.CookieService;
@@ -35,7 +36,7 @@ class TrackerControllerTests {
 
     @Test
     void markHabitAsDoneForToday_shouldReturn201_whenValidCookie() {
-        HabitEntity habit = new HabitEntity();
+        HabitEntity habit = new HabitEntityDaily();
         habit.setName("Read 10 pages");
 
         TrackerEntity tracker = new TrackerEntity();

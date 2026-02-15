@@ -1,12 +1,14 @@
 package org.example.habitrabbit.Entities;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -21,7 +23,7 @@ import java.util.List;
 @Table(name = "habits")
 @Getter
 @Setter
-public class HabitEntity {
+public abstract class HabitEntity {
 
     /**
      * Primary key of the habit.
@@ -40,21 +42,6 @@ public class HabitEntity {
      * Optional description providing additional details about the habit.
      */
     private String description;
-
-    /**
-     * Recurrence frequency of the habit.
-     *
-     * <p>
-     * Persisted using {@link EnumType#STRING}. Defaults to {@link FrequencyOfHabit#DAILY}.
-     * </p>
-     */
-    @Enumerated(EnumType.STRING)
-    private FrequencyOfHabit frequency = FrequencyOfHabit.DAILY;
-
-    /**
-     * Optional end date until which the habit is active.
-     */
-    private LocalDate dueTilDate;
 
     /**
      * Category this habit belongs to.
@@ -91,21 +78,11 @@ public class HabitEntity {
      */
     @JsonManagedReference
     @OneToMany(mappedBy = "habit", cascade = CascadeType.ALL)
-    private List<TrackerEntity> trackers;
+    private List<TrackerEntity> trackers = new ArrayList<>();
+
 
     /**
-     * Computed flag indicating whether the habit has been completed today.
-     *
-     * <p>
-     * This field is transient and not persisted in the database.
-     * It is typically set dynamically in the service layer.
-     * </p>
-     */
-    @Transient
-    private boolean doneForToday;
-
-    /**
-     * Default constructor required by JPA.
+     * Default constructor for JPA.
      */
     public HabitEntity() { }
 
@@ -115,15 +92,13 @@ public class HabitEntity {
      * @param name      the habit's name
      * @param category  the assigned category
      * @param user      the owning user
-     * @param frequency the recurrence frequency
      */
-    public HabitEntity(String name,
-                       CategoryEntity category,
-                       UserEntity user,
-                       FrequencyOfHabit frequency) {
+    public HabitEntity(String name, CategoryEntity category, UserEntity user) {
         this.name = name;
         this.category = category;
         this.user = user;
-        this.frequency = frequency;
     }
+
+    public abstract boolean isDone();
+    public abstract FrequencyOfHabit getType();
 }
