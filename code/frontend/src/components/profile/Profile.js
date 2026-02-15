@@ -1,5 +1,7 @@
 import React, {useEffect, useState} from "react";
 import { useNavigate } from "react-router-dom";
+import DeleteService from "../../services/DeleteService";
+import LoginService from "../../services/LoginService";
 
 /**
  * Displays the user profile and provides account-level actions (logout, account deletion).
@@ -41,30 +43,16 @@ const ProfileUI = ({user: propUser}) => {
     const [confirmData, setConfirmData] = useState({ username: "", password: "" });
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-
     useEffect(() => {
         setUser(propUser);
     }, [propUser]);
-
-    const logout = async () => {
-        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/user/logout`, {
-            method: "POST",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-        });
-
-        const text = await res.text();
-        if (!res.ok) throw new Error(text || res.statusText);
-        return text;
-    };
-
 
     const handleClickLogout = async (event) => {
         event.preventDefault();
         setStateMessage(null);
 
         try {
-            const msg = await logout();
+            const msg = await LoginService.logout();
             setUser(null);
             setStateMessage(msg || "Logged out successfully!");
             navigate("/login");
@@ -72,20 +60,6 @@ const ProfileUI = ({user: propUser}) => {
             setStateMessage(error.message || "Logout failed.");
         }
     };
-
-    const deleteUser = async (event) => {
-        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/user`, {
-            method: "DELETE",
-            credentials: "include",
-            headers: {"Content-Type": "application/json" },
-            body: JSON.stringify({username: user.name, password: deletePassword}),
-        });
-
-        const text = await res.text();
-        if (!res.ok) throw new Error(text || res.statusText);
-        console.log("DELETE /api/user status:", res.status);
-        return text;
-    }
 
     const handleClickDelete = async (event) => {
         event.preventDefault();
@@ -98,7 +72,7 @@ const ProfileUI = ({user: propUser}) => {
         }
 
         try {
-            const msg = await deleteUser(confirmData);
+            const msg = await DeleteService.delete(user.userId, confirmData.password);
 
             setDeleteStateMessage(msg || "Account deleted successfully!");
             navigate("/register");

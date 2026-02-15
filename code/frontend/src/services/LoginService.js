@@ -1,4 +1,4 @@
-import { apiFetch } from "../api/client";
+import { apiFetch } from "./client";
 
 /**
  * Service layer for authentication and session-related user operations.

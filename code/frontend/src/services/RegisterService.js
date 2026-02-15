@@ -1,4 +1,4 @@
-import { apiFetch } from "../api/client"; // Pfad ggf. anpassen
+import { apiFetch } from "./client"; // Pfad ggf. anpassen
 
 /**
  * Service layer responsible for user registration.

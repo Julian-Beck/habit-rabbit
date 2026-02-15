@@ -90,7 +90,7 @@ public class HabitEntity {
      * </p>
      */
     @JsonManagedReference
-    @OneToMany(mappedBy = "habit")
+    @OneToMany(mappedBy = "habit", cascade = CascadeType.ALL)
     private List<TrackerEntity> trackers;
 
     /**

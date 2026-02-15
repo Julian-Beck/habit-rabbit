@@ -112,4 +112,14 @@ public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
     @Transactional
     @Modifying
     void deleteAllByHabitId(long habitId);
+
+    /**
+     * Deletes all tracker for a specific user.
+     * Used for account deletion.
+     *
+     * @param userId    tracker will be deleted for this specific user.
+     */
+    @Transactional
+    @Modifying
+    void deleteAllByUserId(long userId);
 }

@@ -61,7 +61,7 @@ public class UserEntity {
      * </p>
      */
     @JsonManagedReference("user-habits")
-    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private Set<HabitEntity> habits = new HashSet<>();
 
     /**
@@ -74,7 +74,7 @@ public class UserEntity {
      * </p>
      */
     @JsonManagedReference("user-categories")
-    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private Set<CategoryEntity> categories = new HashSet<>();
 
     /**

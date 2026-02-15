@@ -61,4 +61,12 @@ public interface HabitRepository extends JpaRepository<HabitEntity, Long> {
      * @return {@code true} if a habit with the given name already exists for the user
      */
     boolean existsByNameAndUser_Id(String name, Long userId);
+
+    /**
+     * Deletes all habits owned by the user.
+     * Used for account deletion.
+     *
+     * @param userId    habits will be deleted for this specific user
+     */
+    void deleteAllByUserId(Long userId);
 }

@@ -3,8 +3,8 @@ import "../../styles/App.css";
 import "../../styles/index.css"
 import HabitModal from "./HabitModal";
 
-import { getAllCategories, createCategory } from "../../api/categories";
-import {createHabit} from "../../api/habits";
+import { getAllCategories, createCategory } from "../../services/categories";
+import {createHabit} from "../../services/habits";
 
 /**
  * Renders a button that opens the {@link HabitModal} for creating a new habit.
