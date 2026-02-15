@@ -15,11 +15,15 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -28,8 +32,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
-
 public class TrackerIntegrationTests {
+
     @Autowired
     private TrackerRepository trackerRepository;
 
@@ -38,6 +42,9 @@ public class TrackerIntegrationTests {
 
     @Autowired
     private HabitRepository habitRepository;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
 
     @Autowired
     private CookieService cookieService;
@@ -49,12 +56,7 @@ public class TrackerIntegrationTests {
     private CategoryEntity testCategory;
     private HabitEntity dailyHabit;
     private HabitEntity weeklyHabit;
-    private String cookieForAuthentification;
-
-
-    @Autowired
-    private CategoryRepository categoryRepository;
-
+    private String cookieForAuthentication;
 
     @BeforeEach
     public void setUp() {
@@ -65,12 +67,13 @@ public class TrackerIntegrationTests {
 
         testUser = new UserEntity();
         testUser.setName("Harshenee");
+        testUser.setPasswordHash("pwd");
         testUser = userRepository.save(testUser);
 
         testCategory = new CategoryEntity();
         testCategory.setName("health");
         testCategory.setUser(testUser);
-        testCategory= categoryRepository.save(testCategory);
+        testCategory = categoryRepository.save(testCategory);
 
         dailyHabit = new HabitEntity();
         dailyHabit.setName("take medicine");
@@ -87,75 +90,69 @@ public class TrackerIntegrationTests {
         weeklyHabit = habitRepository.save(weeklyHabit);
 
         String rawToken = cookieService.createCookie(testUser.getId());
-        cookieForAuthentification = "habitrabbit=" + rawToken;
-
+        cookieForAuthentication = "habitrabbit=" + rawToken;
     }
 
     @Test
-    public void testMarkDAILYHabitAsDone_shouldCreateTracker() throws Exception {
-        //call endpoint to mark habit as done
+    public void testMarkDailyHabitAsDone_shouldCreateTracker() throws Exception {
         mockMvc.perform(post("/api/tracker/done/" + dailyHabit.getId())
-                        .header("Cookie", cookieForAuthentification))
-                .andExpect(status().isCreated()) //201
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
+                .andExpect(status().isCreated())
                 .andExpect(content().string(containsString("marked as done")));
 
-        //check if tracking entry exists in db
         assertTrue(trackerRepository.findByHabitAndCompletingDate(dailyHabit, LocalDate.now()).isPresent(),
                 "Tracker entry should be in DB");
         assertEquals(1, trackerRepository.count(), "there should be only 1 entry");
     }
 
     @Test
-    public void testMarkDAILYHabitAsNOTDone_shouldRemoveTrackerEntry() throws Exception {
-        // mark as done
+    public void testUndoDailyHabit_shouldRemoveTrackerEntry() throws Exception {
         mockMvc.perform(post("/api/tracker/done/" + dailyHabit.getId())
-                        .header("Cookie", cookieForAuthentification))
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
                 .andExpect(status().isCreated());
 
-        // undo
         mockMvc.perform(post("/api/tracker/undo/" + dailyHabit.getId())
-                        .header("Cookie", cookieForAuthentification))
-                .andExpect(status().isOk());
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("not marked")));
 
         assertEquals(0, trackerRepository.count());
     }
-    @Test
-    public void testMarkHabitAsDone_return404() throws Exception {
-        //case habit doesnt exists
 
+    @Test
+    public void testMarkHabitAsDone_shouldReturn404_whenHabitMissing() throws Exception {
         mockMvc.perform(post("/api/tracker/done/999999")
-                        .header("Cookie", cookieForAuthentification))
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
                 .andExpect(status().isNotFound());
 
         assertEquals(0, trackerRepository.count());
     }
 
     @Test
-    public void testCheckDoneStatus_returnTrueIFDone() throws Exception {
+    public void testGetDoneForToday_shouldReturnTrue_whenDone() throws Exception {
         mockMvc.perform(post("/api/tracker/done/" + dailyHabit.getId())
-                        .header("Cookie", cookieForAuthentification))
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(get("/api/tracker/done/" + dailyHabit.getId())
-                        .header("Cookie", cookieForAuthentification))
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
                 .andExpect(status().isOk())
                 .andExpect(content().string("true"));
     }
 
     @Test
-    public void testMarkWEEKLYhabitAsDone() throws Exception {
-        // mark weekly habit done today (assume today is within this week)
+    public void testWeeklyHabit_doneThisWeek_thenOldLastWeekShouldBeFalse() throws Exception {
         mockMvc.perform(post("/api/tracker/done/" + weeklyHabit.getId())
-                        .header("Cookie", cookieForAuthentification))
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(get("/api/tracker/done/" + weeklyHabit.getId())
-                        .header("Cookie", cookieForAuthentification))
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
                 .andExpect(status().isOk())
                 .andExpect(content().string("true"));
 
-        // simulate old entry from last week
         trackerRepository.deleteAll();
+
         LocalDate lastWeek = LocalDate.now().minusWeeks(1);
         TrackerEntity oldTracker = new TrackerEntity();
         oldTracker.setHabit(weeklyHabit);
@@ -164,22 +161,9 @@ public class TrackerIntegrationTests {
         trackerRepository.save(oldTracker);
 
         mockMvc.perform(get("/api/tracker/done/" + weeklyHabit.getId())
-                        .header(HttpHeaders.COOKIE, cookieForAuthentification))
+                        .header(HttpHeaders.COOKIE, cookieForAuthentication))
                 .andExpect(status().isOk())
                 .andExpect(content().string("false"));
     }
-
-    @Test
-    public void testGetDoneForToday_shouldReturnTrue_whenHabitDone() throws Exception {
-        mockMvc.perform(post("/api/tracker/done/" + dailyHabit.getId())
-                        .header("Cookie", cookieForAuthentification))
-                .andExpect(status().isCreated());
-
-        mockMvc.perform(get("/api/tracker/done/" + dailyHabit.getId())
-                        .header("Cookie", cookieForAuthentification))
-                .andExpect(status().isOk())
-                .andExpect(content().string("true"));
-    }
-
-
 }
+

@@ -15,20 +15,37 @@ export async function apiFetch(path, options = {}) {
     const headers = {
         ...(options.headers || {}),
     };
-    if (options.body && !headers["Content-Type"]) {
+
+    const hasContentType = Object.keys(headers).some(
+        (k) => k.toLowerCase() === "content-type"
+    );
+    if (options.body && !hasContentType) {
         headers["Content-Type"] = "application/json";
+    }
+
+    let bodyToSend = options.body;
+
+    const isPlainObject =
+        bodyToSend &&
+        typeof bodyToSend === "object" &&
+        !(bodyToSend instanceof FormData) &&
+        !(bodyToSend instanceof Blob);
+
+    if (isPlainObject) {
+        bodyToSend = JSON.stringify(bodyToSend);
     }
 
     const res = await fetch(`${API_BASE}${path}`, {
         credentials: "include",
         headers,
         ...options,
+        body: bodyToSend,
     });
 
     if (res.status === 204) return null;
 
     const contentType = res.headers.get("content-type") || "";
-    const isJson = contentType.includes("application/json");
+    const isJson = contentType.includes("json");
 
     let body;
     if (isJson) {
@@ -49,9 +66,9 @@ export async function apiFetch(path, options = {}) {
 
         const msg =
             typeof body === "string" && body.trim() ? body : `HTTP ${res.status}`;
-
         throw new ApiError(msg, { status: res.status, raw: body });
     }
 
     return body;
 }
+

@@ -241,17 +241,16 @@ public class TrackerService {
      * @throws NotFoundException   if the user does not exist
      */
     public long countAllDoneEntriesForUser(long userId) {
-        if (userId <= 0) {
-            throw new ValidationException("UserId must be valid");
-        }
+        if (userId <= 0) throw new ValidationException("UserId must be valid");
 
         log.debug("Count done entries userId={}", userId);
 
-        UserEntity user = userRepository.findById(userId)
+        userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 
-        return user.getTrackerCount();
+        return trackerRepository.countByUser_Id(userId);
     }
+
     private HabitEntity getHabitForOwner(long habitId, long userId) {
         HabitEntity habit = habitRepository.findById(habitId)
                 .orElseThrow(() -> new NotFoundException("Habit " + habitId + " not found"));

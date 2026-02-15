@@ -59,7 +59,7 @@ public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
             LocalDate completingDate
     );
 
-    long countByHabit_User_Id(Long userId);
+    long countByUser_Id(long userId);
 
 
     /**

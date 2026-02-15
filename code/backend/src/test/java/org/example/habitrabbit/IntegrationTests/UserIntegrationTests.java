@@ -1,113 +1,230 @@
 package org.example.habitrabbit.IntegrationTests;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.example.habitrabbit.DTOs.UpdatePasswordDTO;
 import org.example.habitrabbit.DTOs.UserLoginDTO;
 import org.example.habitrabbit.DTOs.UserRegisterDTO;
+import org.example.habitrabbit.DTOs.UserUpdateDTO;
 import org.example.habitrabbit.Entities.UserEntity;
+import org.example.habitrabbit.Repositories.CategoryRepository;
+import org.example.habitrabbit.Repositories.HabitRepository;
+import org.example.habitrabbit.Repositories.TrackerRepository;
 import org.example.habitrabbit.Repositories.UserRepository;
+import org.example.habitrabbit.Services.CookieService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
-@AutoConfigureMockMvc //mockmvc instance to simulate http requests
+@AutoConfigureMockMvc
 @Transactional
 public class UserIntegrationTests {
 
-    /*
-    Integration Tests for user related features:
-    tests ensure that weblayer, service, data (h2 database) work together correctly
-     */
+    @Autowired private MockMvc mockMvc;
+    @Autowired private UserRepository userRepository;
+    @Autowired private CookieService cookieService;
+    @Autowired private ObjectMapper objectMapper;
+    @Autowired private TrackerRepository trackerRepository;
+    @Autowired private HabitRepository habitRepository;
+    @Autowired private CategoryRepository categoryRepository;
 
-    @Autowired
-    private MockMvc mockMvc;
+    @BeforeEach
+    void setUp() {
+        trackerRepository.deleteAll();
+        habitRepository.deleteAll();
+        categoryRepository.deleteAll();
+        userRepository.deleteAll();
+    }
 
-    @Autowired
-    private UserRepository userRepository;
 
-    @Autowired
-    private ObjectMapper objectMapper;
-
-    //@Test
-//    public void testRegisterUser_shouldCreateUserInDB() throws Exception {
-//        // create DTO with required registration fields
-//        UserRegisterDTO registration = new UserRegisterDTO("Jana", "JanaPassword123", "learn for IT Security");
-//
-//        // post request to register endpoint
-//        mockMvc.perform(post("/api/user/register")
-//                        .contentType(MediaType.APPLICATION_JSON)
-//                            //convert dto to json string and put it in request body
-//                        .content(objectMapper.writeValueAsString(registration)))
-//                        .andExpect(status().isOk());
-//
-//        // get user from db to see if actually saved
-//        Optional<UserEntity> savedUser = userRepository.findByName("Jana");
-//
-//        assertTrue(savedUser.isPresent(),"user should be oresentin the database");
-//        assertEquals("Jana", savedUser.get().getName(),"name should be Jana");
-//        assertEquals("learn for IT Security", savedUser.get().getDescription());
-//    }
+    private String cookieForUser(long userId) {
+        String rawToken = cookieService.createCookie(userId);
+        return "habitrabbit=" + rawToken;
+    }
 
     @Test
-    public void testLoginUser_shouldReturnCookie() throws Exception {
-        //  save testUser to db to prepare for login attempt
-        UserEntity testUser = new UserEntity();
-        testUser.setName("Harshenee");
-        testUser.setPasswordHash("HarsheneePwd123hash");
-        userRepository.save(testUser);
+    void register_shouldCreateUserInDb_andMaskPasswordInResponse() throws Exception {
+        UserRegisterDTO dto = new UserRegisterDTO();
+        dto.setUsername("Jana");
+        dto.setPassword("JanaPassword123");
 
-        //login request data
-        UserLoginDTO login = new UserLoginDTO("Harshenee", "HarsheneePwd123hash");
+        mockMvc.perform(post("/api/user/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Jana"))
+                .andExpect(jsonPath("$.passwordHash").value("***"));
 
-        // simulate login request
+        Optional<UserEntity> saved = userRepository.findByName("Jana");
+        assertTrue(saved.isPresent());
+        assertEquals("JanaPassword123", saved.get().getPasswordHash());
+    }
+
+    @Test
+    void register_shouldReturn409_whenUsernameAlreadyExists() throws Exception {
+        UserEntity existing = new UserEntity();
+        existing.setName("Jana");
+        existing.setPasswordHash("x");
+        userRepository.save(existing);
+
+        UserRegisterDTO dto = new UserRegisterDTO();
+        dto.setUsername("Jana");
+        dto.setPassword("AnotherPwd");
+
+        mockMvc.perform(post("/api/user/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void login_shouldReturnCookie_andSuccessBody() throws Exception {
+        UserEntity u = new UserEntity();
+        u.setName("Harshenee");
+        u.setPasswordHash("pwd");
+        userRepository.save(u);
+
+        UserLoginDTO dto = new UserLoginDTO();
+        dto.setUsername("Harshenee");
+        dto.setPassword("pwd");
+
         mockMvc.perform(post("/api/user/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(login)))
+                        .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk())
-                .andExpect(header().exists("Set-Cookie"));
+                .andExpect(header().exists(HttpHeaders.SET_COOKIE))
+                .andExpect(jsonPath("$.content").value("Login successful!"));
+    }
+
+    @Test
+    void login_shouldReturn401_whenWrongPassword() throws Exception {
+        UserEntity u = new UserEntity();
+        u.setName("Harshenee");
+        u.setPasswordHash("CorrectPwd");
+        userRepository.save(u);
+
+        UserLoginDTO dto = new UserLoginDTO();
+        dto.setUsername("Harshenee");
+        dto.setPassword("WrongPwd");
+
+        mockMvc.perform(post("/api/user/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void getUser_shouldReturnUser_andMaskPassword_whenAuthenticated() throws Exception {
+        UserEntity u = new UserEntity();
+        u.setName("Pool");
+        u.setPasswordHash("123");
+        u = userRepository.save(u);
+
+        String cookie = cookieForUser(u.getId());
+
+        mockMvc.perform(get("/api/user")
+                        .header(HttpHeaders.COOKIE, cookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Pool"))
+                .andExpect(jsonPath("$.passwordHash").value("***"));
+    }
+
+    @Test
+    void logout_shouldReturn200_andExpireCookie_whenAuthenticated() throws Exception {
+        UserEntity u = new UserEntity();
+        u.setName("Pool");
+        u.setPasswordHash("123");
+        u = userRepository.save(u);
+
+        String cookie = cookieForUser(u.getId());
+
+        mockMvc.perform(post("/api/user/logout")
+                        .header(HttpHeaders.COOKIE, cookie))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Max-Age=0")))
+                .andExpect(jsonPath("$.content").value("Logged out successfully!"));
+    }
+
+    @Test
+    void updatePassword_shouldReturn200_whenOldPasswordCorrect() throws Exception {
+        UserEntity u = new UserEntity();
+        u.setName("Pool");
+        u.setPasswordHash("oldPwd");
+        u = userRepository.save(u);
+
+        String cookie = cookieForUser(u.getId());
+
+        UpdatePasswordDTO dto = new UpdatePasswordDTO();
+        dto.setOldPassword("oldPwd");
+        dto.setNewPassword("newPwd");
+
+        mockMvc.perform(put("/api/user/updatePassword")
+                        .header(HttpHeaders.COOKIE, cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk())
+                .andExpect(content().string("Password updated successfully!"));
+
+        UserEntity updated = userRepository.findById(u.getId()).orElseThrow();
+        assertEquals("newPwd", updated.getPasswordHash());
+    }
+
+    @Test
+    void update_shouldReturn200_whenDtoValid() throws Exception {
+        UserEntity u = new UserEntity();
+        u.setName("Pool");
+        u.setPasswordHash("123");
+        u = userRepository.save(u);
+
+        String cookie = cookieForUser(u.getId());
+
+        UserUpdateDTO dto = new UserUpdateDTO();
+        dto.setDescription("hello");
+
+        mockMvc.perform(put("/api/user/update")
+                        .header(HttpHeaders.COOKIE, cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.passwordHash").value("***"))
+                .andExpect(jsonPath("$.name").value("Pool"));
+    }
 
 
-    }}
+    @Test
+    void delete_shouldDeleteUser_whenPasswordCorrect() throws Exception {
+        UserEntity u = new UserEntity();
+        u.setName("Pool");
+        u.setPasswordHash("123");
+        u = userRepository.save(u);
 
-//    @Test
-//    public void testDeleteUser_removeUserFromDB() throws Exception {
-//        // 1. User anlegen
-//        UserEntity testUser = new UserEntity();
-//        testUser.setName("Jana");
-//        testUser.setPasswordHash("deleteJana123");
-//        userRepository.save(testUser);
-//
-//        UserLoginDTO loginInfo = new UserLoginDTO("Jana", "deleteJana123");
-//
-//        //simulate delete request
-//        mockMvc.perform(delete("/api/user")
-//                        .header("Cookie", "")
-//                        .contentType(MediaType.APPLICATION_JSON)
-//                        .content(objectMapper.writeValueAsString(loginInfo)))
-//                         .andExpect(status().isOk());
-//
-//        assertTrue(userRepository.findByName("Jana").isEmpty(),"user should be deleted");
-//    }
+        String cookie = cookieForUser(u.getId());
 
-//    @Test
-//    public void testGetAllUsers_returnArray() throws Exception {
-//        UserEntity testUser = new UserEntity();
-//        testUser.setName("TestListUser");
-//        testUser.setPasswordHash("123");
-//        userRepository.save(testUser);
-//        //get request to get all users
-//        mockMvc.perform(get("/api/user/all"))
-//                .andExpect(status().isOk())
-//                .andExpect(jsonPath("$").isArray());
-//    }
-//}
+        UserLoginDTO dto = new UserLoginDTO();
+        dto.setUsername("Pool");
+        dto.setPassword("123");
+
+        mockMvc.perform(delete("/api/user")
+                        .header(HttpHeaders.COOKIE, cookie)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Max-Age=0")))
+                .andExpect(content().string("Deleted successfully!"));
+
+        assertTrue(userRepository.findById(u.getId()).isEmpty());
+    }
+}
