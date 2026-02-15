@@ -11,6 +11,7 @@ import org.example.habitrabbit.Exceptions.NotFoundException;
 import org.example.habitrabbit.Exceptions.ValidationException;
 import org.example.habitrabbit.Repositories.CategoryRepository;
 import org.example.habitrabbit.Repositories.HabitRepository;
+import org.example.habitrabbit.Repositories.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,6 +32,7 @@ class HabitServiceTests {
 
     @Mock private HabitRepository habitRepository;
     @Mock private CategoryRepository categoryRepository;
+    @Mock private UserRepository userRepository;
     @Mock private TrackerService trackerService;
 
     @InjectMocks
@@ -114,16 +116,16 @@ class HabitServiceTests {
         when(categoryRepository.findById(categoryOwnedByUser2.getId())).thenReturn(Optional.of(categoryOwnedByUser2));
 
         ForbiddenException ex = assertThrows(ForbiddenException.class, () -> habitService.create(user1.getId(), dto));
-        assertEquals("Forbidden", ex.getMessage());
+        assertEquals("Not owner of category " + categoryOwnedByUser2.getId(), ex.getMessage());
 
         verify(habitRepository, never()).save(any());
     }
 
     @Test
     void create_shouldReturnCreatedHabit_whenValid() {
-        HabitCreateDTO dto = new HabitCreateDTO("new habit", categoryOwnedByUser1.getId(), DAILY);
+        HabitCreateDTO createDTO = new HabitCreateDTO("new habit", categoryOwnedByUser1.getId(), DAILY);
 
-        when(habitRepository.existsByNameAndUser_Id(dto.getName(), user1.getId())).thenReturn(false);
+        when(habitRepository.existsByNameAndUser_Id(createDTO.getName(), user1.getId())).thenReturn(false);
         when(categoryRepository.findById(categoryOwnedByUser1.getId())).thenReturn(Optional.of(categoryOwnedByUser1));
 
         HabitEntity saved = new HabitEntity();
@@ -133,9 +135,10 @@ class HabitServiceTests {
         saved.setCategory(categoryOwnedByUser1);
         saved.setFrequency(DAILY);
 
+        when(userRepository.findById(user1.getId())).thenReturn(Optional.of(user1));
         when(habitRepository.save(any(HabitEntity.class))).thenReturn(saved);
 
-        HabitEntity result = habitService.create(user1.getId(), dto);
+        HabitEntity result = habitService.create(user1.getId(), createDTO);
 
         assertNotNull(result);
         assertEquals(10L, result.getId());
@@ -225,6 +228,6 @@ class HabitServiceTests {
 
         ForbiddenException ex = assertThrows(ForbiddenException.class,
                 () -> habitService.getAllForUserByCategory(user1.getId(), categoryOwnedByUser2.getId()));
-        assertEquals("Forbidden", ex.getMessage());
+        assertEquals("Not owner of category " + categoryOwnedByUser2.getId(), ex.getMessage());
     }
 }
