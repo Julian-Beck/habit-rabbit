@@ -38,10 +38,18 @@ Darunter fällt unter anderem:
   Ich habe gelernt, wie man ein Projekt durch die Trennung von DTOs, Entities und Services professionell strukturiert. Die Architektur und das Schichtenmodell sorgen für eine gute Struktur, sodass der Code auch bei
   steigender Komplexität wartbar und übersichtlich bleibt
 - **Vertieftes Systemverständnis durch Testing**
-Durch das Schreiben von Unit Tests und Integrationtests habe ich die Abläufe im Backend erst richtig durchdringen können. Die Tests haben mir gezeigt, wie die einzelnen Komponenten richtig zusammenarbeiten und funktionieren
+  Durch das Schreiben von Unit- und Integrationstests habe ich die Backend-Abläufe erst richtig durchdrungen. Ich habe gelernt, wie man 
+  Abhängigkeiten mittels Mocking isoliert oder Komponenten für Systemtests direkt einbindet
 
 **Lesson Learned:**
--**Testing**
+-**Zeitmanagement**
+Trotz frühem Start sorgten viele anderen Faktoren (wie andere Module) am Ende für Zeitdruck. In Zukunft würde ich mir die Zeit und die Aufgaben besser einteilen wollen,
+damit man nicht zu viel auf einmal machen muss.
+-**Einarbeitung in neue Technologien:**
+Die Arbeit mit Spring Boot und React ohne nennenswerte Vorerfahrung war sehr zeitintensiv. 
+Für die Zukunft habe ich gelernt, mir feste Einarbeitungsphasen einzuplanen, anstatt zu versuchen,
+jedes Detail sofort vollständig zu durchdringen. Der Fokus sollte hier klar auf der produktiven Anwendbarkeit liegen.
+
 
 
 
