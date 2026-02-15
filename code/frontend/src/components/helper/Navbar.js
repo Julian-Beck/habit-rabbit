@@ -11,9 +11,10 @@ import ProfileUI from '../profile/Profile';
  * * @component
  * @param {Object} props - Component properties.
  * @param {Object} props.user - The current user object containing profile details and habits.
+ * @param onDataChanged - The function to reload if habits were checked / unchecked.
  * @returns {JSX.Element} The rendered Navbar with tab buttons and the active content view.
  */
-function Navbar({ user: propUser }) {
+function Navbar({ user: propUser , onDataChanged: onDataChanged }) {
     const [activeComponent, setActiveComponent] = useState(HabitList.name);
     const [user, setUser] = useState(propUser);
 
@@ -37,7 +38,7 @@ function Navbar({ user: propUser }) {
                 )}
 
                 { activeComponent === HabitList.name && (
-                    <HabitList habits={user?.habits || []} />
+                    <HabitList habits={user?.habits || []} onHabitChecked={onDataChanged} />
                 )}
             </div>
         </div>

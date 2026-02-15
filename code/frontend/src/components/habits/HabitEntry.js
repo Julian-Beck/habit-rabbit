@@ -13,9 +13,10 @@ import "../../styles/index.css"
  * @param {Object} [habit.category] - Category object associated with the habit.
  * @param {string} habit.frequency - Frequency of the habit (e.g., "DAILY").
  * @param {Function} onDelete - Callback function to handle habit deletion from the parent list.
+ * @param onHabitChecked - The function for reloading if habit got checked / unchecked.
  * @returns {JSX.Element} A table row representing the habit.
  */
-const HabitEntry = ({ habit, onDelete }) => {
+const HabitEntry = ({ habit, onDelete, onHabitChecked}) => {
     const [isDone, setIsDone] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
@@ -47,6 +48,7 @@ const HabitEntry = ({ habit, onDelete }) => {
             body: JSON.stringify({ habitId: habit.id }),
         });
         if (!res.ok) throw new Error();
+        else onHabitChecked();
         return await res.text();
     };
 
@@ -58,6 +60,7 @@ const HabitEntry = ({ habit, onDelete }) => {
             body: JSON.stringify({ habitId: habit.id }),
         });
         if (!res.ok) throw new Error();
+        else onHabitChecked();
         return await res.text();
     };
 

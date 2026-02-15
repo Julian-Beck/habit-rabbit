@@ -17,7 +17,7 @@ import "../../styles/index.css"
  * @param {Array<Object>} props.habits - Array of habit entities passed from the parent component.
  * @returns {JSX.Element} A container with filters and a table of filtered habits.
  */
-const HabitList = ({ habits: propHabits }) => {
+const HabitList = ({ habits: propHabits , onHabitChecked: onHabitChecked}) => {
     const [habits, setHabits] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -126,6 +126,7 @@ const HabitList = ({ habits: propHabits }) => {
                         key={habit.id}
                         habit={habit}
                         onDelete={handleDeleteHabit}
+                        onHabitChecked={onHabitChecked}
                     />
                 ))}
                 </tbody>
