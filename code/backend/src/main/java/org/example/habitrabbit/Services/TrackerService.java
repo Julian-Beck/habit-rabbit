@@ -251,6 +251,13 @@ public class TrackerService {
         return trackerRepository.countByUser_Id(userId);
     }
 
+    /**
+     * Finds a specific habit for an owner.
+     *
+     * @param habitId   the specific habit to find
+     * @param userId    the habits potential owner
+     * @return the specific habit
+     */
     private HabitEntity getHabitForOwner(long habitId, long userId) {
         HabitEntity habit = habitRepository.findById(habitId)
                 .orElseThrow(() -> new NotFoundException("Habit " + habitId + " not found"));
@@ -265,6 +272,20 @@ public class TrackerService {
         return habit;
     }
 
+    /**
+     * Deletes all existing tracker for a habit.
+     * @param habitId the habits id
+     * @param userId the users id
+     * @throws ValidationException if {@code habitId} is invalid
+     * @throws ValidationException if {@code userId} is invalid
+     **/
+    public void deleteAllForHabitAndUser(long habitId, long userId) {
+        if (userId <= 0) throw new ValidationException("UserId must be valid");
+        if (habitId <= 0) throw new ValidationException("HabitId must be valid");
+
+        trackerRepository.deleteAllByHabitId(habitId);
+        log.info("Deleted all tracker entries for habit {} by user {}", habitId, userId);
+    }
 }
 
 
