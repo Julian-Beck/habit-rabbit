@@ -79,16 +79,14 @@ public class HabitEntity {
      * Creates a new habit with essential fields.
      *
      * @param name        the habit's title
-     * @param description the habit's description
      * @param category    the assigned category
      * @param user        the owning user
      */
-    public HabitEntity(String name, String description, CategoryEntity category, UserEntity user) {
+    public HabitEntity(String name, CategoryEntity category, UserEntity user, FrequencyOfHabit frequency) {
         this.name = name;
-        this.description = description;
         this.category = category;
         this.user = user;
-        //freuquencyOfHabit hinzufügen falls wir später auswählbar machen
+        this.frequency = frequency;
     }
 
 }

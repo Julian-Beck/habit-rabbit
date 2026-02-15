@@ -3,7 +3,16 @@ import '../../styles/login.css';
 import '../../styles/index.css'
 import HabitList from '../habits/HabitList';
 import ProfileUI from '../profile/Profile';
-
+/**
+ * A navigation component that acts as a tab-based switcher for the main content areas.
+ * * This component manages the visibility of the `ProfileUI` and `HabitList` components.
+ * It tracks the active view via state and ensures that the user data is synchronized
+ * when passed down from the parent component.
+ * * @component
+ * @param {Object} props - Component properties.
+ * @param {Object} props.user - The current user object containing profile details and habits.
+ * @returns {JSX.Element} The rendered Navbar with tab buttons and the active content view.
+ */
 function Navbar({ user: propUser }) {
     const [activeComponent, setActiveComponent] = useState(HabitList.name);
     const [user, setUser] = useState(propUser);

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import "../../styles/HabitModal.css";
 
 export default function HabitModal({
                                      isOpen,
@@ -21,7 +22,6 @@ export default function HabitModal({
     );
   }, [categories]);
 
-  // Reset beim Öffnen
   useEffect(() => {
     if (!isOpen) return;
 
@@ -33,7 +33,6 @@ export default function HabitModal({
     setCategoryId("");
   }, [isOpen]);
 
-  // Default Kategorie setzen (erste alphabetisch)
   useEffect(() => {
     if (!isOpen) return;
 
@@ -59,7 +58,7 @@ export default function HabitModal({
     await onSubmit?.({
       habitName: name,
       categoryId,
-      frequency
+      frequency,
     });
   };
 
@@ -86,31 +85,31 @@ export default function HabitModal({
   };
 
   return (
-      <div style={styles.backdrop} onMouseDown={onClose}>
-        <div style={styles.modal} onMouseDown={(e) => e.stopPropagation()}>
-          <div style={styles.header}>
-            <h2 style={{ margin: 0 }}>Create Habit</h2>
-            <button style={styles.iconBtn} onClick={onClose} aria-label="Close">
+      <div className="habitModalBackdrop" onMouseDown={onClose}>
+        <div className="habitModalModal" onMouseDown={(e) => e.stopPropagation()}>
+          <div className="habitModalHeader">
+            <h2 className="habitModalTitle">Create Habit</h2>
+            <button className="habitModalIconBtn" onClick={onClose} aria-label="Close">
               ✕
             </button>
           </div>
 
-          <div style={styles.body}>
-            <label style={styles.label}>Habit Name</label>
+          <div className="habitModalBody">
+            <label className="habitModalLabel">Habit Name</label>
             <input
-                style={styles.input}
+                className="habitModalInput"
                 value={habitName}
                 onChange={(e) => setHabitName(e.target.value)}
                 placeholder="z. B. an SE3 Projekt arbeiten"
             />
 
-            <div style={{ height: 12 }} />
+            <div className="habitModalSpacer12" />
 
-            <div style={styles.row}>
-              <div style={{ flex: 1 }}>
-                <label style={styles.label}>Category</label>
+            <div className="habitModalRow">
+              <div className="habitModalFlex1">
+                <label className="habitModalLabel">Category</label>
                 <select
-                    style={styles.select}
+                    className="habitModalSelect"
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
                     disabled={sortedCategories.length === 0}
@@ -128,7 +127,7 @@ export default function HabitModal({
               </div>
 
               <button
-                  style={{ ...styles.secondaryBtn, marginTop: 22 }}
+                  className={`habitModalSecondaryBtn habitModalCreateCategoryBtn`}
                   onClick={() => {
                     setShowCreateCategory((v) => !v);
                     setError("");
@@ -140,18 +139,18 @@ export default function HabitModal({
             </div>
 
             {showCreateCategory && (
-                <div style={styles.subBox}>
-                  <label style={styles.label}>New Category Name</label>
+                <div className="habitModalSubBox">
+                  <label className="habitModalLabel">New Category Name</label>
                   <input
-                      style={styles.input}
+                      className="habitModalInput"
                       value={newCategoryName}
                       onChange={(e) => setNewCategoryName(e.target.value)}
                       placeholder="z. B. Studium"
                   />
 
-                  <div style={styles.rowRight}>
+                  <div className="habitModalRowRight">
                     <button
-                        style={styles.secondaryBtn}
+                        className="habitModalSecondaryBtn"
                         onClick={() => {
                           setShowCreateCategory(false);
                           setNewCategoryName("");
@@ -162,7 +161,7 @@ export default function HabitModal({
                       Cancel
                     </button>
                     <button
-                        style={styles.primaryBtn}
+                        className="habitModalPrimaryBtn"
                         onClick={handleCreateCategory}
                         type="button"
                     >
@@ -172,11 +171,11 @@ export default function HabitModal({
                 </div>
             )}
 
-            <div style={{ height: 12 }} />
+            <div className="habitModalSpacer12" />
 
-            <label style={styles.label}>Frequency</label>
+            <label className="habitModalLabel">Frequency</label>
             <select
-                style={styles.select}
+                className="habitModalSelect"
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value)}
             >
@@ -184,15 +183,14 @@ export default function HabitModal({
               <option value="WEEKLY">Weekly</option>
             </select>
 
-
-            {error && <div style={styles.error}>{error}</div>}
+            {error && <div className="habitModalError">{error}</div>}
           </div>
 
-          <div style={styles.footer}>
-            <button style={styles.secondaryBtn} onClick={onClose} type="button">
+          <div className="habitModalFooter">
+            <button className="habitModalSecondaryBtn" onClick={onClose} type="button">
               Close
             </button>
-            <button style={styles.primaryBtn} onClick={handleSubmit} type="button">
+            <button className="habitModalPrimaryBtn" onClick={handleSubmit} type="button">
               Create Habit
             </button>
           </div>
@@ -200,113 +198,4 @@ export default function HabitModal({
       </div>
   );
 }
-
-const styles = {
-  backdrop: {
-    position: "fixed",
-    inset: 0,
-    background: "rgba(0,0,0,0.45)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 16,
-    zIndex: 1000,
-  },
-  modal: {
-    width: "100%",
-    maxWidth: 560,
-    background: "#111827",
-    color: "#E5E7EB",
-    border: "1px solid rgba(255,255,255,0.1)",
-    borderRadius: 12,
-    boxShadow: "0 20px 60px rgba(0,0,0,0.45)",
-    overflow: "hidden",
-  },
-  header: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: "14px 16px",
-    borderBottom: "1px solid rgba(255,255,255,0.08)",
-  },
-  body: { padding: 16 },
-  footer: {
-    padding: 16,
-    borderTop: "1px solid rgba(255,255,255,0.08)",
-    display: "flex",
-    justifyContent: "flex-end",
-    gap: 10,
-  },
-  label: {
-    display: "block",
-    fontSize: 12,
-    opacity: 0.85,
-    marginBottom: 6,
-  },
-  input: {
-    width: "100%",
-    padding: "10px 12px",
-    borderRadius: 10,
-    border: "1px solid rgba(255,255,255,0.12)",
-    background: "#0B1220",
-    color: "#E5E7EB",
-    outline: "none",
-  },
-  select: {
-    width: "100%",
-    padding: "10px 12px",
-    borderRadius: 10,
-    border: "1px solid rgba(255,255,255,0.12)",
-    background: "#0B1220",
-    color: "#E5E7EB",
-    outline: "none",
-  },
-  row: { display: "flex", gap: 10, alignItems: "flex-start" },
-  rowRight: {
-    display: "flex",
-    justifyContent: "flex-end",
-    gap: 10,
-    marginTop: 10,
-  },
-  subBox: {
-    marginTop: 12,
-    padding: 12,
-    borderRadius: 12,
-    border: "1px solid rgba(255,255,255,0.1)",
-    background: "rgba(255,255,255,0.03)",
-  },
-  primaryBtn: {
-    padding: "10px 12px",
-    borderRadius: 10,
-    border: "1px solid rgba(255,255,255,0.15)",
-    background: "#2563EB",
-    color: "white",
-    cursor: "pointer",
-  },
-  secondaryBtn: {
-    padding: "10px 12px",
-    borderRadius: 10,
-    border: "1px solid rgba(255,255,255,0.15)",
-    background: "rgba(255,255,255,0.06)",
-    color: "#E5E7EB",
-    cursor: "pointer",
-  },
-  iconBtn: {
-    border: "none",
-    background: "transparent",
-    color: "#E5E7EB",
-    cursor: "pointer",
-    fontSize: 18,
-    lineHeight: 1,
-  },
-  error: {
-    marginTop: 12,
-    padding: 10,
-    borderRadius: 10,
-    border: "1px solid rgba(239,68,68,0.35)",
-    background: "rgba(239,68,68,0.12)",
-    color: "#FCA5A5",
-    fontSize: 13,
-  },
-};
 

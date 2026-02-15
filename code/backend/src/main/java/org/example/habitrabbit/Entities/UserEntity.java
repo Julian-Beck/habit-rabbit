@@ -28,8 +28,6 @@ public class UserEntity {
 
     private String passwordHash;
 
-    private String description;
-
     @Column(nullable = false)
     private int loginStreak = 0;
 

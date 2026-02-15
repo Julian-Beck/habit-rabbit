@@ -1,109 +1,140 @@
 package org.example.habitrabbit.Controllers;
 
+import jakarta.validation.constraints.Min;
 import org.example.habitrabbit.Entities.TrackerEntity;
 import org.example.habitrabbit.Services.CookieService;
 import org.example.habitrabbit.Services.TrackerService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.util.Optional;
 
 /**
  * REST controller for managing habit tracking progress.
- * This controller handles the daily completion of habits, which serves as
- * the primary data source for the leveling and reward system.
+ * Provides endpoints to mark habits as done/undone and to query tracking status and totals.
+ * <p>
+ * Authentication is handled via a session cookie; the user id is derived by {@link CookieService}.
+ * Business rules and error handling are delegated to {@link TrackerService} (throws domain exceptions
+ * mapped by the global exception handler).
+ * </p>
  */
 @RestController
 @RequestMapping("/api/tracker")
+@Validated
 public class TrackerController {
-    private final TrackerService trackerService;
 
-    /**
-     * Initializes the controller with the required tracking service.
-     *
-     * @param trackerService the service containing business logic for habit progress
-     */
-    public TrackerController(TrackerService trackerService) {
+    private static final Logger log = LoggerFactory.getLogger(TrackerController.class);
+
+    private final TrackerService trackerService;
+    private final CookieService cookieService;
+
+
+    public TrackerController(TrackerService trackerService, CookieService cookieService) {
         this.trackerService = trackerService;
+        this.cookieService = cookieService;
     }
 
     /**
-     * Marks a specific habit as completed for the current date.
-     * @param habitId the unique identifier of the habit to be marked
-     * @return a ResponseEntity with a success message (201),
-     * a conflict message if already completed today (409),
-     * or a not found message (404)
+     * Marks a habit as completed for today for the authenticated user.
+     *
+     * @param cookie the HTTP {@code Cookie} header containing the session cookie
+     * @param habitId the id of the habit to mark as done
+     * @return {@code 201 Created} with a human-readable success message
+     * @throws org.example.habitrabbit.Exceptions.UnauthorizedException if the session cookie is missing/invalid
+     * @throws org.example.habitrabbit.Exceptions.NotFoundException if the habit does not exist
+     * @throws org.example.habitrabbit.Exceptions.ForbiddenException if the habit does not belong to the user
+     * @throws org.example.habitrabbit.Exceptions.ConflictException if the habit is already marked as done today
      */
     @PostMapping("/done/{habitId}")
-    public ResponseEntity<String> markHabitAsDoneForToday(@PathVariable long habitId) {
-        LocalDate today = LocalDate.now();
+    public ResponseEntity<String> markHabitAsDoneForToday(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @PathVariable @Min(1) long habitId
+    ) {
+        long userId = cookieService.requireUserId(cookie);
 
-        Optional<TrackerEntity> tracker = trackerService.markHabitAsDone(habitId, today);
 
-        if (tracker.isPresent()) {
-            return new ResponseEntity<>("Habit " + tracker.get().getHabit().getName()+ " marked as done for today", HttpStatus.CREATED);
-        } else {
-            if (trackerService.isHabitDoneOnDate(habitId, today)) {
-                return new ResponseEntity<>("Habit with ID " + habitId + "is already marked as done.", HttpStatus.CONFLICT);
-            }
-            return new ResponseEntity<>("Habit with ID " + habitId + " not found",HttpStatus.NOT_FOUND);
-        }
+        log.info("POST /api/tracker/done/{} userId={}", habitId, userId);
+
+        TrackerEntity tracker = trackerService.markHabitAsDone(habitId, userId, LocalDate.now());
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body("Habit " + tracker.getHabit().getName() + " marked as done for today");
     }
 
     /**
-     * Reverts the completion status of a habit for the current date.
+     * Reverts today's completion status of a habit for the authenticated user.
      *
-     * @param habitId the unique identifier of the habit to be unmarked
-     * @return 200 OK if the entry was successfully deleted,
-     * or 404 Not Found if no completion entry existed
+     * @param cookie the HTTP {@code Cookie} header containing the session cookie
+     * @param habitId the id of the habit to unmark for today
+     * @return {@code 200 OK} with a human-readable success message
+     * @throws org.example.habitrabbit.Exceptions.UnauthorizedException if the session cookie is missing/invalid
+     * @throws org.example.habitrabbit.Exceptions.NotFoundException if the habit does not exist
+     * @throws org.example.habitrabbit.Exceptions.ForbiddenException if the habit does not belong to the user
+     * @throws org.example.habitrabbit.Exceptions.NotFoundException if no "done" entry exists for today
      */
     @PostMapping("/undo/{habitId}")
-    public ResponseEntity<String> markHabitAsNotDoneForToday(@PathVariable long habitId) {
-        LocalDate today = LocalDate.now();
+    public ResponseEntity<String> markHabitAsNotDoneForToday(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @PathVariable @Min(1) long habitId
+    ) {
+        long userId = cookieService.requireUserId(cookie);
 
-        boolean deleted = trackerService.markHabitAsNotDone(habitId, today);
 
-        if (deleted) {
-            return new ResponseEntity<>("Habit with ID "+ habitId + " is now not marked anymore", HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>("Habit with ID " + habitId + " does not exist", HttpStatus.NOT_FOUND);
-        }
+        log.info("POST /api/tracker/undo/{} userId={}", habitId, userId);
+
+        trackerService.markHabitAsNotDone(habitId, userId, LocalDate.now());
+
+        return ResponseEntity.ok("Habit " + habitId + " is now not marked anymore");
     }
 
     /**
-     * Retrieves the total number of completed habits for the authenticated user.
-     * This count is a key metric for the progression and reward engine.
+     * Returns the total number of completed (done) entries for the authenticated user.
      *
-     * @param cookieHeader the session cookie required for user identification
-     * @return the total count of all "done" entries for the user,
-     * or 401 Unauthorized
+     * @param cookieHeader the HTTP {@code Cookie} header containing the session cookie
+     * @return {@code 200 OK} with the total done-entry count
+     * @throws org.example.habitrabbit.Exceptions.UnauthorizedException if the session cookie is missing/invalid
+     * @throws org.example.habitrabbit.Exceptions.NotFoundException if the user does not exist
      */
     @GetMapping("/done/count")
     public ResponseEntity<Long> getTotalDoneCount(
-            @RequestHeader(value = HttpHeaders.COOKIE, required = false) String cookieHeader
+            @RequestHeader(HttpHeaders.COOKIE) String cookieHeader
     ) {
-        if (cookieHeader == null) return ResponseEntity.badRequest().build();
+        long userId = cookieService.requireUserId(cookieHeader);
 
-        Long userId = CookieService.getInstance().getUserIdIfActive(cookieHeader);
-        if (userId == -1L) return ResponseEntity.status(401).build();
+
+        log.debug("GET /api/tracker/done/count userId={}", userId);
 
         long total = trackerService.countAllDoneEntriesForUser(userId);
+
         return ResponseEntity.ok(total);
     }
 
     /**
-     * Checks if a specific habit is already marked as completed for today.
+     * Checks whether a habit is marked as done today for the authenticated user.
      *
-     * @param habitId the ID of the habit to check
-     * @return true if completed today, false otherwise
+     * @param cookie the HTTP {@code Cookie} header containing the session cookie
+     * @param habitId the id of the habit to check
+     * @return {@code 200 OK} with {@code true} if done today, otherwise {@code false}
+     * @throws org.example.habitrabbit.Exceptions.UnauthorizedException if the session cookie is missing/invalid
+     * @throws org.example.habitrabbit.Exceptions.NotFoundException if the habit does not exist
+     * @throws org.example.habitrabbit.Exceptions.ForbiddenException if the habit does not belong to the user
      */
     @GetMapping("/done/{habitId}")
-    public ResponseEntity<Boolean> getDoneForToday(@PathVariable long habitId) {
-        LocalDate today = LocalDate.now();
-        boolean isDoneToday = trackerService.isHabitDoneOnDate(habitId, today);
+    public ResponseEntity<Boolean> getDoneForToday(
+            @RequestHeader(HttpHeaders.COOKIE) String cookie,
+            @PathVariable @Min(1) long habitId
+    ) {
+        long userId = cookieService.requireUserId(cookie);
+
+        log.debug("GET /api/tracker/done/{} userId={}", habitId, userId);
+
+        boolean isDoneToday = trackerService.isHabitDoneOnDate(habitId, userId, LocalDate.now());
+
         return ResponseEntity.ok(isDoneToday);
     }
 }
