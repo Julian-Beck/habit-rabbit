@@ -65,7 +65,7 @@ backend_package:
 #      - main
   artifacts:
     paths:
-      - target/Dann *.jar
+      - code/backend/target/*.jar
     expire_in: 2 days
 
 backend_release-container-tag:
