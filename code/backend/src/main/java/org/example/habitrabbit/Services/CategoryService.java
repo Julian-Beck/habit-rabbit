@@ -69,6 +69,7 @@ public class CategoryService {
      * @throws ForbiddenException if the category is not owned by the given user
      */
     public CategoryEntity getByIdForOwner(long categoryId, long userId) {
+        if (categoryId <= 0) throw new ValidationException("CategoryId must be valid");
         if (userId <= 0) throw new ValidationException("UserId must be valid");
 
         log.debug("Load categoryId={} for owner userId={}", categoryId, userId);
@@ -78,7 +79,6 @@ public class CategoryService {
         if (entity.getUser() == null
                 || entity.getUser().getId() == null
                 || !Objects.equals(entity.getUser().getId(), userId)) {
-            log.warn("Forbidden access to categoryId={} by userId={}", categoryId, userId);
             throw new ForbiddenException("Not owner of category " + categoryId);
         }
 
@@ -162,7 +162,6 @@ public class CategoryService {
         log.info("Create category name='{}' userId={}", trimmed, userId);
 
         if (categoryRepository.existsByNameAndUser_Id(trimmed, userId)) {
-            log.warn("Category name conflict name='{}' userId={}", trimmed, userId);
             throw new ConflictException("Category name already exists");
         }
 
