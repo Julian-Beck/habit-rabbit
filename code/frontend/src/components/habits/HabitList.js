@@ -33,7 +33,7 @@ import "../../styles/index.css"
  * @returns {JSX.Element}
  * Filter controls and a table of (filtered) habits.
  */
-const HabitList = ({ habits: propHabits }) => {
+const HabitList = ({ habits: propHabits , onHabitChecked: onHabitChecked}) => {
     const [habits, setHabits] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -142,6 +142,7 @@ const HabitList = ({ habits: propHabits }) => {
                         key={habit.id}
                         habit={habit}
                         onDelete={handleDeleteHabit}
+                        onHabitChecked={onHabitChecked}
                     />
                 ))}
                 </tbody>

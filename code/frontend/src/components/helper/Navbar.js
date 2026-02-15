@@ -3,42 +3,18 @@ import '../../styles/login.css';
 import '../../styles/index.css'
 import HabitList from '../habits/HabitList';
 import ProfileUI from '../profile/Profile';
-
 /**
- * Tab-based navigation component that switches between the Profile and Habits views.
- *
- * <p>
- * The component manages the currently active view using internal state.
- * It renders either {@link ProfileUI} or {@link HabitList} depending on
- * the selected tab.
- * </p>
- *
- * <p>
- * The incoming {@code user} prop is synchronized into local state to ensure
- * re-rendering when the parent updates the user object (e.g., after profile changes).
- * </p>
- *
- * @component
- *
- * @param {Object} props
- * Component props.
- *
- * @param {Object} props.user
- * The currently authenticated user object.
- *
- * @param {number|string} props.user.id
- * Unique identifier of the user.
- *
- * @param {string} props.user.name
- * Username of the user.
- *
- * @param {Array<Object>} props.user.habits
- * List of habit entities belonging to the user.
- *
- * @returns {JSX.Element}
- * A navigation container with tab buttons and the currently active content view.
+ * A navigation component that acts as a tab-based switcher for the main content areas.
+ * * This component manages the visibility of the `ProfileUI` and `HabitList` components.
+ * It tracks the active view via state and ensures that the user data is synchronized
+ * when passed down from the parent component.
+ * * @component
+ * @param {Object} props - Component properties.
+ * @param {Object} props.user - The current user object containing profile details and habits.
+ * @param onDataChanged - The function to reload if habits were checked / unchecked.
+ * @returns {JSX.Element} The rendered Navbar with tab buttons and the active content view.
  */
-function Navbar({ user: propUser }) {
+function Navbar({ user: propUser , onDataChanged: onDataChanged }) {
     const [activeComponent, setActiveComponent] = useState(HabitList.name);
     const [user, setUser] = useState(propUser);
 
@@ -62,11 +38,11 @@ function Navbar({ user: propUser }) {
                 )}
 
                 { activeComponent === HabitList.name && (
-                    <HabitList habits={user?.habits || []} />
+                    <HabitList habits={user?.habits || []} onHabitChecked={onDataChanged} />
                 )}
             </div>
         </div>
     );
-}
+};
 
 export default Navbar;

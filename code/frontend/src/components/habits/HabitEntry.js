@@ -4,43 +4,19 @@ import "../../styles/index.css"
 
 /**
  * Component representing a single row in the habit table.
- *
- * <p>
- * Manages the "done for today" state locally by querying the tracker endpoints
- * and allows toggling the completion state as well as deleting the habit.
- * </p>
- *
- * @component
- * @param {Object} props
- * Component props.
- *
- * @param {Object} props.habit
- * Habit entity data.
- *
- * @param {number|string} props.habit.id
- * Unique identifier of the habit.
- *
- * @param {string} props.habit.name
- * Display name of the habit.
- *
- * @param {Object} [props.habit.category]
- * Category object associated with the habit (if present).
- *
- * @param {string} [props.habit.category.name]
- * Display name of the category.
- *
- * @param {"DAILY"|"WEEKLY"|string} props.habit.frequency
- * Frequency of the habit.
- *
- * @param {function(number|string): (Promise<void>|void)} [props.onDelete]
- * Optional callback invoked when the user confirms deletion.
- * Receives the habit id; parent component is responsible for the API call and list update.
- *
- * @returns {JSX.Element}
- * A table row representing the habit.
+ * * Manages its own "done" state for the current day and handles interactions
+ * like checking/unchecking a habit and triggering deletion.
+ * * @component
+ * @param {Object} habit - The habit entity data.
+ * @param {number|string} habit.id - Unique ID of the habit.
+ * @param {string} habit.name - Name of the habit.
+ * @param {Object} [habit.category] - Category object associated with the habit.
+ * @param {string} habit.frequency - Frequency of the habit (e.g., "DAILY").
+ * @param {Function} onDelete - Callback function to handle habit deletion from the parent list.
+ * @param onHabitChecked - The function for reloading if habit got checked / unchecked.
+ * @returns {JSX.Element} A table row representing the habit.
  */
-
-const HabitEntry = ({ habit, onDelete }) => {
+const HabitEntry = ({ habit, onDelete, onHabitChecked}) => {
     const [isDone, setIsDone] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
@@ -72,6 +48,7 @@ const HabitEntry = ({ habit, onDelete }) => {
             body: JSON.stringify({ habitId: habit.id }),
         });
         if (!res.ok) throw new Error();
+        else onHabitChecked();
         return await res.text();
     };
 
@@ -83,6 +60,7 @@ const HabitEntry = ({ habit, onDelete }) => {
             body: JSON.stringify({ habitId: habit.id }),
         });
         if (!res.ok) throw new Error();
+        else onHabitChecked();
         return await res.text();
     };
 
