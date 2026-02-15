@@ -59,7 +59,7 @@ backend_package:
   image: maven:3.9-eclipse-temurin-21
   script:
     - "echo 'Starting Package Stage'"
-    - "mvn package"
+    - "mvn -f code/backend package"
 #  only:
 #    refs:
 #      - main
