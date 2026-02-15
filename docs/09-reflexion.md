@@ -29,6 +29,27 @@ Heute würde ich mich erst Step-by-Step in eine neue Anwendung einarbeiten, anst
 ### Ronaldo Da Ros
 <img src="./images/Rabbit_Ronaldo.png" width="80" height="100" alt="Rabbit_Ronaldo">
 
+Meine Reflexion thematisiert vor allem die Bereiche der **Teamarbeit** sowie der **Frontend-** und **API-Entwicklung**. In allen drei Bereichen konnte ich mein Wissen signifikant vertiefen und sowohl fachlich als auch persönlich deutlich dazulernen.
+- **Team- und Kommunikationsverständnis:**
+Ich habe ein deutlich besseres Gespür dafür entwickelt, wie wichtig die richtige Teamkonstellation zu Beginn eines Projekts ist. Zusammenarbeit bedeutet nicht nur Aufgaben zu verteilen, sondern sich gegenseitig zu motivieren, Wissen auszutauschen und sich fachlich weiterzuentwickeln. Ich habe gelernt, wie produktiv ein Team sein kann, wenn man voneinander lernen kann – aber auch selbst Verantwortung übernimmt und Wissen weitergibt.
+- **Technisches Architektur-Bewusstsein:**
+Besonders im Umgang mit React und der API-Entwicklung habe ich ein klareres Verständnis dafür entwickelt, wie Frontend- und Backend-Strukturen zusammenspielen. Ich verstehe heute nicht nur wie man Komponenten, Requests oder States implementiert, sondern warum eine saubere Struktur, klare Zuständigkeiten und nachvollziehbare Logik langfristig Stabilität und Wartbarkeit erhöhen.
+- **Struktur in komplexen Projekten:**
+Ich habe gelernt, dass größere Projekte zu Beginn oft unübersichtlich wirken und nicht sofort eine klare Linie erkennbar ist. Mit zunehmender Entwicklung entsteht Struktur jedoch Schritt für Schritt. Dieses Verständnis hat mir geholfen, ruhiger mit Komplexität umzugehen.
+
+**Wo habe ich noch Lücken?**
+Im Bereich der übergeordneten Softwarearchitektur sehe ich noch Entwicklungspotenzial. Während ich einzelne Features gut umsetzen kann, möchte ich lernen, Systeme von Anfang an strategischer zu planen – insbesondere im Hinblick auf Modularisierung, Skalierbarkeit und langfristige Erweiterbarkeit. Hier fehlt mir noch Erfahrung, um Architekturentscheidungen frühzeitig mit einer klaren Gesamtvision zu treffen.
+
+**Lessons Learned:**
+Im Rückblick identifiziere ich drei Kernbereiche, die ich bei zukünftigen Projekten von Beginn an anders angehen würde:
+**Klare Git- und Commit-Struktur "nutzen"**
+Im Projekt habe ich gemerkt, wie wichtig eine saubere Branch-Strategie und aussagekräftige Commit-Messages sind. In Zukunft würde ich von Anfang an feste Regeln für Branches und Commits definieren und diese einhalten, um Änderungen besser nachvollziehen und strukturierter im Team arbeiten zu können.
+**Frühzeitig ein Gesamtkonzept entwickeln:**
+Bevor mit der eigentlichen Implementierung begonnen wird, würde ich mehr Zeit in eine gemeinsame Architektur- und Strukturplanung investieren. Eine klar definierte technische Leitlinie hätte spätere Umstellungen reduziert.
+**Anforderungen priorisiert umsetzen:**
+Obwohl wir früh mit der Entwicklung gestartet sind, wurde es gegen Ende stressiger, da einige Bewertungskriterien erst spät vollständig berücksichtigt wurden. Heute würde ich zuerst konsequent die Kernanforderungen erfüllen und das Projekt anschließend schrittweise erweitern.
+
+
 ### Harshenee Ganapandithan
 <img src="./images/Rabbit_Harshenee.png" width="80" height="100" alt="Rabbit_Harshenee">
 
