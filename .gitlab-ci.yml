@@ -60,9 +60,9 @@ backend_package:
   script:
     - "echo 'Starting Package Stage'"
     - "mvn package"
-  only:
-    refs:
-      - main
+#  only:
+#    refs:
+#      - main
   artifacts:
     paths:
       - target/Dann *.jar
@@ -76,7 +76,7 @@ backend_release-container-tag:
   script:
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}"
-      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
+      --dockerfile "${CI_PROJECT_DIR}/code/backend/Dockerfile"
       --destination "${CI_REGISTRY_IMAGE}:test"
 #  rules:
 #    - if: $CI_COMMIT_TAG
