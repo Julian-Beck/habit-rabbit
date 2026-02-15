@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36" version="29.4.0">
   <diagram id="AgXWFkesQazu8MhgqwNJ" name="Seite-1">
-    <mxGraphModel dx="3788" dy="1463" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" background="none" math="0" shadow="0">
+    <mxGraphModel dx="3498" dy="2025" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" background="none" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -27,24 +27,14 @@
         <mxCell id="node1" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;CookieService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- log : Logger&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- activeCookies : Map&amp;lt;String, Long&amp;gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ CookieService()&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ createCookie(userId : Long) : String&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ deleteCookie(cookieHeader : String) : void&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ getUserIdIfActive(cookieHeader : String) : Long&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ requireUserId(cookieHeader : String) : long&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ getCookieConfiguration(cookie : String, path : String, httpOnly : boolean) : String&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- getCookieValue(cookieHeader : String, cookieName : String) : String&lt;/p&gt;" vertex="1">
           <mxGeometry height="287.5" width="530" x="1410" y="-80" as="geometry" />
         </mxCell>
-        <mxCell id="duKQZHQbiJibwnjMk4xA-26" edge="1" parent="1" source="node12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;" target="node17">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="-795" y="1343" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="node12" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;DailyStrategy&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;+ isDone(HabitEntity, TrackerRepository): boolean&lt;/span&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="74" width="350" x="-2070" y="1306" as="geometry" />
-        </mxCell>
         <mxCell id="node5" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;ENUM&lt;/i&gt;&lt;/p&gt;&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;FrequencyOfHabit&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;DAILY&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;WEEKLY&lt;/p&gt;" vertex="1">
           <mxGeometry height="102.5" width="140" x="-600" y="1907.5" as="geometry" />
         </mxCell>
         <mxCell id="node4" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;HabitController&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- log : Logger&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- habitService : HabitService&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- cookieService : CookieService&lt;/p&gt;&lt;hr&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ HabitController(HabitService, CookieService): &lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+&lt;span style=&quot;background-color: transparent;&quot;&gt;+ create(cookie : String, dto : HabitCreateDTO) : ResponseEntity&amp;lt;HabitEntity&amp;gt;&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ getById(cookie : String, habitId : Long) : ResponseEntity&amp;lt;HabitEntity&amp;gt;&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ getAll(cookie : String) : ResponseEntity&amp;lt;List&amp;lt;HabitEntity&amp;gt;&amp;gt;&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ getAllByCategory(cookie : String, categoryId : Long) : ResponseEntity&amp;lt;List&amp;lt;HabitEntity&amp;gt;&amp;gt;&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ delete(cookie : String, habitId : Long) : ResponseEntity&amp;lt;Void&amp;gt;&lt;/p&gt;" vertex="1">
           <mxGeometry height="290" width="600" x="1070" y="785" as="geometry" />
         </mxCell>
-        <mxCell id="node17" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;HabitEntity&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- id : Long&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- name : String&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- description : String&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- frequency : FrequencyOfHabit&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- dueTilDate : LocalDate&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- category : CategoryEntity&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- user : UserEntity&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- trackers : List&amp;lt;TrackerEntity&amp;gt;&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- doneForToday : boolean&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;&lt;span style=&quot;background-color: transparent;&quot;&gt;+ HabitEntity()&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ HabitEntity(&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;name : String,c&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;ategory : CategoryEntity,&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;&amp;nbsp; &amp;nbsp; user : UserEntity,&amp;nbsp;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;frequency : FrequencyOfHabit&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;)&lt;/span&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="330" width="350" x="-995" y="1440" as="geometry" />
+        <mxCell id="node17" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;HabitEntity&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;&lt;/p&gt;&lt;p style=&quot;margin: 0px 0px 0px 4px; line-height: 1.6;&quot;&gt;+ HabitEntity():&lt;br&gt;+ HabitEntity(String, String, CategoryEntity, UserEntity):&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin: 0px 0px 0px 4px; line-height: 1.6;&quot;&gt;- doneForToday: boolean&lt;br&gt;- user: UserEntity&lt;br&gt;- name: String&lt;br&gt;- frequency: FrequencyOfHabit&lt;br&gt;- description: String&lt;br&gt;- category: CategoryEntity&lt;br&gt;- id: Long&lt;br&gt;- dueTilDate: LocalDate&lt;br&gt;- trackers: List&amp;lt;TrackerEntity&amp;gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin: 0px 0px 0px 4px; line-height: 1.6;&quot;&gt;name: String&lt;br&gt;description: String&lt;br&gt;category: CategoryEntity&lt;br&gt;id: Long&lt;br&gt;user: UserEntity&lt;br&gt;doneForToday: boolean&lt;br&gt;dueTilDate: LocalDate&lt;br&gt;frequency: FrequencyOfHabit&lt;br&gt;trackers: List&amp;lt;TrackerEntity&amp;gt;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="558" width="350" x="-995" y="1440" as="geometry" />
         </mxCell>
         <mxCell id="duKQZHQbiJibwnjMk4xA-47" edge="1" parent="1" source="node0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;endFill=0;" target="node4">
           <mxGeometry relative="1" as="geometry">
@@ -78,9 +68,6 @@
         <mxCell id="node11" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;TrackerService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- log : Logger&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- trackerRepository : TrackerRepository&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- habitRepository : HabitRepository&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- userRepository : UserRepository&lt;/p&gt;&lt;hr&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ TrackerService(TrackerRepository, HabitRepository, UserRepository): &lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ isHabitDone(habit : HabitEntity) : boolean&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ markHabitAsDone(habitId : long, userId : long, date : LocalDate) : TrackerEntity&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ markHabitAsNotDone(habitId : long, userId : long, date : LocalDate) : void&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ isHabitDoneOnDate(habitId : long, userId : long, date : LocalDate) : boolean&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ countAllDoneEntriesForUser(userId : long) : long&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;- getHabitForOwner(habitId : long, userId : long) : HabitEntity&lt;/p&gt;" vertex="1">
           <mxGeometry height="320" width="525" x="300" y="1470" as="geometry" />
         </mxCell>
-        <mxCell id="node7" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;strokeColor=light-dark(#000000,#1FFF41);" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;i&gt;INTERFACE&lt;/i&gt;&lt;br&gt;&lt;b&gt;TrackingStrategy&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ isDone(HabitEntity, TrackerRepository): boolean&lt;/p&gt;" vertex="1">
-          <mxGeometry height="80" width="340" x="-2460" y="790" as="geometry" />
-        </mxCell>
         <mxCell id="duKQZHQbiJibwnjMk4xA-53" edge="1" parent="1" source="node3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;endFill=0;" target="node2">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="-1090" y="535" as="targetPoint" />
@@ -110,9 +97,6 @@
         </mxCell>
         <mxCell id="node2" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;UserService&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin: 0px 0px 0px 4px; line-height: 1.6;&quot;&gt;- log : Logger&lt;/p&gt;&lt;p style=&quot;margin: 0px 0px 0px 4px; line-height: 1.6;&quot;&gt;- userRepository : UserRepository&lt;/p&gt;&lt;hr&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;+ UserService(userRepository)&lt;/span&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+&lt;span style=&quot;background-color: transparent;&quot;&gt;+ createUserIfUnique(dto : UserRegisterDTO) : UserEntity&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ tryLogin(username : String, password : String) : long&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ updatePassword(userId : long, oldPassword : String, newPassword : String) : void&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ updateUser(userId : Long, dto : UserUpdateDTO) : UserEntity&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ deleteUserWithPasswordConfirmation(userId : long, password : String) : void&lt;/p&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ updateStreakWhenAppOpen(userId : Long) : UserEntity&lt;/p&gt;" vertex="1">
           <mxGeometry height="280" width="540" x="-1090" y="163" as="geometry" />
-        </mxCell>
-        <mxCell id="node14" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;WeeklyStrategy&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;+ isDone(HabitEntity, TrackerRepository): boolean&lt;/span&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="74" width="341" x="-2071" y="1026" as="geometry" />
         </mxCell>
         <mxCell id="duKQZHQbiJibwnjMk4xA-4" edge="1" parent="1" source="node17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.363;entryY=1.007;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;exitY=0.25;exitDx=0;exitDy=0;endArrow=none;endFill=0;" target="node15">
           <mxGeometry relative="1" as="geometry" />
@@ -168,42 +152,24 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="duKQZHQbiJibwnjMk4xA-19" edge="1" parent="1" source="node5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.6;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;endArrow=none;endFill=0;" target="node17">
+        <mxCell id="duKQZHQbiJibwnjMk4xA-19" edge="1" parent="1" source="node5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.396;entryY=0.022;entryDx=0;entryDy=0;entryPerimeter=0;endArrow=none;endFill=0;" target="f3n3TW9GRyxv1AAbdsd1-3">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="duKQZHQbiJibwnjMk4xA-22" edge="1" parent="1" source="duKQZHQbiJibwnjMk4xA-29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="node7">
+        <mxCell id="duKQZHQbiJibwnjMk4xA-22" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="node7">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-2071" y="1193.0000000000002" as="sourcePoint" />
+            <mxPoint x="-2071" y="1193.0000000000005" as="sourcePoint" />
             <mxPoint x="-2276" y="860" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="duKQZHQbiJibwnjMk4xA-23" edge="1" parent="1" source="duKQZHQbiJibwnjMk4xA-29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.03;entryY=0.008;entryDx=0;entryDy=0;entryPerimeter=0;dashed=1;exitX=1.002;exitY=0.572;exitDx=0;exitDy=0;exitPerimeter=0;endArrow=open;endFill=0;" target="node17">
+        <mxCell id="duKQZHQbiJibwnjMk4xA-25" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.363;entryY=0.984;entryDx=0;entryDy=0;entryPerimeter=0;" target="node7">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="-1065" y="1198" />
-              <mxPoint x="-1065" y="1443" />
-            </Array>
-            <mxPoint x="-1738.95" y="1193.0000000000002" as="sourcePoint" />
+            <mxPoint x="-2070" y="1342.9999999999995" as="sourcePoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="duKQZHQbiJibwnjMk4xA-25" edge="1" parent="1" source="node12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.363;entryY=0.984;entryDx=0;entryDy=0;entryPerimeter=0;" target="node7">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="duKQZHQbiJibwnjMk4xA-27" edge="1" parent="1" source="node14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;exitX=1.004;exitY=0.582;exitDx=0;exitDy=0;exitPerimeter=0;endArrow=open;endFill=0;" target="node17">
+        <mxCell id="duKQZHQbiJibwnjMk4xA-28" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.624;entryY=0.974;entryDx=0;entryDy=0;entryPerimeter=0;" target="node7">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="-1100" y="1069" />
-              <mxPoint x="-1100" y="1480" />
-            </Array>
-            <mxPoint x="-1700" y="1080" as="sourcePoint" />
-            <mxPoint x="-1020" y="1481" as="targetPoint" />
+            <mxPoint x="-2071" y="1063" as="sourcePoint" />
           </mxGeometry>
-        </mxCell>
-        <mxCell id="duKQZHQbiJibwnjMk4xA-28" edge="1" parent="1" source="node14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.624;entryY=0.974;entryDx=0;entryDy=0;entryPerimeter=0;" target="node7">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="duKQZHQbiJibwnjMk4xA-29" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;CertainDeadlineStrategy&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;+ isDone(HabitEntity, TrackerRepository): boolean&lt;/span&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="74" width="341" x="-2071" y="1156" as="geometry" />
         </mxCell>
         <mxCell id="duKQZHQbiJibwnjMk4xA-31" edge="1" parent="1" source="node0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.997;entryY=0.612;entryDx=0;entryDy=0;entryPerimeter=0;dashed=1;endArrow=open;endFill=0;" target="node17">
           <mxGeometry relative="1" as="geometry" />
@@ -240,30 +206,6 @@
           <mxGeometry relative="1" width="160" as="geometry">
             <mxPoint x="-610" y="1290" as="sourcePoint" />
             <mxPoint x="-450" y="1290" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="duKQZHQbiJibwnjMk4xA-40" edge="1" parent="1" source="node11" style="endArrow=open;dashed=1;endFill=0;endSize=12;html=1;rounded=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;exitX=0.002;exitY=0.291;exitDx=0;exitDy=0;exitPerimeter=0;edgeStyle=orthogonalEdgeStyle;" target="node12" value="">
-          <mxGeometry relative="1" width="160" as="geometry">
-            <Array as="points">
-              <mxPoint x="305" y="1563" />
-              <mxPoint x="305" y="1550" />
-              <mxPoint x="-310" y="1550" />
-              <mxPoint x="-310" y="1379" />
-              <mxPoint x="-1720" y="1379" />
-            </Array>
-            <mxPoint x="-220" y="1510" as="sourcePoint" />
-            <mxPoint x="-1703.3333333333333" y="1370" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="duKQZHQbiJibwnjMk4xA-41" edge="1" parent="1" source="node11" style="endArrow=open;dashed=1;endFill=0;endSize=12;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" target="node14" value="">
-          <mxGeometry relative="1" width="160" as="geometry">
-            <Array as="points">
-              <mxPoint x="526" y="2040" />
-              <mxPoint x="-1680" y="2040" />
-              <mxPoint x="-1680" y="1050" />
-            </Array>
-            <mxPoint x="-310" y="1510" as="sourcePoint" />
-            <mxPoint x="-150" y="1510" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="duKQZHQbiJibwnjMk4xA-46" edge="1" parent="1" source="node10" style="endArrow=open;dashed=1;endFill=0;endSize=12;html=1;rounded=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" target="node15" value="">
@@ -316,6 +258,18 @@
             <mxPoint x="-1130" y="920" as="sourcePoint" />
             <mxPoint x="-970" y="920" as="targetPoint" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="f3n3TW9GRyxv1AAbdsd1-4" edge="1" parent="1" source="f3n3TW9GRyxv1AAbdsd1-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;" target="node17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f3n3TW9GRyxv1AAbdsd1-2" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;HabitEntityDaily&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ HabitEntityDaily(): &lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt; type: FrequencyOfHabit&lt;br/&gt; done: boolean&lt;/p&gt;" vertex="1">
+          <mxGeometry height="109" width="193" x="-1034" y="2207" as="geometry" />
+        </mxCell>
+        <mxCell id="f3n3TW9GRyxv1AAbdsd1-5" edge="1" parent="1" source="f3n3TW9GRyxv1AAbdsd1-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;endArrow=open;endFill=0;" target="node17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f3n3TW9GRyxv1AAbdsd1-3" parent="1" style="verticalAlign=top;align=left;overflow=fill;fontSize=14;fontFamily=Helvetica;html=1;rounded=0;shadow=0;comic=0;labelBackgroundColor=none;strokeWidth=1;" value="&lt;p style=&quot;margin:0px;margin-top:4px;text-align:center;&quot;&gt;&lt;b&gt;HabitEntityWeekly&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt;+ HabitEntityWeekly(): &lt;/p&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;p style=&quot;margin:0 0 0 4px;line-height:1.6;&quot;&gt; type: FrequencyOfHabit&lt;br/&gt; done: boolean&lt;/p&gt;" vertex="1">
+          <mxGeometry height="109" width="194" x="-573" y="2216" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

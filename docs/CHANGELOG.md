@@ -5,6 +5,56 @@ Alle relevanten Änderungen an diesem Projekt werden in dieser Datei dokumentier
 Das Format basiert auf dem Prinzip von "Keep a Changelog"
 und verwendet semantische Versionierung (SemVer).
 
+## [v1.0.0] - Final Release
+
+### Added
+- Letzte Backend-Integrationstests
+- Letzte Unit-Tests für Services und Controller
+- Abschlussdokumentation inkl. aller Anforderungen
+
+### Changed
+- Code-Struktur in Backend und Frontend final bereinigt
+
+
+### KnowIssues
+- delete löscht HabitZeile nicht im Frontend (seit letztem Merge :/)
+
+
+### Fixed
+- letzten kleinen Bugs gefixt
+
+### Tested
+- Alle Unit-Tests erfolgreich ausgeführt
+- Alle Integrationstests erfolgreich bestanden
+- CI-Pipeline läuft vollständig ohne Fehler
+
+---
+
+## [v0.8.0] - Backend Testing, Stability and Documentation
+
+### Added
+- TrackerIntegrationTests
+- CategoryIntegrationTests
+- Erweiterte HabitIntegrationTests
+- Tracker Service Unit Tests
+- Zusätzliche JUnit Tests für Backend-Services
+- GitLab CI Dokumentation
+- Docker Usage Dokumentation
+- CI/CD Dependency Dokumentation
+
+
+### Changed
+- Integration Tests für Tracker, User, Category und Habit überarbeitet
+- 404-Handling optimiert
+- CI/CD Pipeline verbessert
+- Javadoc erweitert und verbessert
+
+### Fixed
+- Löschen eines bereits als „done“ markierten Habits (#51)
+- Account-Löschproblem behoben (#52)
+- ProgressAnzeige fix (#53)
+- Integration Tests stabilisiert
+- Artefakt-Pfade i- CI/CD fix
 
 ---
 
