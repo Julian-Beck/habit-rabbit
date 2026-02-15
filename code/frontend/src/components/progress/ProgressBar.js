@@ -1,14 +1,33 @@
 import React, {useEffect, useState} from "react";
 import { useRabbitProgress } from "../../services/RabbitLevelService";
+
 /**
- * A progress bar component that visualizes the user's journey to the next rabbit unlock.
- * * This component leverages the `useRabbitProgress` custom hook to calculate
- * the current level, percentage of progress, and the next milestone.
- * * @component
- * @param {Object} props - Component properties.
- * @param {number} props.totalDone - The total number of habits completed by the user.
- * @returns {JSX.Element} A UI section containing level info, a progress bar, and unlock requirements.
+ * Displays a visual progress indicator for the user's rabbit reward level.
+ *
+ * <p>
+ * This component uses the {@link useRabbitProgress} custom hook to compute:
+ * </p>
+ * <ul>
+ *   <li>The current level based on completed habits</li>
+ *   <li>The percentage progress (0–100) toward the next level</li>
+ *   <li>The required check-in count for the next unlock milestone</li>
+ *   <li>An optional error state</li>
+ * </ul>
+ *
+ * <p>
+ * If the level increases compared to the previous render,
+ * a congratulatory alert is shown to notify the user of the level-up.
+ * </p>
+ *
+ * @component
+ * @param {Object} props Component properties.
+ * @param {number} props.totalDone
+ * Total number of completed habit entries used to calculate level progress.
+ *
+ * @returns {JSX.Element}
+ * A section containing the current level, a progress bar, and the next unlock target.
  */
+
 function ProgressBar({totalDone: done}) {
     const { level, progressToNext, nextUnlockAt, error } = useRabbitProgress(done);
 

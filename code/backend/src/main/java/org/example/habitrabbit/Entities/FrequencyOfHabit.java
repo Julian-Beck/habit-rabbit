@@ -1,10 +1,22 @@
 package org.example.habitrabbit.Entities;
 
 /**
- * Enum for the frequency types.
- * Easily expandable
+ * Enumeration defining the recurrence frequency of a habit.
+ *
+ * <p>
+ * Used to determine how often a habit should be tracked
+ * (e.g. daily or weekly).
+ * </p>
  */
 public enum FrequencyOfHabit {
+
+    /**
+     * Habit is tracked once per day.
+     */
     DAILY,
-    WEEKLY,
+
+    /**
+     * Habit is tracked once per week.
+     */
+    WEEKLY
 }

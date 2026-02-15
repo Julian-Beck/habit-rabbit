@@ -1,6 +1,45 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "../../styles/HabitModal.css";
 
+/**
+ * Modal dialog for creating a new habit and optionally creating a new category.
+ *
+ * <p>
+ * The component is controlled via {@code isOpen}. When opened, it resets its local form state,
+ * sorts categories alphabetically, selects a default category (first in sorted order),
+ * and validates user input before calling the provided callbacks.
+ * </p>
+ *
+ * @component
+ * @param {Object} props
+ * Component props.
+ *
+ * @param {boolean} props.isOpen
+ * Controls whether the modal is rendered. If {@code false}, the component returns {@code null}.
+ *
+ * @param {function(): void} props.onClose
+ * Callback invoked when the modal should be closed (e.g. clicking the backdrop or close button).
+ *
+ * @param {Array<Object>} [props.categories]
+ * List of available category objects.
+ *
+ * @param {number|string} props.categories[].id
+ * Category identifier.
+ *
+ * @param {string} props.categories[].name
+ * Category display name.
+ *
+ * @param {function({habitName: string, categoryId: (string|number), frequency: ("DAILY"|"WEEKLY"|string)}): (void|Promise<void>)} [props.onSubmit]
+ * Callback invoked when the user submits the form with valid data.
+ * Receives the normalized payload from the modal.
+ *
+ * @param {function(string): (Promise<Object>|Object)} [props.onCreateCategory]
+ * Callback invoked when the user creates a new category.
+ * Receives the category name and should return the created category object (including an {@code id}).
+ *
+ * @returns {JSX.Element|null}
+ * The rendered modal if open, otherwise {@code null}.
+ */
 export default function HabitModal({
                                      isOpen,
                                      onClose,

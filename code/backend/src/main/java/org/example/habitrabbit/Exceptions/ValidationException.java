@@ -1,10 +1,15 @@
 package org.example.habitrabbit.Exceptions;
 
 /**
- * Thrown when a request contains invalid or missing input data.
+ * Thrown when a request contains invalid, inconsistent, or missing input data.
+ *
  * <p>
- * This exception represents client-side errors (HTTP 400 Bad Request),
- * such as:
+ * Represents client-side validation failures (HTTP 400 Bad Request).
+ * This includes manual business validation performed in the service layer.
+ * </p>
+ *
+ * <p>
+ * Typical examples:
  * <ul>
  *     <li>Blank or null fields (e.g., username, password, name)</li>
  *     <li>Invalid IDs (e.g., less than or equal to zero)</li>
@@ -13,8 +18,15 @@ package org.example.habitrabbit.Exceptions;
  * </p>
  *
  * <p>
- * Handled globally by {@code RestExceptionHandler} and mapped to
- * HTTP status 400 (Bad Request).
+ * Unlike framework-level validation exceptions (e.g. Bean Validation),
+ * this exception is explicitly thrown by application logic when business
+ * constraints are violated.
+ * </p>
+ *
+ * <p>
+ * Handled globally by
+ * {@link org.example.habitrabbit.Controllers.RestExceptionHandler}
+ * and mapped to HTTP status {@code 400 Bad Request}.
  * </p>
  */
 public class ValidationException extends AppException {

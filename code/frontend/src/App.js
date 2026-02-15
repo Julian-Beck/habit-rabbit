@@ -5,11 +5,21 @@ import Home from './pages/Home';
 import { Routes, Route } from 'react-router-dom';
 
 /**
- * The root component of the HabitRabbit frontend application.
- * This component sets up the main layout and defines the client-side routing
- * using React Router. It maps specific URL paths to their respective page components.
- * @component Home, RegisterUI, LoginUI
- * @returns {JSX.Element} The rendered application layout with routed components.
+ * Root component of the HabitRabbit frontend application.
+ *
+ * <p>
+ * Defines the top-level layout and configures client-side routing using React Router.
+ * Each route maps a URL path to its corresponding page component.
+ * </p>
+ *
+ * <p>Routes:</p>
+ * <ul>
+ *   <li><b>/</b> → {@link Home}</li>
+ *   <li><b>/register</b> → {@link RegisterUI}</li>
+ *   <li><b>/login</b> → {@link LoginUI}</li>
+ * </ul>
+ *
+ * @returns {JSX.Element} Application layout containing the router configuration.
  */
 function App() {
     return (

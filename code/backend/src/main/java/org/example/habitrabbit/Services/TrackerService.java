@@ -26,9 +26,9 @@ import java.util.Objects;
  * Service layer for habit tracking operations.
  *
  * <p>
- * Responsible for marking habits as done/undone on specific dates and for querying
- * tracking state. Ownership checks are enforced so users can only access and modify
- * their own habits.
+ * Responsible for creating and deleting {@link TrackerEntity} completion entries
+ * (marking habits as done/undone) and for querying tracking state.
+ * Ownership checks are enforced so users can only access and modify their own habits.
  * </p>
  *
  * <p>
@@ -65,6 +65,11 @@ public class TrackerService {
 
     /**
      * Determines whether a habit is currently considered "done" according to its configured frequency.
+     *
+     * <p>
+     * Delegates the calculation to a frequency-specific strategy implementation.
+     * Unsupported or missing frequencies result in {@code false}.
+     * </p>
      *
      * <p>Supported frequencies:</p>
      * <ul>
@@ -233,7 +238,11 @@ public class TrackerService {
     /**
      * Returns the total number of done entries for a user.
      *
-     * <p>This uses the user's aggregated counter (e.g. {@link UserEntity#getTrackerCount()}).</p>
+     * <p>
+     * This implementation derives the count from the loaded {@link UserEntity} graph
+     * via {@link UserEntity#getTrackerCount()} (iterating over the user's habits and their trackers).
+     * The result therefore depends on the availability of the related collections.
+     * </p>
      *
      * @param userId the authenticated user's id
      * @return total done-entry count for the user

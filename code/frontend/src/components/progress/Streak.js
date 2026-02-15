@@ -1,13 +1,24 @@
 import React, { useState, useEffect } from "react";
 import "../../styles/login.css";
+
 /**
- * A simple UI component that displays the user's daily login streak.
- * * It visualizes how many consecutive days the user has opened the application
- * using a "fire" emoji and dynamic pluralization for the day counter.
- * * @component
- * @param {Object} props - Component properties.
- * @param {number} props.loginstreak - The current streak count passed from the parent/backend.
- * @returns {JSX.Element} A container displaying the streak count and the "fire" icon.
+ * Displays the user's current daily login streak.
+ *
+ * <p>
+ * The component visualizes the number of consecutive days the user
+ * has opened the application. It automatically updates when the
+ * {@code loginstreak} prop changes and handles singular/plural formatting.
+ * </p>
+ *
+ * @component
+ * @param {Object} props
+ * Component props.
+ *
+ * @param {number} props.loginstreak
+ * Current number of consecutive login days (provided by the backend).
+ *
+ * @returns {JSX.Element}
+ * A styled container showing the streak count with a flame indicator.
  */
 const StreakUI = ({ loginstreak: streak }) => {
 

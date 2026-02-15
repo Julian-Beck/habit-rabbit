@@ -4,15 +4,32 @@ import DeleteService from "../../services/DeleteService";
 import LoginService from "../../services/LoginService";
 
 /**
- * Component for displaying the user profile and managing account-level actions.
- * * Features:
- * - Displays the current username.
- * - Handles user logout by clearing the session on the backend.
- * - Provides a multi-step account deletion process with password confirmation.
- * * @component
- * @param {Object} props - Component properties.
- * @param {Object} props.user - The user entity passed from the parent component.
- * @returns {JSX.Element} The rendered Profile interface.
+ * Displays the user profile and provides account-level actions (logout, account deletion).
+ *
+ * <p>
+ * Features:
+ * <ul>
+ *   <li>Displays the current username if a user is present</li>
+ *   <li>Logs out the user by calling the backend logout endpoint and navigating to {@code /login}</li>
+ *   <li>Allows account deletion with a confirmation UI and password input, then navigates to {@code /register}</li>
+ * </ul>
+ * </p>
+ *
+ * @component
+ * @param {Object} props
+ * Component props.
+ *
+ * @param {Object|null|undefined} props.user
+ * The authenticated user entity passed from the parent component (may be {@code null}).
+ *
+ * @param {number|string} [props.user.id]
+ * User identifier.
+ *
+ * @param {string} [props.user.name]
+ * Username displayed in the profile UI.
+ *
+ * @returns {JSX.Element}
+ * The rendered profile view including action buttons and status messages.
  */
 const ProfileUI = ({user: propUser}) => {
     const [user, setUser] = useState(propUser);

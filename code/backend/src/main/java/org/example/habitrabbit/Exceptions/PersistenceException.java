@@ -2,9 +2,10 @@ package org.example.habitrabbit.Exceptions;
 
 /**
  * Thrown when a database or persistence-related operation fails.
+ *
  * <p>
- * This exception represents server-side errors (HTTP 500 Internal Server Error),
- * such as:
+ * Represents server-side infrastructure failures
+ * (HTTP 500 Internal Server Error), for example:
  * <ul>
  *     <li>Database save failures</li>
  *     <li>Delete operation errors</li>
@@ -13,13 +14,15 @@ package org.example.habitrabbit.Exceptions;
  * </p>
  *
  * <p>
- * The original exception is wrapped as the cause to preserve the
- * technical error details for debugging purposes.
+ * The original exception is wrapped as the cause in order to preserve
+ * technical details for logging and debugging while returning a
+ * sanitized error response to the client.
  * </p>
  *
  * <p>
- * Handled globally by {@code RestExceptionHandler} and mapped to
- * HTTP status 500 (Internal Server Error).
+ * Handled globally by
+ * {@link org.example.habitrabbit.Controllers.RestExceptionHandler}
+ * and mapped to HTTP status {@code 500 Internal Server Error}.
  * </p>
  */
 public class PersistenceException extends AppException {

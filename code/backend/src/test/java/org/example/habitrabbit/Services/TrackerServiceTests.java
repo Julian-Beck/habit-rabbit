@@ -302,24 +302,13 @@ class TrackerServiceTests {
     }
 
     @Test
-    void countAllDoneEntriesForUser_shouldReturnTrackerCount_fromUser() {
-        // Arrange
-        user.setHabits(new HashSet<>());          // WICHTIG
-        habit.setTrackers(new ArrayList<>());     // WICHTIG
-
-        habit.getTrackers().add(new TrackerEntity());
-        habit.getTrackers().add(new TrackerEntity());
-
-        user.getHabits().add(habit);             // WICHTIG: sonst bleibt count 0
-        habit.setUser(user);                     // optional, aber sauber
-
+    void countAllDoneEntriesForUser_shouldReturnTrackerCount() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(trackerRepository.countByUser_Id(1L)).thenReturn(5L);
 
-        // Act
         long total = trackerService.countAllDoneEntriesForUser(1L);
 
-        // Assert
-        assertEquals(2L, total);
+        assertEquals(5L, total, "The total count of done entries should match the value returned by the repository");
     }
 
 }

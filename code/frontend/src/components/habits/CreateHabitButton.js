@@ -7,13 +7,23 @@ import { getAllCategories, createCategory } from "../../services/categories";
 import {createHabit} from "../../services/habits";
 
 /**
- * A component that renders a button to trigger the creation of a new habit.
- * It manages the state for the HabitModal, handles category fetching,
- * and orchestrates the API calls for creating habits and categories.
+ * Renders a button that opens the {@link HabitModal} for creating a new habit.
+ *
+ * <p>
+ * When the button is clicked, the component opens the modal and loads the user's categories
+ * via the backend API. It also wires the modal callbacks to create habits and categories.
+ * </p>
+ *
  * @component
- * @param {Object} props - Component properties.
- * @param {Function} [props.onHabitCreated] - Callback function triggered after a habit is successfully created to refresh the UI.
- * @returns {JSX.Element} The CreateHabitButton component.
+ * @param {Object} props
+ * Component properties.
+ *
+ * @param {function(): (void|Promise<void>)} [props.onHabitCreated]
+ * Optional callback invoked after a habit was successfully created.
+ * Typically used to refresh the habit list in the parent component.
+ *
+ * @returns {JSX.Element}
+ * The rendered CreateHabitButton component.
  */
 function CreateHabitButton({ onHabitCreated }) {
   const [open, setOpen] = useState(false);

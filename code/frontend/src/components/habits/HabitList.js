@@ -6,16 +6,32 @@ import "../../styles/table.css";
 import "../../styles/index.css"
 
 /**
- * Component that displays a list of habits in a table with filtering and sorting capabilities.
- * * Features:
- * - Filter by Category (dynamically derived from habit data)
- * - Filter by Frequency (Daily/Weekly)
- * - Automatic alphabetical sorting
- * - Deletion management
- * * @component
- * @param {Object} props - Component properties.
- * @param {Array<Object>} props.habits - Array of habit entities passed from the parent component.
- * @returns {JSX.Element} A container with filters and a table of filtered habits.
+ * Displays the user's habits in a table with client-side filtering and sorting.
+ *
+ * <p>
+ * Features:
+ * <ul>
+ *   <li>Filter by category (derived from the provided habit data)</li>
+ *   <li>Filter by frequency (DAILY/WEEKLY)</li>
+ *   <li>Alphabetical sorting by habit name</li>
+ *   <li>Deletion trigger (delegates deletion to the backend via {@link deleteHabit})</li>
+ * </ul>
+ * </p>
+ *
+ * <p>
+ * Note: The habit list is derived from the {@code habits} prop. After creating or deleting a habit,
+ * the parent component is expected to refresh and pass an updated list.
+ * </p>
+ *
+ * @component
+ * @param {Object} props
+ * Component props.
+ *
+ * @param {Array<Object>} props.habits
+ * Array of habit entities provided by the parent component (may be empty).
+ *
+ * @returns {JSX.Element}
+ * Filter controls and a table of (filtered) habits.
  */
 const HabitList = ({ habits: propHabits , onHabitChecked: onHabitChecked}) => {
     const [habits, setHabits] = useState([]);

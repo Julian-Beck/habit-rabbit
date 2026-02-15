@@ -2,17 +2,39 @@ import { apiFetch } from "./client";
 
 /**
  * Service for managing habits via the backend API.
- * Provides methods for creation, retrieval, and deletion of habit entities.
+ *
+ * <p>
+ * Wraps calls to the backend endpoint <code>/api/habit</code>.
+ * All requests are authenticated via session cookies (handled in {@link apiFetch}).
+ * </p>
  */
 
 /**
  * Creates a new habit for the authenticated user.
- * @param {Object} habitData - The habit details.
- * @param {string} habitData.name - The title of the habit.
- * @param {string} habitData.description - A short description of the habit.
- * @param {number|string} habitData.categoryId - The ID of the category this habit belongs to.
- * @param {string} habitData.frequency - The frequency (e.g., 'DAILY', 'WEEKLY').
- * @returns {Promise<Object>} A promise resolving to the created HabitEntity.
+ *
+ * @param {Object} habitData
+ * The habit creation payload.
+ *
+ * @param {string} habitData.name
+ * Title of the habit (must not be blank).
+ *
+ * @param {string} [habitData.description]
+ * Optional description of the habit.
+ *
+ * @param {number|string} habitData.categoryId
+ * ID of the category the habit belongs to.
+ *
+ * @param {"DAILY"|"WEEKLY"} habitData.frequency
+ * Frequency of the habit.
+ *
+ * @returns {Promise<Object>}
+ * Resolves to the created HabitEntity returned by the backend.
+ *
+ * @throws {ApiError}
+ * - 400 if validation fails
+ * - 403 if the category does not belong to the user
+ * - 404 if category or user does not exist
+ * - 409 if a habit with the same name already exists
  */
 export function createHabit({ name, description, categoryId, frequency }) {
   return apiFetch("/habit/create", {
@@ -27,17 +49,36 @@ export function createHabit({ name, description, categoryId, frequency }) {
 }
 
 /**
- * Retrieves all habits belonging to the current user.
- * @returns {Promise<Array>} A promise resolving to a list of HabitEntity objects.
+ * Retrieves all habits belonging to the authenticated user.
+ *
+ * <p>
+ * Each returned habit may include a computed property
+ * <code>doneForToday</code>, determined by the backend.
+ * </p>
+ *
+ * @returns {Promise<Array<Object>>}
+ * Resolves to a list of HabitEntity objects (possibly empty).
+ *
+ * @throws {ApiError}
+ * - 401 if the session is invalid or missing
  */
 export function getAllHabits() {
   return apiFetch("/habit/all");
 }
 
 /**
- * Fetches all habits assigned to a specific category.
- * @param {number|string} categoryId - The unique identifier of the category.
- * @returns {Promise<Array>} A promise resolving to the filtered list of habits.
+ * Retrieves all habits assigned to a specific category.
+ *
+ * @param {number|string} categoryId
+ * ID of the category used for filtering.
+ *
+ * @returns {Promise<Array<Object>>}
+ * Resolves to a list of habits within the category (possibly empty).
+ *
+ * @throws {ApiError}
+ * - 400 if the categoryId is invalid
+ * - 403 if the category is not owned by the user
+ * - 404 if the category does not exist
  */
 export function getHabitsByCategory(categoryId) {
   return apiFetch(`/habit/all/by-category/${categoryId}`);
@@ -45,17 +86,35 @@ export function getHabitsByCategory(categoryId) {
 
 /**
  * Retrieves detailed information for a single habit.
- * @param {number|string} habitId - The unique identifier of the habit.
- * @returns {Promise<Object>} A promise resolving to the HabitEntity.
+ *
+ * @param {number|string} habitId
+ * ID of the habit.
+ *
+ * @returns {Promise<Object>}
+ * Resolves to the HabitEntity.
+ *
+ * @throws {ApiError}
+ * - 400 if the habitId is invalid
+ * - 404 if the habit does not exist
+ * - 403 if the habit is not owned by the user
  */
 export function getHabitById(habitId) {
   return apiFetch(`/habit/${habitId}`);
 }
 
 /**
- * Deletes a habit from the system.
- * @param {number|string} habitId - The ID of the habit to be removed.
- * @returns {Promise<void>} A promise that resolves when the habit is deleted.
+ * Deletes a habit owned by the authenticated user.
+ *
+ * @param {number|string} habitId
+ * ID of the habit to delete.
+ *
+ * @returns {Promise<void>}
+ * Resolves when deletion succeeds (HTTP 204).
+ *
+ * @throws {ApiError}
+ * - 400 if the habitId is invalid
+ * - 404 if the habit does not exist
+ * - 403 if the habit is not owned by the user
  */
 export function deleteHabit(habitId) {
   return apiFetch(`/habit/${habitId}`, { method: "DELETE" });

@@ -4,14 +4,25 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * DTO for password update requests.
- * This class carries both the current (old) password for verification
- * and the new password to be set, ensuring a secure change process.
+ * Data Transfer Object used for password update requests.
+ *
+ * <p>
+ * Encapsulates the old password (for verification) and the new password
+ * to be applied. Validation and security checks are performed in the service layer.
+ * </p>
  */
 @Getter
 @Setter
 public class UpdatePasswordDTO {
+
+    /**
+     * Current password of the user.
+     */
     private String oldPassword;
+
+    /**
+     * New password to be set.
+     */
     private String newPassword;
 
     /**
@@ -20,9 +31,9 @@ public class UpdatePasswordDTO {
     public UpdatePasswordDTO() {}
 
     /**
-     * Constructs an UpdatePasswordDTO with specific old and new password values.
+     * Constructs a new {@link UpdatePasswordDTO}.
      *
-     * @param oldPassword the current password for authentication
+     * @param oldPassword the current password for verification
      * @param newPassword the new password to be applied
      */
     public UpdatePasswordDTO(String oldPassword, String newPassword) {

@@ -19,8 +19,12 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 /**
- * REST controller for user management and authentication.
- * Handles registration, login/logout, profile updates, and session validation.
+ * REST controller for user authentication and profile management.
+ *
+ * <p>
+ * Provides endpoints for registration, login/logout and profile updates.
+ * Authentication is handled via a session cookie (sent in the {@code Cookie} header).
+ * </p>
  */
 @RestController
 @RequestMapping("/api/user")
@@ -33,9 +37,10 @@ public class UserController {
     private final CookieService cookieService;
 
     /**
-     * Constructs the UserController with the required user service.
+     * Creates a new {@link UserController}.
      *
-     * @param userService the service handling user business logic
+     * @param userService   service handling user-related business logic
+     * @param cookieService service responsible for session cookies (create/validate/delete)
      */
     public UserController(UserService userService, CookieService cookieService) {
         this.userService = userService;
@@ -43,10 +48,14 @@ public class UserController {
     }
 
     /**
-     * Registers a new user in the system.
+     * Registers a new user account.
      *
-     * @param dto the registration data transfer object
-     * @return the created UserEntity (with masked password)
+     * <p>
+     * Returns the created user. The password hash is masked in the response.
+     * </p>
+     *
+     * @param dto registration payload
+     * @return HTTP 201 Created with the created user (password masked)
      */
     @PostMapping("/register")
     public ResponseEntity<UserEntity> registerUser(@Valid @RequestBody UserRegisterDTO dto) {
@@ -66,10 +75,14 @@ public class UserController {
 
 
     /**
-     * Authenticates a user and establishes a session.
+     * Authenticates a user and establishes a new session.
+     *
+     * <p>
+     * On success, a {@code Set-Cookie} header is returned to store the session cookie in the client.
+     * </p>
      *
      * @param dto login credentials
-     * @return a success message with a Set-Cookie header
+     * @return HTTP 200 OK with a success message and a {@code Set-Cookie} header
      */
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@Valid @RequestBody UserLoginDTO dto) {
@@ -89,10 +102,15 @@ public class UserController {
     }
 
     /**
-     * Logs out the user by invalidating the session cookie.
+     * Logs out the authenticated user.
+     *
+     * <p>
+     * Invalidates the session on the server and returns an expired cookie via {@code Set-Cookie}
+     * to remove the cookie from the client.
+     * </p>
      *
      * @param cookieHeader session cookie header
-     * @return success message
+     * @return HTTP 200 OK with a success message
      */
     @PostMapping("/logout")
     public ResponseEntity<Map<String, String>> logout(
@@ -113,11 +131,15 @@ public class UserController {
 
     /**
      * Deletes the currently authenticated user's account.
-     * Requires the user's password for confirmation.
+     *
+     * <p>
+     * Requires the user's password for confirmation. On success, the session is invalidated and an expired
+     * cookie is returned via {@code Set-Cookie}.
+     * </p>
      *
      * @param cookieHeader session cookie header
-     * @param dto          password confirmation payload
-     * @return success message
+     * @param dto          payload containing the password for confirmation
+     * @return HTTP 200 OK with a success message
      */
     @DeleteMapping("")
     public ResponseEntity<String> deleteUser(
@@ -142,8 +164,8 @@ public class UserController {
      * Updates the password for the authenticated user.
      *
      * @param cookie session cookie header
-     * @param dto    old/new password payload
-     * @return success message
+     * @param dto    payload containing old and new password
+     * @return HTTP 200 OK with a success message
      */
     @PutMapping("/updatePassword")
     public ResponseEntity<String> updatePassword(
@@ -161,11 +183,15 @@ public class UserController {
     }
 
     /**
-     * Updates the authenticated user's profile.
+     * Updates the authenticated user's profile data.
+     *
+     * <p>
+     * Returns the updated user with masked password hash.
+     * </p>
      *
      * @param cookie session cookie header
      * @param dto    update payload
-     * @return updated user (password masked)
+     * @return HTTP 200 OK with the updated user (password masked)
      */
     @PutMapping("/update")
     public ResponseEntity<UserEntity> update(
@@ -185,10 +211,15 @@ public class UserController {
     }
 
     /**
-     * Retrieves the authenticated user's profile data and updates their login streak.
+     * Retrieves the authenticated user's profile data.
+     *
+     * <p>
+     * Also updates the user's login streak when the app is opened.
+     * Returns the user with masked password hash.
+     * </p>
      *
      * @param cookieHeader session cookie header
-     * @return user (password masked)
+     * @return HTTP 200 OK with the user (password masked)
      */
     @GetMapping("")
     public ResponseEntity<UserEntity> getUser(

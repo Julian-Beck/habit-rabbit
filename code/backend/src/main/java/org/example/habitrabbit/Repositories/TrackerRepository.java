@@ -14,19 +14,26 @@ import java.util.Optional;
 
 /**
  * Repository interface for {@link TrackerEntity}.
- * Extends {@link JpaRepository} to provide standard CRUD operations and
- * custom query methods.
+ *
+ * <p>
+ * Provides CRUD operations and additional query methods for
+ * checking, counting and validating habit completion entries.
+ * </p>
  */
 @Repository
 public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
 
     /**
-     * Finds a completion record for a specific habit on a specific date.
-     * Primarily used to check if the task is already "done" for today.
+     * Retrieves a completion entry for a given habit and date.
      *
-     * @param habit          the habit to check
-     * @param completingDate the specific date of completion
-     * @return an Optional containing the record if the habit was completed on that date
+     * <p>
+     * Typically used to check whether a habit has already been marked as done
+     * for a specific day.
+     * </p>
+     *
+     * @param habit          the habit
+     * @param completingDate the completion date
+     * @return optional containing the tracker entry if it exists
      */
     Optional<TrackerEntity> findByHabitAndCompletingDate(
             HabitEntity habit,
@@ -34,11 +41,11 @@ public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
     );
 
     /**
-     * Tells if a specific habit exits for a specific completing date.
+     * Checks whether a completion entry exists for a given habit and date.
      *
-     * @param habit             the habit to check
-     * @param completingDate    the specific date of completion
-     * @return true if habit exists or false if not
+     * @param habit          the habit
+     * @param completingDate the completion date
+     * @return {@code true} if a tracker entry exists
      */
     boolean existsByHabitAndCompletingDate(
             HabitEntity habit,
@@ -46,12 +53,15 @@ public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
     );
 
     /**
-     * Counts how many times a habit has been completed after a specific date.
-     * Essential for weekly habits.
+     * Counts completion entries for a habit after a given date.
      *
-     * @param habit          the habit to track
-     * @param completingDate the threshold date (e.g. start of the week)
-     * @return the total number of completions since the given date
+     * <p>
+     * Used for frequency-based logic (e.g. weekly habit validation).
+     * </p>
+     *
+     * @param habit          the habit
+     * @param completingDate the lower bound date (exclusive)
+     * @return number of completion entries after the given date
      */
     long countByHabitAndCompletingDateAfter(
             HabitEntity habit,
@@ -65,6 +75,24 @@ public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
      * @return the total number of completed habits
      */
     long countByUser_Id(long userId);
+    /**
+     * Retrieves a completion entry by habit id, user id and date.
+     *
+     * <p>
+     * Ensures ownership validation by restricting the lookup
+     * to a specific user.
+     * </p>
+     *
+     * @param habitId        id of the habit
+     * @param userId         id of the owning user
+     * @param completingDate completion date
+     * @return optional containing the tracker entry if found
+     */
+    Optional<TrackerEntity> findByHabit_IdAndHabit_User_IdAndCompletingDate(
+            Long habitId,
+            Long userId,
+            LocalDate completingDate
+    );
 
 
     /**

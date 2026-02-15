@@ -1,10 +1,16 @@
 package org.example.habitrabbit.Exceptions;
 
 /**
- * Thrown when a requested resource does not exist.
+ * Thrown when a requested resource cannot be found.
+ *
  * <p>
- * This exception represents client-side lookup errors (HTTP 404 Not Found),
- * such as:
+ * Represents client-side lookup failures (HTTP 404 Not Found),
+ * meaning the requested entity does not exist or is not accessible
+ * in the current context.
+ * </p>
+ *
+ * <p>
+ * Typical examples:
  * <ul>
  *     <li>User not found</li>
  *     <li>Habit not found</li>
@@ -14,8 +20,9 @@ package org.example.habitrabbit.Exceptions;
  * </p>
  *
  * <p>
- * Handled globally by {@code RestExceptionHandler} and mapped to
- * HTTP status 404 (Not Found).
+ * Handled globally by
+ * {@link org.example.habitrabbit.Controllers.RestExceptionHandler}
+ * and mapped to HTTP status {@code 404 Not Found}.
  * </p>
  */
 public class NotFoundException extends AppException {
