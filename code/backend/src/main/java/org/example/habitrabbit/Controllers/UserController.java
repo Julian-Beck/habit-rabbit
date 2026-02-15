@@ -16,7 +16,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -31,14 +30,16 @@ public class UserController {
     private static final Logger log = LoggerFactory.getLogger(UserController.class);
 
     private final UserService userService;
+    private final CookieService cookieService;
 
     /**
      * Constructs the UserController with the required user service.
      *
      * @param userService the service handling user business logic
      */
-    public UserController(UserService userService) {
+    public UserController(UserService userService, CookieService cookieService) {
         this.userService = userService;
+        this.cookieService = cookieService;
     }
 
     /**
@@ -72,8 +73,9 @@ public class UserController {
 
         long userId = userService.tryLogin(dto.getUsername(), dto.getPassword());
 
-        String cookie = CookieService.getInstance().createCookie(userId);
-        String cookieConfig = CookieService.getInstance().getCookieConfiguration(cookie, "/api/", true);
+        String cookie = cookieService.createCookie(userId);
+        String cookieConfig = cookieService.getCookieConfiguration(cookie, "/api/", true);
+
 
         log.info("User login successful: userId={}", userId);
 
@@ -92,11 +94,11 @@ public class UserController {
     public ResponseEntity<Map<String, String>> logout(
             @RequestHeader(HttpHeaders.COOKIE) String cookieHeader
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookieHeader);
+        long userId = cookieService.requireUserId(cookieHeader);
 
         log.info("POST /api/user/logout userId={}", userId);
 
-        CookieService.getInstance().deleteCookie(cookieHeader);
+        cookieService.deleteCookie(cookieHeader);
 
         String expiredCookie = "habitrabbit=; Path=/api/; Max-Age=0; HttpOnly; SameSite=Strict";
 
@@ -118,12 +120,12 @@ public class UserController {
             @RequestHeader(HttpHeaders.COOKIE) String cookieHeader,
             @Valid @RequestBody UserLoginDTO dto
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookieHeader);
+        long userId = cookieService.requireUserId(cookieHeader);
 
         log.info("DELETE /api/user userId={}", userId);
 
         userService.deleteUserWithPasswordConfirmation(userId, dto.getPassword());
-        CookieService.getInstance().deleteCookie(cookieHeader);
+        cookieService.deleteCookie(cookieHeader);
 
         String expiredCookie = "habitrabbit=; Path=/api/; Max-Age=0; HttpOnly; SameSite=Strict";
 
@@ -144,7 +146,8 @@ public class UserController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @Valid @RequestBody UpdatePasswordDTO dto
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
+
 
         log.info("PUT /api/user/updatePassword userId={}", userId);
 
@@ -165,7 +168,8 @@ public class UserController {
             @RequestHeader(HttpHeaders.COOKIE) String cookie,
             @Valid @RequestBody UserUpdateDTO dto
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookie);
+        long userId = cookieService.requireUserId(cookie);
+
 
         log.info("PUT /api/user/update userId={}", userId);
 
@@ -186,7 +190,8 @@ public class UserController {
     public ResponseEntity<UserEntity> getUser(
             @RequestHeader(HttpHeaders.COOKIE) String cookieHeader
     ) {
-        long userId = CookieService.getInstance().requireUserId(cookieHeader);
+        long userId = cookieService.requireUserId(cookieHeader);
+
 
         log.debug("GET /api/user userId={}", userId);
 

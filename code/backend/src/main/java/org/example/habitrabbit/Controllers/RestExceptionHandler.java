@@ -142,8 +142,10 @@ public class RestExceptionHandler {
     public ResponseEntity<ApiError> handleConstraintViolation(ConstraintViolationException ex, HttpServletRequest request) {
         Map<String, String> fieldErrors = new HashMap<>();
         for (ConstraintViolation<?> v : ex.getConstraintViolations()) {
+            String fullPath = v.getPropertyPath().toString();
+            String key = fullPath.contains(".") ? fullPath.substring(fullPath.lastIndexOf('.') + 1) : fullPath;
+            fieldErrors.put(key, v.getMessage());
 
-            fieldErrors.put(v.getPropertyPath().toString(), v.getMessage());
         }
 
         HttpStatus status = HttpStatus.BAD_REQUEST;
@@ -180,14 +182,11 @@ public class RestExceptionHandler {
         return ResponseEntity.status(status).body(body);
     }
 
-
-
     @ExceptionHandler(MissingRequestHeaderException.class)
     public ResponseEntity<ApiError> handleMissingHeader(MissingRequestHeaderException ex, HttpServletRequest request) {
         String header = ex.getHeaderName();
         String path = request.getRequestURI();
 
-        // Cookie fehlt = nicht eingeloggt => 401
         if ("Cookie".equalsIgnoreCase(header)) {
             HttpStatus status = HttpStatus.UNAUTHORIZED;
 
@@ -203,7 +202,6 @@ public class RestExceptionHandler {
             return ResponseEntity.status(status).body(body);
         }
 
-        // andere Header fehlen => 400
         HttpStatus status = HttpStatus.BAD_REQUEST;
 
         log.warn("Missing header {} - {}", path, header);
@@ -234,8 +232,6 @@ public class RestExceptionHandler {
 
         return ResponseEntity.status(status).body(body);
     }
-
-
 
     /**
      * Fallback handler for all unexpected exceptions (500 Internal Server Error).
