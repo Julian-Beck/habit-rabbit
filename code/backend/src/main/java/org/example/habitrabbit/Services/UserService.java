@@ -44,10 +44,10 @@ public class UserService {
     /**
      * Registers a new user if the username is unique.
      *
-     * @param dto registration payload containing username, password and optional description
+     * @param dto registration payload containing username and password
      * @return the created user entity
-     * @throws ValidationException if the username is blank
-     * @throws ConflictException if the username already exists
+     * @throws ValidationException  if {@code dto} is {@code null} or username/password is blank
+     * @throws ConflictException    if the username already exists
      * @throws PersistenceException if persistence fails
      */
     public UserEntity createUserIfUnique(UserRegisterDTO dto) {
@@ -89,10 +89,14 @@ public class UserService {
     /**
      * Authenticates a user by username and password.
      *
+     * <p>
+     * The provided password is compared to the stored value in {@link UserEntity#getPasswordHash()}.
+     * </p>
+     *
      * @param username the username
-     * @param password the plain-text password
+     * @param password the password provided by the client
      * @return the user id of the authenticated user
-     * @throws ValidationException if username or password is blank
+     * @throws ValidationException   if username or password is blank
      * @throws UnauthorizedException if credentials are invalid
      */
     public long tryLogin(String username, String password) {
@@ -116,17 +120,16 @@ public class UserService {
         return user.getId();
     }
 
-
     /**
      * Updates the password for an existing user.
      *
-     * @param userId the user id
+     * @param userId      the user id
      * @param oldPassword the current password
      * @param newPassword the new password
-     * @throws ValidationException if {@code newPassword} is blank
-     * @throws NotFoundException if the user does not exist
+     * @throws ValidationException   if {@code userId} is invalid or {@code oldPassword}/{@code newPassword} is blank
+     * @throws NotFoundException     if the user does not exist
      * @throws UnauthorizedException if {@code oldPassword} is incorrect
-     * @throws PersistenceException if persistence fails
+     * @throws PersistenceException  if persistence fails
      */
     public void updatePassword(long userId, String oldPassword, String newPassword) {
         if (userId < 1) {
@@ -160,13 +163,20 @@ public class UserService {
     }
 
     /**
-     * Updates a user's profile information (currently: description).
+     * Persists the user entity after validating the request.
      *
-     * @param userId the user id
-     * @param dto update payload
-     * @return the updated user entity
-     * @throws NotFoundException if the user does not exist
-     * @throws PersistenceException if persistence fails
+     * <p>
+     * Current implementation does not apply any profile changes because {@link UserUpdateDTO}
+     * does not define updatable fields yet. This method therefore acts as a placeholder for
+     * future profile update functionality while still validating the request and ensuring the user exists.
+     * </p>
+     *
+     * @param userId id of the user to update
+     * @param dto    update payload (currently contains no updatable fields)
+     * @return persisted {@link UserEntity}
+     * @throws ValidationException  if {@code userId} is invalid or {@code dto} is {@code null}
+     * @throws NotFoundException    if the user does not exist
+     * @throws PersistenceException if saving fails
      */
     public UserEntity updateUser(Long userId, UserUpdateDTO dto) {
         if (userId == null || userId <= 0) {
@@ -194,12 +204,12 @@ public class UserService {
     /**
      * Deletes a user account after confirming the password.
      *
-     * @param userId the authenticated user's id
+     * @param userId   the authenticated user's id
      * @param password the password confirmation
-     * @throws ValidationException if {@code password} is blank
-     * @throws NotFoundException if the user does not exist
+     * @throws ValidationException   if {@code userId} is invalid or {@code password} is blank
+     * @throws NotFoundException     if the user does not exist
      * @throws UnauthorizedException if the password does not match
-     * @throws PersistenceException if deletion fails
+     * @throws PersistenceException  if deletion fails
      */
     public void deleteUserWithPasswordConfirmation(long userId, String password) {
         if (userId < 1) {
@@ -227,24 +237,26 @@ public class UserService {
         log.info("User deleted userId={}", userId);
     }
 
-
     /**
      * Updates the user's login streak when the app is opened.
-     * <p>
-     * Rules:
+     *
+     * <p>Rules:</p>
      * <ul>
-     *     <li>If the user already logged in today, no changes are applied.</li>
-     *     <li>If this is the first login, the streak is set to 1.</li>
+     *     <li>If the user already logged in today, no changes are applied and nothing is persisted.</li>
+     *     <li>If this is the first login (no previous date), the streak is set to 1.</li>
      *     <li>If the last login was yesterday, the streak is incremented.</li>
      *     <li>Otherwise, the streak is reset to 0.</li>
      * </ul>
-     * The {@code lastLoginDate} is updated to today.
+     *
+     * <p>
+     * If an update is performed, {@code lastLoginDate} is set to today and the user is persisted.
      * </p>
      *
      * @param userId the user id
      * @return the updated user entity
-     * @throws NotFoundException if the user does not exist
-     * @throws PersistenceException if persistence fails
+     * @throws ValidationException   if {@code userId} is invalid
+     * @throws NotFoundException     if the user does not exist
+     * @throws PersistenceException  if persistence fails
      */
     public UserEntity updateStreakWhenAppOpen(Long userId) {
         if (userId == null || userId <= 0) {

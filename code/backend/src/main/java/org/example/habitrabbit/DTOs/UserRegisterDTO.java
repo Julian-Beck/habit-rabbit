@@ -5,16 +5,32 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * DTO for user registration.
- * This class carries the necessary information to create a new user account,
- * including credentials and a personal description.
+ * Data Transfer Object used for user registration requests.
+ *
+ * <p>
+ * Encapsulates the data required to create a new user account (username, password, description).
+ * The payload is treated strictly: unknown JSON properties are not ignored.
+ * Validation and business rules are enforced in the service layer.
+ * </p>
  */
 @JsonIgnoreProperties(ignoreUnknown = false)
 @Getter
 @Setter
 public class UserRegisterDTO {
+
+    /**
+     * Username of the new user.
+     */
     private String username;
+
+    /**
+     * Initial password of the new user.
+     */
     private String password;
+
+    /**
+     * Optional short description/bio of the new user.
+     */
     private String description;
 
     /**
@@ -23,11 +39,11 @@ public class UserRegisterDTO {
     public UserRegisterDTO() {}
 
     /**
-     * Constructs a UserRegisterDTO with the specified details.
+     * Constructs a new {@link UserRegisterDTO}.
      *
-     * @param username    the unique name of the user
+     * @param username    the desired username
      * @param password    the initial password
-     * @param description a brief bio or description
+     * @param description a short description/bio (may be {@code null} depending on validation rules)
      */
     public UserRegisterDTO(String username, String password, String description) {
         this.username = username;

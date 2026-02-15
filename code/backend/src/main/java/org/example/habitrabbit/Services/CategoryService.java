@@ -19,10 +19,10 @@ import java.util.stream.Collectors;
 
 /**
  * Service layer for managing {@link CategoryEntity} instances.
+ *
  * <p>
- * This service encapsulates validation, ownership checks, and persistence operations
- * for categories. Domain-specific exceptions are thrown to be mapped to HTTP responses
- * by the global exception handler.
+ * Encapsulates validation, ownership checks and persistence operations for categories.
+ * Throws domain-specific exceptions which are mapped to HTTP responses by the global exception handler.
  * </p>
  */
 @Service
@@ -47,7 +47,7 @@ public class CategoryService {
      * @param id the category id
      * @return the category entity
      * @throws ValidationException if {@code id <= 0}
-     * @throws NotFoundException if the category does not exist
+     * @throws NotFoundException   if the category does not exist
      */
     public CategoryEntity getById(long id) {
         if (id <= 0) throw new ValidationException("CategoryId must be valid");
@@ -62,11 +62,11 @@ public class CategoryService {
      * Loads a category by id and verifies that the given user is the owner.
      *
      * @param categoryId the category id
-     * @param userId the authenticated user's id
+     * @param userId     the authenticated user's id
      * @return the owned category entity
      * @throws ValidationException if {@code categoryId <= 0} or {@code userId <= 0}
-     * @throws NotFoundException if the category does not exist
-     * @throws ForbiddenException if the category is not owned by the given user
+     * @throws NotFoundException   if the category does not exist
+     * @throws ForbiddenException  if the category is not owned by the given user
      */
     public CategoryEntity getByIdForOwner(long categoryId, long userId) {
         if (categoryId <= 0) throw new ValidationException("CategoryId must be valid");
@@ -89,12 +89,12 @@ public class CategoryService {
      * Updates the name of a category owned by the given user.
      *
      * @param categoryId the category id
-     * @param dto the update payload (must contain a non-blank name)
-     * @param userId the authenticated user's id
+     * @param dto        the update payload (must contain a non-blank name)
+     * @param userId     the authenticated user's id
      * @return the updated category entity
-     * @throws ValidationException if {@code categoryId <= 0}, {@code userId <= 0}, or name is blank
-     * @throws NotFoundException if the category does not exist
-     * @throws ForbiddenException if the category is not owned by the given user
+     * @throws ValidationException  if {@code userId <= 0} or the provided name is blank
+     * @throws NotFoundException    if the category does not exist
+     * @throws ForbiddenException   if the category is not owned by the given user
      * @throws PersistenceException if saving fails
      */
     public CategoryEntity update(long categoryId, CategoryUpdateDTO dto, long userId) {
@@ -125,6 +125,10 @@ public class CategoryService {
     /**
      * Returns all categories belonging to a user.
      *
+     * <p>
+     * Returned as a {@link Set}; duplicates are removed and {@code null} entries are filtered out.
+     * </p>
+     *
      * @param userId the authenticated user's id
      * @return a set of categories (may be empty)
      * @throws ValidationException if {@code userId <= 0}
@@ -144,11 +148,11 @@ public class CategoryService {
     /**
      * Creates a new category for the given user.
      *
-     * @param name the category name
+     * @param name   the category name
      * @param userId the authenticated user's id
      * @return the created category entity
-     * @throws ValidationException if {@code userId <= 0} or {@code name} is blank
-     * @throws ConflictException if a category with the same name already exists for the user
+     * @throws ValidationException  if {@code userId <= 0} or {@code name} is blank
+     * @throws ConflictException    if a category with the same name already exists for the user
      * @throws PersistenceException if saving fails
      */
     public CategoryEntity create(String name, long userId) {
@@ -182,10 +186,10 @@ public class CategoryService {
      * Deletes a category owned by the given user.
      *
      * @param categoryId the category id
-     * @param userId the authenticated user's id
-     * @throws ValidationException if {@code categoryId <= 0} or {@code userId <= 0}
-     * @throws NotFoundException if the category does not exist
-     * @throws ForbiddenException if the category is not owned by the given user
+     * @param userId     the authenticated user's id
+     * @throws ValidationException  if {@code userId <= 0} (category id is validated during lookup)
+     * @throws NotFoundException    if the category does not exist
+     * @throws ForbiddenException   if the category is not owned by the given user
      * @throws PersistenceException if deletion fails
      */
     public void delete(long categoryId, long userId) {

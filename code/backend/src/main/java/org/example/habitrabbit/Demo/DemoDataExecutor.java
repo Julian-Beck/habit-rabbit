@@ -17,9 +17,12 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 
 /**
- * Executor class that populates the database with initial demo data upon application startup.
- * It uses the {@link CommandLineRunner} interface to trigger the data generation if enabled
- * in the application properties.
+ * Seeds the database with demo data on application startup.
+ *
+ * <p>
+ * Execution is controlled via {@link DemoProperties} (e.g. {@code demo.enabled}).
+ * When enabled, a demo user is created and initialized with example categories and habits.
+ * </p>
  */
 @Component
 public class DemoDataExecutor implements CommandLineRunner {
@@ -32,12 +35,12 @@ public class DemoDataExecutor implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(DemoDataExecutor.class);
 
     /**
-     * Constructs the DemoDataExecutor with necessary services for data creation.
+     * Creates a new {@link DemoDataExecutor}.
      *
-     * @param userService     service to handle user creation and streaks
-     * @param demoProperties  configuration properties to toggle demo data generation
-     * @param categoryService service to handle category creation
-     * @param habitService    service to handle habit creation
+     * @param userService     service used to create the demo user and initialize user state
+     * @param demoProperties  configuration properties that toggle demo data generation
+     * @param categoryService service used to create demo categories
+     * @param habitService    service used to create demo habits
      */
     public DemoDataExecutor(UserService userService, DemoProperties demoProperties,
                             CategoryService categoryService, HabitService habitService) {
@@ -48,9 +51,12 @@ public class DemoDataExecutor implements CommandLineRunner {
     }
 
     /**
-     * Entry point for the demo data generation.
-     * Checks if the feature is enabled and proceeds to create a demo user,
-     * sets up a login streak, and initializes several categories and habits.
+     * Generates demo data if enabled via configuration.
+     *
+     * <p>
+     * Creates a demo user, initializes login streak metadata and adds a small set of example
+     * categories and habits.
+     * </p>
      *
      * @param args command line arguments (not used)
      */
@@ -58,10 +64,11 @@ public class DemoDataExecutor implements CommandLineRunner {
     public void run(String... args) {
 
         if (!demoProperties.isEnabled()) {
-            log.info("Demo data NOT ACTIVATED.... ");
+            log.info("Demo data generation is disabled.");
             return;
         }
-        log.info("Demo data is being created.... time for a thank you. - You're Welcome! :)");
+
+        log.info("Generating demo data...");
 
         String username = "demo";
         String password = "demo";
@@ -90,7 +97,6 @@ public class DemoDataExecutor implements CommandLineRunner {
         habitService.create(user.getId(), new HabitCreateDTO("Read", hobby.getId(), FrequencyOfHabit.DAILY));
         habitService.create(user.getId(), new HabitCreateDTO("Guitar Practice", hobby.getId(), FrequencyOfHabit.WEEKLY));
 
-        log.info("Categories and habits are created.");
-
+        log.info("Demo categories and habits created.");
     }
 }

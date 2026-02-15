@@ -2,9 +2,14 @@ package org.example.habitrabbit.Exceptions;
 
 /**
  * Thrown when authentication fails or a user is not properly authenticated.
+ *
  * <p>
- * This exception represents authentication errors (HTTP 401 Unauthorized),
- * such as:
+ * Represents authentication failures (HTTP 401 Unauthorized).
+ * The client is not authenticated or provided invalid credentials.
+ * </p>
+ *
+ * <p>
+ * Typical examples:
  * <ul>
  *     <li>Invalid username or password during login</li>
  *     <li>Invalid or missing session cookie</li>
@@ -13,8 +18,15 @@ package org.example.habitrabbit.Exceptions;
  * </p>
  *
  * <p>
- * Handled globally by {@code RestExceptionHandler} and mapped to
- * HTTP status 401 (Unauthorized).
+ * Unlike {@link ForbiddenException}, this exception indicates that
+ * authentication itself failed (no valid identity established),
+ * not that access was denied to an authenticated user.
+ * </p>
+ *
+ * <p>
+ * Handled globally by
+ * {@link org.example.habitrabbit.Controllers.RestExceptionHandler}
+ * and mapped to HTTP status {@code 401 Unauthorized}.
  * </p>
  */
 public class UnauthorizedException extends AppException {

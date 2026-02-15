@@ -10,55 +10,85 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Persistence entity representing a user within HabitRabbit.
- * This class manages user credentials, profile information, and core gamification
- * metrics such as login streaks and total progress tracking.
+ * JPA entity representing a user within HabitRabbit.
+ *
+ * <p>
+ * Stores authentication data (hashed password) and basic progress-related state
+ * such as login streak and last login date. A user owns habits and categories.
+ * </p>
  */
 @Getter
 @Setter
 @Entity
 @Table(name = "users")
 public class UserEntity {
+
+    /**
+     * Primary key of the user.
+     */
     @Id
     @Column(name = "user_id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /**
+     * Display name / username of the user.
+     */
     private String name;
 
+    /**
+     * Hashed password (never store plaintext passwords).
+     */
     private String passwordHash;
 
+    /**
+     * Current login streak count (number of consecutive days).
+     */
     @Column(nullable = false)
     private int loginStreak = 0;
 
+    /**
+     * Date of the last login used to calculate the login streak.
+     */
     private LocalDate lastLoginDate;
 
     /**
-     * Collection of habits owned by the user.
-     * Uses EAGER fetching to ensure full profile availability.
-     * {@link JsonManagedReference} handles the parent side of the relationship.
+     * Habits owned by the user.
+     *
+     * <p>
+     * {@link JsonManagedReference} marks the parent side of the relationship
+     * for JSON serialization in a bidirectional mapping.
+     * </p>
      */
     @JsonManagedReference("user-habits")
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
     private Set<HabitEntity> habits = new HashSet<>();
 
     /**
-     * Collection of custom categories created by the user.
-     * Managed as a Set to prevent duplicate category entries.
+     * Categories created/owned by the user.
+     *
+     * <p>
+     * Stored as a {@link Set} to prevent duplicates in memory.
+     * {@link JsonManagedReference} marks the parent side of the relationship
+     * for JSON serialization in a bidirectional mapping.
+     * </p>
      */
     @JsonManagedReference("user-categories")
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
     private Set<CategoryEntity> categories = new HashSet<>();
 
     /**
-     * Default constructor required for JPA persistence.
+     * Default constructor required by JPA.
      */
     public UserEntity() {
     }
 
     /**
-     * Constructor for creating a reference to a user by ID.
-     * Useful for setting relations without loading the full profile.
+     * Creates a lightweight user reference using only its identifier.
+     *
+     * <p>
+     * Useful for setting relations without loading the full entity from the database.
+     * </p>
      *
      * @param id the unique identifier of the user
      */
@@ -67,10 +97,13 @@ public class UserEntity {
     }
 
     /**
-     * Calculates the total number of habit completions across all habits owned by the user.
-     * This derived metric is used to determine the user's overall level.
+     * Calculates the total number of completion entries across all habits owned by this user.
      *
-     * @return the total count of all trackers associated with this user's habits
+     * <p>
+     * This is a derived value based on the currently loaded {@link #habits} and their tracker collections.
+     * </p>
+     *
+     * @return total number of trackers associated with the user's habits
      */
     public long getTrackerCount() {
         long count = 0;

@@ -6,26 +6,40 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Persistence entity representing a habit category in the database.
- * Categories are used to organize habits (e.g. "Health", "Work") and are
- * owned by specific users.
+ * JPA entity representing a habit category.
+ *
+ * <p>
+ * Categories are used to organize habits (e.g. "Health", "Work").
+ * Each category is owned by exactly one {@link UserEntity}.
+ * </p>
  */
 @Getter
 @Setter
 @Entity
-@Table(name="categories")
+@Table(name = "categories")
 public class CategoryEntity {
+
+    /**
+     * Primary key of the category.
+     */
     @Id
     @Column(name = "category_id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /**
+     * Name of the category.
+     */
     private String name;
 
     /**
-     * The owner of this category.
-     * Managed via a Lazy-Fetch relationship to optimize performance.
-     * {@link JsonBackReference} prevents infinite recursion during JSON serialization.
+     * Owning user of this category.
+     *
+     * <p>
+     * Defined as a many-to-one relationship with lazy fetching.
+     * {@link JsonBackReference} prevents infinite recursion during JSON serialization
+     * in bidirectional relationships.
+     * </p>
      */
     @JsonBackReference
     @ManyToOne(fetch = FetchType.LAZY)
@@ -38,7 +52,7 @@ public class CategoryEntity {
     public CategoryEntity() {}
 
     /**
-     * Minimal constructor to create a category reference by ID.
+     * Creates a category reference using only its identifier.
      *
      * @param id the unique identifier of the category
      */
@@ -47,10 +61,15 @@ public class CategoryEntity {
     }
 
     /**
-     * Helper constructor for creating a new category with a specific owner.
+     * Creates a new category and assigns it to a user by id.
+     *
+     * <p>
+     * Internally creates a lightweight {@link UserEntity} reference
+     * using the provided user id (no database lookup is performed).
+     * </p>
      *
      * @param name   the name of the category
-     * @param userId the ID of the user who owns this category
+     * @param userId the id of the owning user
      */
     public CategoryEntity(String name, Long userId) {
         this.name = name;
