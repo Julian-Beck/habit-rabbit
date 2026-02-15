@@ -3,9 +3,13 @@ package org.example.habitrabbit.Repositories;
 import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Entities.TrackerEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -29,6 +33,13 @@ public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
             LocalDate completingDate
     );
 
+    /**
+     * Tells if a specific habit exits for a specific completing date.
+     *
+     * @param habit             the habit to check
+     * @param completingDate    the specific date of completion
+     * @return true if habit exists or false if not
+     */
     boolean existsByHabitAndCompletingDate(
             HabitEntity habit,
             LocalDate completingDate
@@ -47,18 +58,12 @@ public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
             LocalDate completingDate
     );
 
-    Optional<TrackerEntity> findByHabit_IdAndHabit_User_IdAndCompletingDate(
-            Long habitId,
-            Long userId,
-            LocalDate completingDate
-    );
-
-    boolean existsByHabit_IdAndHabit_User_IdAndCompletingDate(
-            Long habitId,
-            Long userId,
-            LocalDate completingDate
-    );
-
+    /**
+     * Count how many trackers exist for a user.
+     *
+     * @param userId    the specific user
+     * @return the total number of completed habits
+     */
     long countByUser_Id(long userId);
 
 
@@ -69,4 +74,14 @@ public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
      * @return true if at least one tracker entry exists for this habit
      */
     boolean existsByHabit(HabitEntity habit);
+
+    /**
+     * Deletes all tracker for a specific habit.
+     * Is used before deleting a habit.
+     *
+     * @param habitId   the specific habit
+     */
+    @Transactional
+    @Modifying
+    void deleteAllByHabitId(long habitId);
 }
