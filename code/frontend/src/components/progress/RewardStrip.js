@@ -1,16 +1,27 @@
 import React, {useEffect, useState} from "react";
 import {getTotalDoneCount, REWARDS} from "../../services/RabbitLevelService";
 import "../../styles/rewardStrip.css";
+
 /**
- * A horizontal gallery that displays all potential rabbit rewards.
- * * This component visualizes the user's overall progress by:
- * - Highlighting unlocked rewards (full color).
- * - Grayscale/fading out locked rewards.
- * - Displaying the specific unlock requirements for each item.
- * * @component
- * @param {Object} props - Component properties.
- * @param {number} props.totalDone - The total number of habits completed by the user.
- * @returns {JSX.Element} The rendered reward overview strip.
+ * Renders a horizontal reward strip showing all rabbit rewards and the user's unlock progress.
+ *
+ * <p>
+ * Rewards are sourced from {@link REWARDS}. Each item is displayed as:
+ * </p>
+ * <ul>
+ *   <li><b>Unlocked</b> if {@code totalDone >= reward.unlockAt} (full opacity, normal colors)</li>
+ *   <li><b>Locked</b> otherwise (reduced opacity, grayscale image) with its unlock requirement</li>
+ * </ul>
+ *
+ * @component
+ * @param {Object} props
+ * Component props.
+ *
+ * @param {number} props.totalDone
+ * Total number of completed habit entries (check-ins) used to determine which rewards are unlocked.
+ *
+ * @returns {JSX.Element}
+ * The rendered reward overview strip.
  */
 function RewardStrip({totalDone: done}) {
     const [totalDone, setTotalDone] = useState(done);

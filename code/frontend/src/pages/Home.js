@@ -8,15 +8,21 @@ import { useNavigate } from "react-router-dom";
 import {getTotalDoneCount} from "../services/RabbitLevelService";
 import "../styles/home.css"
 /**
- * The Home/Dashboard component of the HabitRabbit application.
- * * This component acts as the central data orchestrator for authenticated users.
- * It performs several critical tasks:
- * 1. Session Validation: Checks if a user is logged in via the backend API.
- * 2. Data Fetching: Retrieves the user's profile, habits, and total habit completion count.
- * 3. State Management: Distributes fetched data to sub-components like Navbar, Progress bars, and Reward strips.
- * 4. Guarding: Redirects or shows an "Unauthorized" view if no valid session is found.
- * * @component
- * @returns {JSX.Element} The rendered dashboard layout or a loading/unauthorized state.
+ * Home (Dashboard) view for authenticated users.
+ *
+ * <p>
+ * Responsibilities:
+ * <ul>
+ *   <li>Loads the current user session via {@code GET /api/user}.</li>
+ *   <li>Loads the total number of completed habit entries (done count).</li>
+ *   <li>Handles loading / unauthorized states and redirects to login if needed.</li>
+ *   <li>Passes fetched data to child components (Navbar, RewardStrip, ProgressBar, CurrentRabbit, StreakUI).</li>
+ * </ul>
+ * </p>
+ *
+ * @component
+ * @returns {JSX.Element}
+ * The dashboard layout or a loading/unauthorized view.
  */
 function Home() {
     const navigate = useNavigate();

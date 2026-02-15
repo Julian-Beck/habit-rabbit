@@ -3,6 +3,24 @@ import "../styles/login.css";
 import loginService from "../services/LoginService";
 import { useNavigate } from "react-router-dom";
 
+/**
+ * Login view for authenticating existing users.
+ *
+ * <p>
+ * Responsibilities:
+ * <ul>
+ *   <li>Captures username and password input.</li>
+ *   <li>Calls {@code loginService.login(...)} to authenticate the user.</li>
+ *   <li>Handles API error responses (401, 400 with validation errors, generic failures).</li>
+ *   <li>Redirects to the dashboard ("/") after successful login.</li>
+ *   <li>Provides navigation to the registration page.</li>
+ * </ul>
+ * </p>
+ *
+ * @component
+ * @returns {JSX.Element}
+ * A login form with authentication handling and navigation.
+ */
 const LoginUI = () => {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");

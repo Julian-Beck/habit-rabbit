@@ -1,14 +1,25 @@
 import React, { useEffect, useState } from "react";
 import { REWARDS, getRabbitLevelFromCount } from "../../services/RabbitLevelService";
+
 /**
- * Component that displays the user's current "Rabbit" reward based on their progress.
- * * It uses the total count of completed habit entries to determine the user's level
- * and displays the corresponding rabbit image and title. If no habits have been
- * completed yet, it shows a message indicating the requirement for the first unlock.
- * * @component
- * @param {Object} props - Component properties.
- * @param {number} props.totalDone - The total number of completed habits (check-ins) for the user.
- * @returns {JSX.Element} The rendered CurrentRabbit component.
+ * Displays the user's current "Rabbit" reward based on total completed check-ins.
+ *
+ * <p>
+ * The component derives a reward level via {@link getRabbitLevelFromCount} using {@code totalDone}.
+ * If the computed level is {@code 0}, no reward is unlocked yet and the UI shows the first unlock
+ * requirement from {@link REWARDS}.
+ * Otherwise, it displays the corresponding rabbit image and title for the current level.
+ * </p>
+ *
+ * @component
+ * @param {Object} props
+ * Component props.
+ *
+ * @param {number} props.totalDone
+ * Total number of completed habit entries (check-ins) for the user.
+ *
+ * @returns {JSX.Element}
+ * The rendered current reward view (or a "not unlocked yet" message).
  */
 function CurrentRabbit({totalDone: done}) {
     const [totalDone, setTotalDone] = useState(done);
