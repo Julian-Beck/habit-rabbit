@@ -116,9 +116,10 @@ public class CategoryService {
             log.info("Updated categoryId={} userId={} -> ok", categoryId, userId);
             return saved;
         } catch (Exception e) {
-            log.error("Failed to update categoryId={} userId={}", categoryId, userId, e);
+            log.error("Failed to update categoryId={} userId={}: {}", categoryId, userId, e.getMessage());
             throw new PersistenceException("Failed to update category " + categoryId, e);
         }
+
     }
 
     /**
@@ -172,9 +173,10 @@ public class CategoryService {
             log.info("Created categoryId={} userId={}", saved.getId(), userId);
             return saved;
         } catch (Exception e) {
-            log.error("Failed to create category name='{}' userId={}", trimmed, userId, e);
+            log.error("Failed to create category name='{}' userId={}: {}", trimmed, userId, e.getMessage());
             throw new PersistenceException("Failed to create category", e);
         }
+
     }
 
     /**
@@ -198,8 +200,9 @@ public class CategoryService {
             categoryRepository.delete(entity);
             log.info("Deleted categoryId={} userId={} -> ok", categoryId, userId);
         } catch (Exception e) {
-            log.error("Failed to delete categoryId={} userId={}", categoryId, userId, e);
+            log.error("Failed to delete categoryId={} userId={}: {}", categoryId, userId, e.getMessage());
             throw new PersistenceException("Failed to delete category " + categoryId, e);
         }
+
     }
 }

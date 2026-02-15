@@ -3,6 +3,7 @@ package org.example.habitrabbit.Services;
 import org.example.habitrabbit.Exceptions.UnauthorizedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 
 import java.util.Map;
 import java.util.UUID;
@@ -16,25 +17,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * to authenticated user IDs.
  * </p>
  */
+@Service
 public class CookieService {
-
     private static final Logger log = LoggerFactory.getLogger(CookieService.class);
 
-    private static final CookieService instance = new CookieService(); // thread-safe singleton
+    private final Map<String, Long> activeCookies = new ConcurrentHashMap<>();
 
-    private static final Map<String, Long> activeCookies = new ConcurrentHashMap<>();
-
-    private CookieService() {
-    }
-
-    /**
-     * Returns the singleton instance of this service.
-     *
-     * @return the CookieService instance
-     */
-    public static CookieService getInstance() {
-        return instance;
-    }
+    public CookieService() {}
 
     /**
      * Creates a new session cookie for a user.
@@ -59,20 +48,18 @@ public class CookieService {
      * Deletes an active session cookie.
      *
      * @param cookieHeader the raw HTTP Cookie header
-     * @return true if the session existed and was removed
      */
-    public boolean deleteCookie(String cookieHeader) {
+    public void deleteCookie(String cookieHeader) {
         String cookieValue = getCookieValue(cookieHeader, "habitrabbit");
         if (cookieValue == null) {
             log.debug("Delete cookie requested but no habitrabbit cookie found.");
-            return false;
+            return;
         }
 
         boolean removed = activeCookies.remove(cookieValue) != null;
 
         log.debug("Session delete attempted: removed={}", removed);
 
-        return removed;
     }
 
     /**

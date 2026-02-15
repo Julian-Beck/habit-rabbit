@@ -75,7 +75,6 @@ public class UserService {
         UserEntity user = new UserEntity();
         user.setName(name);
         user.setPasswordHash(password);
-        user.setDescription(dto.getDescription());
 
         try {
             UserEntity saved = userRepository.save(user);
@@ -182,8 +181,6 @@ public class UserService {
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 
-        user.setDescription(dto.getDescription());
-
         try {
             UserEntity saved = userRepository.save(user);
             log.info("Updated user profile userId={} -> ok", userId);
@@ -216,7 +213,6 @@ public class UserService {
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 
         String hash = user.getPasswordHash();
-        // KRITISCH: Negation
         if (hash == null || !hash.equals(password)) {
             throw new UnauthorizedException("Invalid credentials");
         }
