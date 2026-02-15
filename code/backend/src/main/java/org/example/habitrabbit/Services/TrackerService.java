@@ -142,7 +142,7 @@ public class TrackerService {
             log.info("Marked habit done habitId={} userId={} -> trackerId={}", habitId, userId, saved.getId());
             return saved;
         } catch (Exception e) {
-            log.error("Failed to mark habit done habitId={} userId={} date={}", habitId, userId, date, e);
+            log.error("Failed to mark habit done habitId={} userId={} date={}: {}", habitId, userId, date, e.getMessage());
             throw new PersistenceException("Failed to mark habit " + habitId + " as done", e);
         }
     }
@@ -191,7 +191,7 @@ public class TrackerService {
             trackerRepository.delete(tracker);
             log.info("Undone habit done habitId={} userId={} -> ok", habitId, userId);
         } catch (Exception e) {
-            log.error("Failed to undo done-entry habitId={} userId={} date={}", habitId, userId, date, e);
+            log.error("Failed to undo done-entry habitId={} userId={} date={}: {}", habitId, userId, date, e.getMessage());
             throw new PersistenceException("Failed to undo done-entry for habit " + habitId + " on " + date, e);
         }
     }
