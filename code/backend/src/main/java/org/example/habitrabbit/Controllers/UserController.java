@@ -58,17 +58,21 @@ public class UserController {
      * @return HTTP 201 Created with the created user (password masked)
      */
     @PostMapping("/register")
-    public ResponseEntity<UserEntity> registerUser(
-            @Valid @RequestBody UserRegisterDTO dto
-    ) {
-        log.info("POST /api/user/register username={}", dto.getUsername());
+    public ResponseEntity<UserEntity> registerUser(@Valid @RequestBody UserRegisterDTO dto) {
+        UserEntity saved = userService.createUserIfUnique(dto);
 
-        UserEntity user = userService.createUserIfUnique(dto);
+        UserEntity response = new UserEntity();
+        response.setId(saved.getId());
+        response.setName(saved.getName());
+        response.setPasswordHash("***");
+        response.setLoginStreak(saved.getLoginStreak());
+        response.setLastLoginDate(saved.getLastLoginDate());
+        response.setHabits(saved.getHabits());
+        response.setCategories(saved.getCategories());
 
-        user.setPasswordHash("***");
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
 
     /**
      * Authenticates a user and establishes a new session.

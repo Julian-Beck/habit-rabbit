@@ -20,6 +20,7 @@ import java.util.Set;
 
 /**
  * REST controller for managing habit categories.
+ *
  * <p>
  * Provides endpoints for creating, retrieving, updating, and deleting
  * categories belonging to the authenticated user.
@@ -37,15 +38,23 @@ public class CategoryController {
     private final CookieService cookieService;
 
     /**
-     * Constructs a new CategoryController with the required service.
+     * Creates a new {@link CategoryController}.
      *
-     * @param categoryService the service responsible for category business logic
+     * @param categoryService service responsible for category business logic
+     * @param cookieService   service used to validate the session cookie and resolve the user id
      */
     public CategoryController(CategoryService categoryService, CookieService cookieService) {
         this.categoryService = categoryService;
         this.cookieService = cookieService;
     }
 
+    /**
+     * Retrieves all categories for the authenticated user.
+     *
+     * @param cookie the session cookie for authentication
+     * @return HTTP 200 OK with the set of categories owned by the user
+     * @throws UnauthorizedException if the session cookie is missing or invalid
+     */
     @GetMapping("/all")
     public ResponseEntity<Set<CategoryEntity>> getAllCategoriesForUser(
             @RequestHeader(HttpHeaders.COOKIE) String cookie
@@ -59,14 +68,17 @@ public class CategoryController {
     }
 
     /**
-     * Retrieves a specific category by its ID.
+     * Retrieves a specific category by its id.
+     *
+     * <p>
      * Ensures that the requesting user is the owner of the category.
+     * </p>
      *
      * @param cookie     the session cookie for authentication
-     * @param categoryId the ID of the category to retrieve
+     * @param categoryId the id of the category to retrieve
      * @return HTTP 200 OK with the requested category
      * @throws UnauthorizedException if the session is invalid
-     * @throws ForbiddenException    if the user is not the owner
+     * @throws ForbiddenException    if the user is not the owner of the category
      * @throws NotFoundException     if the category does not exist
      */
     @GetMapping("/{categoryId}")
@@ -83,15 +95,14 @@ public class CategoryController {
     }
 
     /**
-     * Updates an existing category of the authenticated user.
+     * Updates an existing category owned by the authenticated user.
      *
      * @param cookie     the session cookie for authentication
-     * @param categoryId the ID of the category to update
-     * @param dto        the data transfer object containing the updated values
+     * @param categoryId the id of the category to update
+     * @param dto        object containing the updated values
      * @return HTTP 200 OK with the updated category
      * @throws UnauthorizedException if the session is invalid
-     * @throws ForbiddenException    if the user is not the owner
-     * @throws ValidationException   if the input data is invalid
+     * @throws ForbiddenException    if the user is not the owner of the category
      * @throws NotFoundException     if the category does not exist
      */
     @PutMapping("/update/{categoryId}")
@@ -101,7 +112,6 @@ public class CategoryController {
             @Valid @RequestBody CategoryUpdateDTO dto
     ) {
         long userId = cookieService.requireUserId(cookie);
-
 
         log.info("PUT /api/category/update/{} userId={}", categoryId, userId);
 
@@ -113,10 +123,9 @@ public class CategoryController {
      * Creates a new category for the authenticated user.
      *
      * @param cookie the session cookie for authentication
-     * @param dto    the data transfer object containing the category name
+     * @param dto    object containing the new category data
      * @return HTTP 201 Created with the newly created category
      * @throws UnauthorizedException if the session is invalid
-     * @throws ValidationException   if the input data is invalid
      * @throws ConflictException     if a category with the same name already exists
      */
     @PostMapping("/create")
@@ -137,10 +146,10 @@ public class CategoryController {
      * Deletes a category owned by the authenticated user.
      *
      * @param cookie     the session cookie for authentication
-     * @param categoryId the ID of the category to delete
+     * @param categoryId the id of the category to delete
      * @return HTTP 204 No Content if deletion was successful
      * @throws UnauthorizedException if the session is invalid
-     * @throws ForbiddenException    if the user is not the owner
+     * @throws ForbiddenException    if the user is not the owner of the category
      * @throws NotFoundException     if the category does not exist
      */
     @DeleteMapping("/{categoryId}")

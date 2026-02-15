@@ -3,9 +3,13 @@ package org.example.habitrabbit.Repositories;
 import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Entities.TrackerEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -65,6 +69,13 @@ public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
     );
 
     /**
+     * Count how many trackers exist for a user.
+     *
+     * @param userId    the specific user
+     * @return the total number of completed habits
+     */
+    long countByUser_Id(long userId);
+    /**
      * Retrieves a completion entry by habit id, user id and date.
      *
      * <p>
@@ -83,33 +94,22 @@ public interface TrackerRepository extends JpaRepository<TrackerEntity, Long> {
             LocalDate completingDate
     );
 
-    /**
-     * Checks whether a completion entry exists for a given habit, user and date.
-     *
-     * @param habitId        id of the habit
-     * @param userId         id of the owning user
-     * @param completingDate completion date
-     * @return {@code true} if such a tracker entry exists
-     */
-    boolean existsByHabit_IdAndHabit_User_IdAndCompletingDate(
-            Long habitId,
-            Long userId,
-            LocalDate completingDate
-    );
 
     /**
-     * Counts all completion entries associated with a specific user.
+     * Checks if any completion record exists for the given habit.
      *
-     * @param userId id of the user
-     * @return total number of tracker entries for the user
-     */
-    long countByHabit_User_Id(Long userId);
-
-    /**
-     * Checks whether at least one completion entry exists for a given habit.
-     *
-     * @param habit the habit
-     * @return {@code true} if at least one tracker entry exists
+     * @param habit the habit to check
+     * @return true if at least one tracker entry exists for this habit
      */
     boolean existsByHabit(HabitEntity habit);
+
+    /**
+     * Deletes all tracker for a specific habit.
+     * Is used before deleting a habit.
+     *
+     * @param habitId   the specific habit
+     */
+    @Transactional
+    @Modifying
+    void deleteAllByHabitId(long habitId);
 }

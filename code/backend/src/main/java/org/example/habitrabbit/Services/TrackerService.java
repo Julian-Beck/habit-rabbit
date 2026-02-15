@@ -250,26 +250,22 @@ public class TrackerService {
      * @throws NotFoundException   if the user does not exist
      */
     public long countAllDoneEntriesForUser(long userId) {
-        if (userId <= 0) {
-            throw new ValidationException("UserId must be valid");
-        }
+        if (userId <= 0) throw new ValidationException("UserId must be valid");
 
         log.debug("Count done entries userId={}", userId);
 
-        UserEntity user = userRepository.findById(userId)
+        userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 
-        return user.getTrackerCount();
+        return trackerRepository.countByUser_Id(userId);
     }
 
     /**
-     * Loads a habit by id and verifies that it is owned by the given user.
+     * Finds a specific habit for an owner.
      *
-     * @param habitId the habit id
-     * @param userId  the authenticated user's id
-     * @return the owned habit entity
-     * @throws NotFoundException   if the habit does not exist
-     * @throws ForbiddenException  if the habit is not owned by the user
+     * @param habitId   the specific habit to find
+     * @param userId    the habits potential owner
+     * @return the specific habit
      */
     private HabitEntity getHabitForOwner(long habitId, long userId) {
         HabitEntity habit = habitRepository.findById(habitId)
@@ -285,6 +281,20 @@ public class TrackerService {
         return habit;
     }
 
+    /**
+     * Deletes all existing tracker for a habit.
+     * @param habitId the habits id
+     * @param userId the users id
+     * @throws ValidationException if {@code habitId} is invalid
+     * @throws ValidationException if {@code userId} is invalid
+     **/
+    public void deleteAllForHabitAndUser(long habitId, long userId) {
+        if (userId <= 0) throw new ValidationException("UserId must be valid");
+        if (habitId <= 0) throw new ValidationException("HabitId must be valid");
+
+        trackerRepository.deleteAllByHabitId(habitId);
+        log.info("Deleted all tracker entries for habit {} by user {}", habitId, userId);
+    }
 }
 
 

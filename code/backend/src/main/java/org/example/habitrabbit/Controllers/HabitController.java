@@ -6,6 +6,7 @@ import org.example.habitrabbit.DTOs.HabitCreateDTO;
 import org.example.habitrabbit.Entities.HabitEntity;
 import org.example.habitrabbit.Services.CookieService;
 import org.example.habitrabbit.Services.HabitService;
+import org.example.habitrabbit.Services.TrackerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -19,6 +20,7 @@ import java.util.List;
 
 /**
  * REST controller for managing habits.
+ *
  * <p>
  * Provides endpoints for creating, retrieving, listing, and deleting habits
  * belonging to the authenticated user. Supports filtering habits by category.
@@ -34,28 +36,30 @@ public class HabitController {
 
     private final HabitService habitService;
     private final CookieService cookieService;
+    private final TrackerService trackerService;
 
     /**
-     * Constructs a new HabitController with the required service.
+     * Creates a new {@link HabitController}.
      *
-     * @param habitService the service responsible for habit business logic
+     * @param habitService  service responsible for habit business logic
+     * @param cookieService service used to validate the session cookie and resolve the user id
      */
-    public HabitController(HabitService habitService, CookieService cookieService) {
+    public HabitController(HabitService habitService, CookieService cookieService, TrackerService trackerService) {
         this.habitService = habitService;
         this.cookieService = cookieService;
+        this.trackerService = trackerService;
     }
 
     /**
      * Creates a new habit for the authenticated user.
      *
      * @param cookie the session cookie used for authentication
-     * @param dto    the request body containing habit details (name, frequency, category, etc.)
+     * @param dto    request body containing habit details (e.g. name, frequency, category)
      * @return HTTP 201 Created with the created habit
      * @throws UnauthorizedException if the session is invalid
-     * @throws ValidationException   if request data is invalid
      * @throws ConflictException     if a habit with the same name already exists for the user
-     * @throws NotFoundException     if referenced category or user does not exist
-     * @throws ForbiddenException    if the referenced category is not owned by the user
+     * @throws NotFoundException     if a referenced resource (e.g. category) does not exist
+     * @throws ForbiddenException    if a referenced category is not owned by the user
      */
     @PostMapping("/create")
     public ResponseEntity<HabitEntity> create(
@@ -64,24 +68,25 @@ public class HabitController {
     ) {
         long userId = cookieService.requireUserId(cookie);
 
-
         log.info("POST /api/habit/create userId={}", userId);
 
         HabitEntity created = habitService.create(userId, dto);
-
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     /**
-     * Retrieves a specific habit by its ID.
+     * Retrieves a specific habit by its id.
+     *
+     * <p>
      * Access is granted only if the authenticated user is the owner.
+     * </p>
      *
      * @param cookie  the session cookie used for authentication
-     * @param habitId the ID of the habit to retrieve
+     * @param habitId the id of the habit to retrieve
      * @return HTTP 200 OK with the requested habit
      * @throws UnauthorizedException if the session is invalid
-     * @throws ValidationException   if the habitId is invalid
      * @throws NotFoundException     if the habit does not exist for the user
+     * @throws ForbiddenException    if the habit is not owned by the user
      */
     @GetMapping("/{habitId}")
     public ResponseEntity<HabitEntity> getById(
@@ -89,7 +94,6 @@ public class HabitController {
             @PathVariable @Min(1) Long habitId
     ) {
         long userId = cookieService.requireUserId(cookie);
-
 
         log.debug("GET /api/habit/{} userId={}", habitId, userId);
 
@@ -99,6 +103,7 @@ public class HabitController {
 
     /**
      * Retrieves all habits of the authenticated user.
+     *
      * <p>
      * Returns HTTP 200 OK even if the user has no habits (empty list).
      * </p>
@@ -106,14 +111,12 @@ public class HabitController {
      * @param cookie the session cookie used for authentication
      * @return HTTP 200 OK with a list of habits (possibly empty)
      * @throws UnauthorizedException if the session is invalid
-     * @throws ValidationException   if the resolved userId is invalid
      */
     @GetMapping("/all")
     public ResponseEntity<List<HabitEntity>> getAll(
             @RequestHeader(HttpHeaders.COOKIE) String cookie
     ) {
         long userId = cookieService.requireUserId(cookie);
-
 
         log.debug("GET /api/habit/all userId={}", userId);
 
@@ -125,10 +128,9 @@ public class HabitController {
      * Retrieves all habits of the authenticated user filtered by category.
      *
      * @param cookie     the session cookie used for authentication
-     * @param categoryId the category ID used for filtering
+     * @param categoryId the id of the category used for filtering
      * @return HTTP 200 OK with a list of habits in the given category (possibly empty)
      * @throws UnauthorizedException if the session is invalid
-     * @throws ValidationException   if the categoryId is invalid
      * @throws NotFoundException     if the category does not exist
      * @throws ForbiddenException    if the category is not owned by the user
      */
@@ -138,7 +140,6 @@ public class HabitController {
             @PathVariable @Min(1) Long categoryId
     ) {
         long userId = cookieService.requireUserId(cookie);
-
 
         log.debug("GET /api/habit/all/by-category/{} userId={}", categoryId, userId);
 
@@ -150,12 +151,10 @@ public class HabitController {
      * Deletes a habit owned by the authenticated user.
      *
      * @param cookie  the session cookie used for authentication
-     * @param habitId the ID of the habit to delete
+     * @param habitId the id of the habit to delete
      * @return HTTP 204 No Content if deletion was successful
      * @throws UnauthorizedException if the session is invalid
-     * @throws ValidationException   if the habitId is invalid
      * @throws NotFoundException     if the habit does not exist for the user
-     * @throws PersistenceException  if deleting the habit fails
      */
     @DeleteMapping("/{habitId}")
     public ResponseEntity<Void> delete(
@@ -164,11 +163,10 @@ public class HabitController {
     ) {
         long userId = cookieService.requireUserId(cookie);
 
-
         log.info("DELETE /api/habit/{} userId={}", habitId, userId);
 
+        trackerService.deleteAllForHabitAndUser(habitId, userId);
         habitService.delete(habitId, userId);
-
         return ResponseEntity.noContent().build();
     }
 }
