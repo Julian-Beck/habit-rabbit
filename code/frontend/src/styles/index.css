@@ -1,0 +1,160 @@
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+.navbar-tabs-container {
+  display: inline-block;
+  width: 260px;             /* Feste Breite für den Container */
+  background-color: #eee;   /* "Schiene" des Sliders */
+  padding: 4px;
+  border-radius: 99px;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+  font-size: 0;             /* WICHTIG: Entfernt die Lücke zwischen inline-block Buttons */
+  white-space: nowrap;      /* Verhindert Umbruch */
+  text-align: center;
+}
+
+.tabs-button {
+  display: inline-block;    /* Deine gewünschte Methode */
+  width: 50%;               /* Jeder Button nimmt genau die Hälfte ein */
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 10px 0;
+  border-radius: 99px;
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 14px;          /* Schriftgröße hier wieder setzen, da oben 0 */
+  font-weight: 600;
+  cursor: pointer;
+  color: #777;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+  vertical-align: middle;
+}
+
+/* Der aktive "Slider"-Zustand */
+.tabs-button.active {
+  background-color: #ffffff;
+  color: #333;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+
+/** Duolingo Button Design **/
+.button-19-small {
+  background-color: lightgray;
+  border: solid transparent;
+  border-radius: 16px;
+  border-width: 0 0 4px;
+  box-sizing: border-box;
+  color: black;
+  cursor: pointer;
+  display: inline-block;
+  font-family: din-round, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  line-height: 20px;
+  outline: none;
+  overflow: visible;
+  text-align: center;
+  text-transform: uppercase;
+  touch-action: manipulation;
+  transform: translateZ(0);
+  transition: filter .2s;
+  user-select: none;
+  -webkit-user-select: none;
+  vertical-align: middle;
+  white-space: nowrap;
+  width: 80px;
+  margin: 5px;
+}
+
+.button-19-small:after {
+  background-clip: padding-box;
+  background-color: white;
+  border: solid transparent;
+  border-radius: 16px;
+  border-width: 0 0 4px;
+  bottom: -4px;
+  content: "";
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: -1;
+}
+
+.button-19-small,
+.button-19-small:focus {
+  user-select: auto;
+}
+
+.button-19-small:hover:not(:disabled) {
+  filter: brightness(1.1);
+  -webkit-filter: brightness(1.1);
+}
+
+.button-19-small:disabled {
+  cursor: auto;
+}
+
+.button-19-small:active {
+  border-width: 4px 0 0;
+  background: none;
+}
+
+.button-delete {
+  background-color: #873333;
+  color: black;
+}
+.account {
+  width: 140px;
+}
+.button-delete:after {
+  background-color: #FCA5A5;
+}
+.button-new-habit {
+  width: 100px;
+  color: #FFFFFF;
+  background-color: #1899D6;
+
+}
+.button-new-habit:after {
+  background-color: #1CB0F6;
+}
+
+.habit-filter {
+  background-color: #ffffff;
+  color: #333333;
+  border-radius: 16px;
+
+  box-shadow: 0 4px 0 #333333;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-width: 0 0 4px;
+  font-family: din-round, sans-serif;
+  letter-spacing: .8px;
+  line-height: 20px;
+  vertical-align: middle;
+  margin: 5px;
+
+  /* Interaktion & Layout */
+  padding: 5px 10px;
+  display: inline-block;
+  cursor: pointer;
+  outline: none;
+  position: relative;
+  transition: all 0.1s;
+  user-select: none;
+}

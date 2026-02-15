@@ -1,0 +1,9 @@
+table {
+    border-collapse: collapse;
+    margin-top: 16px;
+}
+
+th, td {
+    padding: 8px 20px;
+    text-align: left;
+}

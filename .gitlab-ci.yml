@@ -1,0 +1,136 @@
+# yaml
+stages:
+  - build
+  - test
+  - package
+  - release
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+
+cache:
+  key: "${CI_COMMIT_REF_SLUG}"
+  paths:
+    - .m2/repository
+    - code/frontend/node_modules
+
+backend_build:
+  stage: build
+  image: maven:3.9.3-eclipse-temurin-17
+  script:
+    - mvn -f code/backend -B -DskipTests clean package
+  artifacts:
+    paths:
+      - code/backend/target/*.jar
+    expire_in: 1h
+
+frontend_build:
+  stage: build
+  image: node:18
+  script:
+    - cd code/frontend
+    - npm ci --legacy-peer-deps=true
+    - unset CI
+    - npm run build --if-present
+  artifacts:
+    paths:
+      - code/frontend/build
+    expire_in: 1h
+
+backend_test:
+  stage: test
+  image: maven:3.9.3-eclipse-temurin-17
+  script:
+    - mvn -f code/backend -B test
+  dependencies:
+    - backend_build
+  artifacts:
+    when: always
+    reports:
+      junit: code/backend/target/surefire-reports/*.xml
+    paths:
+      - code/backend/target/surefire-reports/
+    expire_in: 1w
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(develop|main)$/'
+
+backend_package:
+  stage: package
+  image: maven:3.9-eclipse-temurin-21
+  script:
+    - "echo 'Starting Package Stage'"
+    - "mvn -f code/backend package"
+  dependencies:
+    - backend_test
+  artifacts:
+    paths:
+      - code/backend/target/*.jar
+    expire_in: 2 days
+  rules:
+    - if: '$CI_COMMIT_TAG'
+
+
+frontend_package:
+  stage: package
+  image: node:18
+  dependencies:
+    - frontend_build
+  script:
+    - "echo 'Starting Frontend Package Stage'"
+    - |
+      if [ -d "$CI_PROJECT_DIR/code/frontend/build" ]; then
+        cd "$CI_PROJECT_DIR/code/frontend"
+        # create a compressed tarball of the production build
+        tar -czf build.tar.gz build
+      else
+        echo "error: build directory not found. Ensure 'frontend_build' ran successfully and produced code/frontend/build"
+        exit 1
+      fi
+  artifacts:
+    paths:
+      - code/frontend/build.tar.gz
+    expire_in: 2 days
+  rules:
+    - if: '$CI_COMMIT_TAG'
+
+backend_release-container-tag:
+  stage: release
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [ "" ]
+  script:
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/code/backend"
+      --dockerfile "${CI_PROJECT_DIR}/code/backend/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}"
+  dependencies:
+    - backend_package
+  rules:
+    - if: $CI_COMMIT_TAG
+
+
+
+frontend_release-container-tag:
+  stage: release
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [ "" ]
+  dependencies:
+    - frontend_package
+  script:
+    - "echo 'Starting Frontend Release (Kaniko) - extracting frontend artifact and building image'"
+    - |
+      # If the frontend package artifact exists (build.tar.gz), extract it into the frontend folder
+      if [ -f "$CI_PROJECT_DIR/code/frontend/build.tar.gz" ]; then
+        mkdir -p "$CI_PROJECT_DIR/code/frontend"
+        tar -xzf "$CI_PROJECT_DIR/code/frontend/build.tar.gz" -C "$CI_PROJECT_DIR/code/frontend"
+      fi
+    - |
+      # Run Kaniko to build and push the frontend image. Use the Git tag as image tag (CI_COMMIT_TAG).
+      /kaniko/executor \
+        --context "${CI_PROJECT_DIR}/code/frontend" \
+        --dockerfile "${CI_PROJECT_DIR}/code/frontend/Dockerfile" \
+        --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}" \
+        --verbosity=info
+  rules:
+    - if: '$CI_COMMIT_TAG'

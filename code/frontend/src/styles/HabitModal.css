@@ -1,0 +1,144 @@
+/* HabitModal.css */
+
+.habitModalBackdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+}
+
+.habitModalModal {
+    width: 100%;
+    max-width: 560px;
+    background: #111827;
+    color: #e5e7eb;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+}
+
+.habitModalHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.habitModalBody {
+    padding: 16px;
+}
+
+.habitModalFooter {
+    padding: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.habitModalLabel {
+    display: block;
+    font-size: 12px;
+    opacity: 0.85;
+    margin-bottom: 6px;
+}
+
+.habitModalInput {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #0b1220;
+    color: #e5e7eb;
+    outline: none;
+}
+
+.habitModalSelect {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #0b1220;
+    color: #e5e7eb;
+    outline: none;
+}
+
+.habitModalRow {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.habitModalRowRight {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.habitModalSubBox {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.habitModalPrimaryBtn {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+
+.habitModalSecondaryBtn {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e5e7eb;
+    cursor: pointer;
+}
+
+.habitModalIconBtn {
+    border: none;
+    background: transparent;
+    color: #e5e7eb;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.habitModalError {
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    font-size: 13px;
+}
+
+.habitModalSpacer12 {
+    height: 12px;
+}
+
+.habitModalFlex1 {
+    flex: 1;
+}
+
+.habitModalTitle {
+    margin: 0;
+}
+
+.habitModalCreateCategoryBtn {
+    margin-top: 22px;
+}
