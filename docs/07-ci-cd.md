@@ -40,7 +40,6 @@
 
 - frontend_package (Stage: **package**)
   - Image: node (node:18)
-  - Dependencies: `frontend_build` (lädt das `build`-Artefakt der Build-Stage)
   - Script: erzeugt ein komprimiertes Tarball `code/frontend/build.tar.gz` aus `code/frontend/build`
     - Zweck: ein einzelnes, portables Artefakt, das von Release-Jobs oder dem Backend (zum Einbetten statischer Dateien) verwendet werden kann
   - Artefakt: `code/frontend/build.tar.gz`
@@ -54,11 +53,7 @@
 
 - frontend_release-container-tag (Stage: **release**)
   - Image: Kaniko Executor (z. B. `gcr.io/kaniko-project/executor`)
-  - Dependencies: `frontend_package` (holt `build.tar.gz`)
-  - Script: entpackt `build.tar.gz` in `code/frontend` (falls vorhanden) und führt Kaniko aus:
-    - `--context ${CI_PROJECT_DIR}/code/frontend`
-    - `--dockerfile ${CI_PROJECT_DIR}/code/frontend/Dockerfile`
-    - `--destination ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}`
+  - Script: entpackt `build.tar.gz` in `code/frontend` (falls vorhanden) und führt Kaniko aus
   - Regel: Wird nur bei commits ausgeführt wenn diese einen Tag haben
 
 ## Wichtige CI-Variablen, Cache & Artefakte
