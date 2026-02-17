@@ -5,6 +5,11 @@
 
 ---
 
+DEMODATEN:
+Name: demo     Passwort: demo
+
+---
+
 ## 👣 Erste Schritte
 ### Registrierung & Login
 
