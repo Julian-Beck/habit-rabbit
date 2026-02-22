@@ -6,6 +6,7 @@ import org.example.habitrabbit.DTOs.UserRegisterDTO;
 import org.example.habitrabbit.Entities.CategoryEntity;
 import org.example.habitrabbit.Entities.FrequencyOfHabit;
 import org.example.habitrabbit.Entities.UserEntity;
+import org.example.habitrabbit.Repositories.UserRepository;
 import org.example.habitrabbit.Services.CategoryService;
 import org.example.habitrabbit.Services.HabitService;
 import org.example.habitrabbit.Services.UserService;
@@ -33,6 +34,7 @@ public class DemoDataExecutor implements CommandLineRunner {
     private final HabitService habitService;
 
     private static final Logger log = LoggerFactory.getLogger(DemoDataExecutor.class);
+    private final UserRepository userRepository;
 
     /**
      * Creates a new {@link DemoDataExecutor}.
@@ -43,11 +45,12 @@ public class DemoDataExecutor implements CommandLineRunner {
      * @param habitService    service used to create demo habits
      */
     public DemoDataExecutor(UserService userService, DemoProperties demoProperties,
-                            CategoryService categoryService, HabitService habitService) {
+                            CategoryService categoryService, HabitService habitService, UserRepository userRepository) {
         this.userService = userService;
         this.demoProperties = demoProperties;
         this.categoryService = categoryService;
         this.habitService = habitService;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -78,9 +81,10 @@ public class DemoDataExecutor implements CommandLineRunner {
                 new UserRegisterDTO(username, password, description)
         );
 
+
         user.setLoginStreak(7);
         user.setLastLoginDate(LocalDate.now());
-        userService.updateStreakWhenAppOpen(user.getId());
+        userRepository.save(user);
 
         log.info("Demo streak initialized: {} days", user.getLoginStreak());
 
