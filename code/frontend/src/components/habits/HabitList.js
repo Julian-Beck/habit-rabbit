@@ -148,7 +148,7 @@ const HabitList = ({ habits: propHabits , onHabitChecked: onHabitChecked}) => {
                 </tbody>
             </table>
 
-            <CreateHabitButton onHabitCreated={console.log('created')} />
+            <CreateHabitButton onHabitCreated={onHabitChecked} />
         </div>
     );
 };
